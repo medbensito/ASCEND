@@ -2031,6 +2031,53 @@ html { background: #f6f3ec; }
 @keyframes replat { to { background-position: 15.556px 0; } }
 html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre du bas suffit */
 @media (prefers-reduced-motion: reduce) { .cal-ciel *, .sentier *, .fil-jour .trou { animation: none !important; } }
+/* ===== Édition 39 : un niveau franchi, au sommet. La nuit, la dernière pente, le drapeau, le logo en constellation ===== */
+dialog#fete:has(.sommet), dialog#fete:has(.sommet)::backdrop { background: linear-gradient(180deg, #050816 0%, #0f1536 45%, #26316a 72%, #3b4c9e 100%) #0f1536; color: #eef0ff; }
+#fete .fe-corps.sommet { display: block; position: relative; height: 100%; padding: 0; overflow: hidden; text-align: left; gap: 0; }
+#fete .som { position: absolute; inset: 0; animation: none; isolation: isolate; background: #0f1536; }
+#fete .som::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #050816 0%, #0f1536 45%, #26316a 72%, #3b4c9e 100%); }
+.som-ciel { position: absolute; left: 0; top: 0; width: 100%; height: 75%; }
+.som-monts { position: absolute; left: 0; bottom: 0; width: 100%; height: min(55vh, 119vw); overflow: visible; }
+.som-haut { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top, 0px) + 28px); display: flex; flex-direction: column; gap: 8px; }
+#fete .som .fe-sur { margin: 0; font: 500 12px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--som-clair); }
+#fete .som h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 14vw, 58px); line-height: .95; letter-spacing: -.01em; color: #fff; background: none; -webkit-text-fill-color: currentColor; }
+#fete .som #fe-texte { margin: 0; max-width: 320px; font-size: 15px; line-height: 1.45; color: #c3c9e6; }
+.som-constellation { align-self: center; width: auto; height: min(120px, 15vh); margin-top: 6px; overflow: visible; }
+.som-bas { position: absolute; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-direction: column; gap: 10px; }
+#fete .som .fe-chiffres { margin: 0; max-width: none; gap: 8px; }
+#fete .som .fe-chiffres li { padding: 11px 12px; justify-items: start; text-align: left; border-radius: 16px; background: rgba(10, 14, 34, .62); border: 1px solid rgba(199, 209, 255, .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#fete .som .fe-chiffres b { font: 500 18px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: #fff; }
+#fete .som .fe-chiffres small { font-size: 12px; color: #b3bbdd; }
+#fete .som .fe-suite { margin: 0; font-size: 12.5px; color: #b3bbdd; text-align: center; }
+#fete .som .fe-boutons { margin: 0; max-width: none; gap: 2px; }
+#fete .som .bouton { min-height: 54px; border-radius: 27px; background: var(--som); color: #060a1b; font-size: 15.5px; font-weight: 600; box-shadow: 0 0 34px rgba(var(--som-arc), .45); }
+#fete .som .lien { color: #c3c9e6; }
+
+/* Le mouvement : l'ascension (2,2 s), le drapeau planté, la constellation qui s'allume, puis les mots */
+.som-scintille { animation: som-scintille 3.2s ease-in-out infinite; }
+.som-respire { animation: som-respire 5s ease-in-out infinite; }
+.som-trace { stroke-dasharray: 260; animation: som-trace 2.2s cubic-bezier(.4, 0, .2, 1) .3s both; }
+.som-trace-c { stroke-dasharray: 260; animation: som-trace 1.6s cubic-bezier(.4, 0, .2, 1) 2.5s both; }
+.som-plante { transform-box: fill-box; transform-origin: bottom left; animation: som-plante .6s cubic-bezier(.2, 1.3, .3, 1) 2.5s both; }
+.som-eclot { transform-box: fill-box; transform-origin: center; animation: som-eclot 1.2s ease-out 2.4s both; }
+.som-allume { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 6px var(--som-clair)); animation: som-allume .6s ease-out both; }
+.som-entre { animation: som-entre .8s cubic-bezier(.2, .9, .2, 1) var(--d, 0s) both; }
+@keyframes som-scintille { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes som-respire { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+@keyframes som-trace { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes som-plante { 0% { opacity: 0; transform: scaleY(0); } 70% { opacity: 1; transform: scaleY(1.15); } 100% { transform: none; } }
+@keyframes som-eclot { 0% { opacity: 0; transform: scale(.4); } 100% { opacity: 1; transform: none; } }
+@keyframes som-allume { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.5); } 100% { opacity: 1; transform: none; } }
+@keyframes som-entre { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.sommet.doux *, .sommet.doux { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .sommet * { animation: none !important; } }
+
+/* Petits écrans et téléphone couché */
+@media (max-height: 700px) { .som-constellation { height: 84px; } #fete .som #fe-texte { font-size: 14px; } }
+html.paysage .som-monts { height: 62vh; }
+html.paysage .som-haut { right: 46%; top: 18px; }
+html.paysage .som-constellation, html.paysage #fete .som .fe-chiffres { display: none; }
+html.paysage .som-bas { left: auto; width: 320px; }
 
 </style>
 </head>
@@ -2176,7 +2223,7 @@ html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 38;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 39;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -2537,6 +2584,7 @@ html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre
     noterGain(pts, jour, type, catId);
     U.reaction = true;
     U.dernierGain = pts;
+    if (niveauIdx() > S.niveauFete) setTimeout(feterNiveau, 1500);   // un niveau franchi : le sommet, juste après le « +N »
     const apres = palier();
     if (apres.seuil !== avant.seuil) U.palierAtteint = apres;
     S.niveauMax = Math.max(S.niveauMax || 0, niveauIdx());
@@ -5594,22 +5642,63 @@ html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre
     const faites = Object.keys(S.payes).filter(k => S.payes[k].type === 'tache' && S.payes[k].pts > 0).length;
     const jours = S.depuis ? ecart(S.depuis, aujourdhui()) + 1 : 0;
     appliquerLook(P);
-    FD.querySelector('#fe-corps').innerHTML = `
-      <div class="fe-rayons" aria-hidden="true"></div>
-      <div class="fe-embleme" style="--e:${P.encre || '#1a1814'}" aria-hidden="true">${embleme(P.id)}</div>
-      <p class="fe-sur">Niveau ${i + 1}</p>
-      <h2 id="fe-titre">${P.nom}</h2>
-      <p id="fe-texte">${nombre(P.seuil)} points franchis. ${nouveaux > 1 ? `Tes niveaux t'ont débloqué ${nouveaux} looks, jusqu'au look ${P.look}.` : nouveaux === 1 ? `Tu débloques le look ${P.look}.` : `Au-delà du sommet, tu continues de monter. Le look ${P.look} te suit.`}</p>
-      <ul class="fe-chiffres" aria-label="Ton chemin jusqu'ici">
-        <li><b>${nombre(S.points)}</b><small>points</small></li>
-        <li><b>${nombre(faites)}</b><small>${faites > 1 ? 'tâches faites' : 'tâche faite'}</small></li>
-        <li><b>${nombre(Math.max(S.meilleureSerie || 0, serie()))}</b><small>meilleure série</small></li>
-      </ul>
-      <p class="fe-suite">Prochain niveau : ${suiv.nom}, à ${nombre(suiv.seuil)} pts${jours > 1 ? ` · jour ${nombre(jours)} sur ASCEND` : ''}</p>
-      <div class="fe-boutons">
-        ${garde ? `<button type="button" class="bouton" data-fe="porter">Porter le look ${P.look}</button><button type="button" class="lien" data-fe="garder">Garder mon look ${garde.look}</button>`
-          : `<button type="button" class="bouton" data-fe="ok">Continuer</button>${nouveaux > 1 ? `<button type="button" class="lien" data-fe="looks">Voir mes looks</button>` : ''}`}
-      </div>`;
+    // Édition 39 : le niveau se franchit au sommet. La nuit, le grimpeur gravit la dernière pente, plante son drapeau,
+    // et le logo s'allume en constellation au-dessus. Puis le titre, les chiffres, le look.
+    const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, c = P.c[P.c.length - 1], clair = P.c[1];
+    const etoiles = Array.from({ length: 64 }, (_, k) => [(k * 83 + 17) % 390, (k * 53 + 11) % 620, k % 5 ? .8 : 1.4, (k % 11) * .33]).filter(e => e[1] < 46 || e[1] > 250)
+      .map(e => `<circle class="som-scintille" cx="${e[0]}" cy="${e[1]}" r="${e[2]}" fill="#e6eaff" style="animation-delay:${e[3].toFixed(2)}s"/>`).join('');
+    const crete = [[119, 317], [167, 276], [189, 294], [237, 243], [263, 269]];
+    const voie = 'M134 632L150 604L166 566L180 530L190 498L195 472';
+    const pts0 = Math.max(P.seuil - 60, S.points - 90, 0);
+    const texte = nouveaux > 1 ? `Tu as franchi ${nombre(P.seuil)} points. Tes niveaux t'ont débloqué ${nouveaux} looks, jusqu'au look ${P.look}.`
+      : nouveaux === 1 ? `Tu as franchi ${nombre(P.seuil)} points. Là-haut, le look ${P.look} s'allume.` : `Tu as franchi ${nombre(P.seuil)} points. Au-delà du sommet, tu continues de monter : le look ${P.look} te suit.`;
+    const corps = FD.querySelector('#fe-corps');
+    corps.className = 'fe-corps sommet' + (doux ? ' doux' : '');
+    corps.style.cssText = `--som:${c};--som-clair:${clair};--som-arc:${P.arc}`;
+    corps.innerHTML = `<div class="som">
+      <svg class="som-ciel" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${etoiles}</svg>
+      <svg class="som-monts" viewBox="-220 380 830 464" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><radialGradient id="som-aura"><stop offset="0" stop-color="${clair}" stop-opacity=".5"/><stop offset="1" stop-color="${clair}" stop-opacity="0"/></radialGradient>
+          <linearGradient id="som-roc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2147"/><stop offset="1" stop-color="#070b1c"/></linearGradient></defs>
+        <g transform="translate(0 -40)">
+          <circle class="som-respire" cx="195" cy="470" r="170" fill="url(#som-aura)"/>
+          <path d="M-220 604L-170 588L-120 604L-60 580L0 620L40 596L78 606L118 572L150 590L176 566L200 590L236 560L268 584L300 566L338 590L390 572L440 592L500 568L560 594L610 580V900H-220Z" fill="#1c2550"/>
+          <path d="M-220 662L-150 646L-90 660L-30 642L0 666L34 648L70 660L104 636L130 652L160 634L240 640L270 626L310 648L350 634L390 648L440 662L500 640L560 658L610 646V900H-220Z" fill="#141b3d"/>
+          <path d="M-220 830L-130 806L-60 784L0 760L30 720L60 700L96 664L130 618L158 566L178 516L195 470L214 512L240 560L272 606L312 646L352 676L390 690L450 702L520 724L610 736V900H-220Z" fill="url(#som-roc)"/>
+          <path d="M96 664L130 618L158 566L178 516L195 470" fill="none" stroke="${clair}" stroke-opacity=".55" stroke-width="1.3"/>
+          <path d="M195 470L214 512L240 560" fill="none" stroke="${clair}" stroke-opacity=".22"/>
+          <path id="som-voie" class="som-trace" d="${voie}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="som-plante"><path d="M195 470V440" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M195 440l18 6l-18 6Z" fill="${c}"/></g>
+          <circle class="som-eclot" cx="195" cy="470" r="26" fill="none" stroke="${clair}" stroke-opacity=".6"/>
+          <g class="som-grimpeur"${doux ? ' transform="translate(195 466)"' : ''}><circle r="9" fill="#26316a"/><circle r="6.5" fill="#fff" style="filter:drop-shadow(0 0 8px ${clair})"/>${doux ? '' : `<animateMotion dur="2.2s" begin=".3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1" path="${voie.replace('472', '466')}"/>`}</g>
+        </g>
+      </svg>
+      <div class="som-haut">
+        <p class="fe-sur som-entre" style="--d:2.4s">Niveau ${i + 1} · sommet atteint</p>
+        <h2 id="fe-titre" class="som-entre" style="--d:2.55s">${P.nom}</h2>
+        <p id="fe-texte" class="som-entre" style="--d:2.7s">${texte}</p>
+        <svg class="som-constellation" viewBox="104 206 176 124" aria-hidden="true">
+          <path class="som-trace-c" d="M${crete.map(q => q.join(' ')).join('L')}" fill="none" stroke="${clair}" stroke-opacity=".75" stroke-width="1.2" stroke-linejoin="round"/>
+          ${crete.map((q, k) => `<circle class="som-allume" cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#fff" style="animation-delay:${(2.5 + k * .18).toFixed(2)}s"/>`).join('')}
+          <circle class="som-allume" cx="237" cy="222" r="4" fill="#fff" style="animation-delay:3.3s"/></svg>
+      </div>
+      <div class="som-bas">
+        <ul class="fe-chiffres som-entre" style="--d:2.9s" aria-label="Ton chemin jusqu'ici">
+          <li><b data-compte="${S.points}" data-de="${doux ? S.points : pts0}">${nombre(doux ? S.points : pts0)}</b><small>points</small></li>
+          <li><b>${nombre(faites)}</b><small>${faites > 1 ? 'étapes faites' : 'étape faite'}</small></li>
+          <li><b>${nombre(Math.max(S.meilleureSerie || 0, serie()))} j</b><small>meilleure série</small></li>
+        </ul>
+        <p class="fe-suite som-entre" style="--d:3s">${suiv.seuil > P.seuil ? `Prochain sommet : ${suiv.nom}, à ${nombre(suiv.seuil)} pts` : 'Tu es au plus haut sommet'}${jours > 1 ? ` · jour ${nombre(jours)} sur ASCEND` : ''}</p>
+        <div class="fe-boutons som-entre" style="--d:3.05s">
+          ${garde ? `<button type="button" class="bouton" data-fe="porter">Porter le look ${P.look}</button><button type="button" class="lien" data-fe="garder">Garder ${garde.look}</button>`
+            : `<button type="button" class="bouton" data-fe="ok">Continuer</button>${nouveaux > 1 ? `<button type="button" class="lien" data-fe="looks">Voir mes looks</button>` : ''}`}
+        </div>
+      </div></div>`;
+    // Les points montent jusqu'au total, pendant l'ascension
+    const nb = corps.querySelector('[data-compte]');
+    if (!doux) { const de = +nb.dataset.de, a = +nb.dataset.compte, t0 = performance.now() + 600;
+      const pas = t => { const x = Math.max(0, Math.min(1, (t - t0) / 1600)); nb.textContent = nombre(de + (a - de) * (1 - Math.pow(1 - x, 3))); if (x < 1 && FD.open) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas); }
     FD.showModal();
     FD.querySelector('.bouton').focus();
   }

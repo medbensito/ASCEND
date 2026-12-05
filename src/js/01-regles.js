@@ -32,6 +32,7 @@
     noterGain(pts, jour, type, catId);
     U.reaction = true;
     U.dernierGain = pts;
+    if (niveauIdx() > S.niveauFete) setTimeout(feterNiveau, 1500);   // un niveau franchi : le sommet, juste après le « +N »
     const apres = palier();
     if (apres.seuil !== avant.seuil) U.palierAtteint = apres;
     S.niveauMax = Math.max(S.niveauMax || 0, niveauIdx());
