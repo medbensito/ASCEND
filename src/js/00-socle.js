@@ -2,7 +2,7 @@
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 35;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 36;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -57,6 +57,15 @@
     // Événement : un rendez-vous, un cours, un dîner. Il occupe du temps, ne se coche pas et ne rapporte pas de points.
     evenement: { nom: 'Événement', court: 'Événement', icone: '📅', couleur: '#a9b0c4' }
   };
+  // Ascension (25-ascension.js) : défini ici, car les données sont nettoyées dès le chargement
+  const PILIERS = {
+    forme: { nom: 'Forme', icone: '🏋️', couleur: '#ff4d6d', mesure: 'seances' },
+    argent: { nom: 'Argent', icone: '💰', couleur: '#2fae74', mesure: 'revenus' }
+  };
+  const DEVISES = ['€', 'DH', '$', '£'];
+  const ALT_TRIMESTRE = 1000;          // mètres gagnés par trimestre réussi à 100 %
+  const MAX_CIMES = 3;                 // objectifs par trimestre
+  const ascVide = () => ({ vision: { phrase: '', forme: '', argent: '' }, devise: '€', revenus: {}, faits: {}, cimes: [], catsForme: ['sport'], vu: false });
   const REPET = { jour: 'Chaque jour', ouvres: 'En semaine', semaine: 'Chaque semaine', mois: 'Chaque mois' };
   const JOURS_COURTS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -87,9 +96,10 @@
     priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
     enCours: null,                              // la tâche commencée (« Je commence ») : { cle, debut }
     look: null, niveauMax: 0, niveauFete: 0,   // look choisi (null = celui du niveau), plus haut niveau atteint, dernier niveau fêté
-    onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'habitudes', periode: 30,
+    onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'ascension', periode: 30,
     derniereExport: null, depuis: null,
-    rappels: null, coffre: null
+    rappels: null, coffre: null,
+    ascension: null                             // vision, objectifs du trimestre, revenus, points de la semaine (25-ascension.js)
   });
   let S;
   try { S = Object.assign(vide(), JSON.parse(localStorage.getItem(CLE)) || {}); }
@@ -150,6 +160,8 @@
     if (!(estObjet(S.enCours) && typeof S.enCours.cle === 'string' && S.enCours.debut > 0)) S.enCours = null;
     if (S.focus.length > 3000) S.focus = S.focus.slice(-3000);
     if (!S.depuis) S.depuis = aujourdhui();
+    if (!['ascension', 'habitudes', 'long'].includes(S.vueObj)) S.vueObj = 'ascension';
+    nettoyerAscension();
   }
   let erreurStockage = false;
   // Enregistre, puis prévient le service de rappels et la sauvegarde automatique

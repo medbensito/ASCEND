@@ -155,7 +155,7 @@
     $('#t-resume').textContent += $('#t-resume').textContent && type !== 'evenement' ? (type === 'tache' && !aTemps ? ' · 0 pt' : ` · +${type === 'tache' ? c.points : CONFIG.points[type]} pts`) : '';
     $('#t-regle').textContent = {
       evenement: journee ? 'Un événement sur la journée ne se coche pas et ne rapporte pas de points. Il s\'affiche en haut de chaque jour concerné, sans compter dans ta charge ni bloquer tes créneaux.' : 'Un événement ne se coche pas et ne rapporte pas de points. Il occupe ton temps : il compte dans la charge du jour, et tu reçois un rappel avant.',
-      tache: aTemps ? `Rapporte les points de « ${c.nom} » une fois faite, peu importe l'heure. Compte dans l'objectif de la semaine.` : `Pas de points cette fois : une tâche rapporte si elle est prévue avant le jour même. Elle compte quand même dans l'objectif de la semaine.`,
+      tache: (aTemps ? `Rapporte les points de « ${c.nom} » une fois faite, peu importe l'heure. Compte dans l'objectif de la semaine.` : `Pas de points cette fois : une tâche rapporte si elle est prévue avant le jour même. Elle compte quand même dans l'objectif de la semaine.`) + sertA(c.id, date),
       libre: `JOMO : +${CONFIG.points.libre} pts si aucune tâche ne vient empiéter sur ce créneau jusqu'au bout (${CONFIG.points.libreMin} min au moins, ${CONFIG.points.libresParJour} par jour).`,
       sansecran: `JOMO : à la fin, ASCEND te demande si tu l'as tenu. +${CONFIG.points.sansecran} pts si oui.`
     }[type];

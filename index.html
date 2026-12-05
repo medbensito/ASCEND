@@ -1798,6 +1798,96 @@ html.entree .ecran > :nth-child(n+5) { animation-delay: .28s; }
 
 /* Édition 33 : derrière tout, l'ivoire (la barre du haut de l'iPhone s'y fond) */
 html { background: #f6f3ec; }
+/* ===== Édition 36 : l'Ascension (vision, trimestre, mesures, altitude) ===== */
+.onglets-vue.segments button { padding-inline: 4px; }
+
+/* La montagne */
+.asc-montagne { display: grid; gap: 4px; padding: 18px 18px 14px; overflow: hidden; }
+.asc-alt { display: grid; gap: 2px; }
+.asc-alt .sur-titre { margin: 0 !important; }
+.asc-alt b { font-family: var(--serif); font-weight: 400; font-size: 56px; line-height: .95; letter-spacing: -.01em; color: var(--encre); font-variant-numeric: lining-nums; }
+.asc-alt b span { font-size: 24px; color: var(--doux); }
+.asc-alt .note { font-size: 13px; color: var(--doux); }
+.montagne { display: block; width: 100%; height: 124px; margin-top: 6px; overflow: visible; }
+.montagne .m-crete { fill: none; stroke: var(--encre); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.montagne .m-sol, .barres .m-sol { stroke: var(--trait-fort); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.montagne .m-vise { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: .7; vector-effect: non-scaling-stroke; }
+.montagne .m-point { fill: var(--encre); stroke: var(--carte); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.asc-vise { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; color: var(--doux); }
+.asc-vise i { width: 18px; border-top: 1.5px dashed var(--accent); opacity: .8; }
+
+/* Montagne vide : invitation */
+.asc-vide { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 26px 20px 20px; }
+.asc-vide svg { width: 120px; height: 72px; color: var(--encre); }
+.asc-vide h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; }
+.asc-vide p { color: var(--doux); max-width: 320px; font-size: 14.5px; line-height: 1.45; margin: 0; }
+.asc-vide .bouton { margin-top: 6px; }
+
+/* Le point de la semaine */
+.asc-point { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; color: var(--encre);
+  background: color-mix(in srgb, var(--accent) 8%, #fbf9f4); border: 1px solid color-mix(in srgb, var(--accent) 30%, #ddd6c8); }
+.asc-point .ic { font-size: 22px; }
+.asc-point > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.asc-point b { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.1; }
+.asc-point small { color: var(--doux); font-size: 12.5px; }
+.asc-point svg { width: 18px; height: 18px; flex: none; color: var(--doux); }
+
+/* La vision */
+.asc-vision { display: grid; gap: 12px; width: 100%; padding: 16px; text-align: left; color: var(--encre); }
+.asc-vision q { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.2; quotes: "« " " »"; }
+.asc-pilier { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.4; }
+.asc-pilier small { display: block; font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--doux); margin-bottom: 1px; }
+.asc-pilier .tuile { width: 30px; height: 36px; font-size: 15px; }
+.asc-pilier.vide { align-items: center; color: var(--doux); }
+.asc-pilier.vide > span { flex: 1; }
+.asc-pilier.vide svg { width: 18px; height: 18px; flex: none; }
+
+/* Les objectifs du trimestre */
+.asc-cimes { gap: 10px; }
+.asc-cime { display: grid; gap: 12px; width: 100%; padding: 14px 16px 16px; text-align: left; color: var(--encre); }
+.asc-cime .haut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.asc-cime .quoi { flex: 1 1 150px; min-width: 0; display: grid; gap: 2px; }
+.asc-cime .quoi b { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.1; }
+.asc-cime .quoi small { color: var(--doux); font-size: 13px; }
+.asc-etat { flex: none; font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: var(--carte-2); color: var(--doux); white-space: nowrap; }
+.asc-etat.ok { background: color-mix(in srgb, var(--vert) 12%, #fbf9f4); color: var(--vert); }
+.asc-etat.retard { background: color-mix(in srgb, var(--orange) 12%, #fbf9f4); color: var(--orange); }
+.asc-barre { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--carte-3); }
+.asc-barre i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--c) 88%, #1a1814); }
+.asc-barre em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--encre); }
+.asc-cimes + .bouton { margin-top: 10px; }
+.asc-resume { display: flex; align-items: center; gap: 16px; }
+.asc-resume b { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; }
+.asc-resume > span { color: var(--doux); font-size: 14px; line-height: 1.5; }
+
+/* Les mesures */
+.asc-mesure { display: grid; gap: 8px; width: 100%; padding: 14px 16px; text-align: left; color: var(--encre); }
+.asc-mesure + .asc-mesure { margin-top: 10px; }
+.asc-m-tete { display: flex; align-items: center; gap: 12px; }
+.asc-m-tete > span:last-child { display: grid; gap: 1px; min-width: 0; }
+.asc-m-tete small { font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--doux); }
+.asc-m-tete b { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; }
+.asc-m-tete b span { font-family: var(--police); font-size: 13px; color: var(--doux); }
+.barres { display: block; width: 100%; height: auto; }
+.barres .m-cible { stroke: var(--encre); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+.barres .m-etiq { font-family: var(--police); font-size: 10.5px; fill: var(--doux); }
+.asc-mesure .note { font-size: 12px; color: var(--doux); }
+.section-tete .lien { font-size: 13px; min-height: 40px; }
+
+/* Feuille */
+.asc-texte { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--filet); border-radius: 16px; background: var(--carte); }
+.asc-texte textarea { flex: 1; min-width: 0; border: 0; background: none; resize: none; font: inherit; font-size: 16px; line-height: 1.4; color: var(--encre); outline: none; }
+.asc-texte:focus-within { border-color: var(--encre); }
+.asc-cible input { font-family: var(--serif); font-size: 26px !important; }
+.asc-cible .unite, .asc-mini .unite { color: var(--doux); font-size: 14px; white-space: nowrap; }
+.asc-pt-bloc { display: flex; align-items: flex-start; gap: 12px; }
+.asc-pt-bloc > div { display: grid; gap: 4px; }
+.asc-pt-bloc small { font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--doux); display: block; }
+.asc-pt-bloc b { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.1; display: block; }
+.asc-pt-bloc .champ-nom { margin-top: 6px; }
+.asc-mini { display: flex; align-items: center; gap: 6px; }
+.asc-mini input { width: 96px; text-align: right; padding: 8px 10px; border: 1px solid var(--filet); border-radius: 10px; background: var(--carte); font: inherit; font-size: 16px; color: var(--encre); }
+.asc-mini input:focus { outline: 2px solid var(--encre); outline-offset: 1px; }
 
 </style>
 </head>
@@ -1855,6 +1945,10 @@ html { background: #f6f3ec; }
 
 <dialog class="feuille page" id="habitude" aria-labelledby="h-titre">
   <form id="form-hab" novalidate></form>
+</dialog>
+
+<dialog class="feuille haute page" id="asc" aria-labelledby="asc-titre">
+  <form id="form-asc" novalidate></form>
 </dialog>
 
 <dialog class="feuille haute page" id="objectif" aria-labelledby="o-titre">
@@ -1939,7 +2033,7 @@ html { background: #f6f3ec; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 35;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 36;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -1994,6 +2088,15 @@ html { background: #f6f3ec; }
     // Événement : un rendez-vous, un cours, un dîner. Il occupe du temps, ne se coche pas et ne rapporte pas de points.
     evenement: { nom: 'Événement', court: 'Événement', icone: '📅', couleur: '#a9b0c4' }
   };
+  // Ascension (25-ascension.js) : défini ici, car les données sont nettoyées dès le chargement
+  const PILIERS = {
+    forme: { nom: 'Forme', icone: '🏋️', couleur: '#ff4d6d', mesure: 'seances' },
+    argent: { nom: 'Argent', icone: '💰', couleur: '#2fae74', mesure: 'revenus' }
+  };
+  const DEVISES = ['€', 'DH', '$', '£'];
+  const ALT_TRIMESTRE = 1000;          // mètres gagnés par trimestre réussi à 100 %
+  const MAX_CIMES = 3;                 // objectifs par trimestre
+  const ascVide = () => ({ vision: { phrase: '', forme: '', argent: '' }, devise: '€', revenus: {}, faits: {}, cimes: [], catsForme: ['sport'], vu: false });
   const REPET = { jour: 'Chaque jour', ouvres: 'En semaine', semaine: 'Chaque semaine', mois: 'Chaque mois' };
   const JOURS_COURTS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -2024,9 +2127,10 @@ html { background: #f6f3ec; }
     priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
     enCours: null,                              // la tâche commencée (« Je commence ») : { cle, debut }
     look: null, niveauMax: 0, niveauFete: 0,   // look choisi (null = celui du niveau), plus haut niveau atteint, dernier niveau fêté
-    onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'habitudes', periode: 30,
+    onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'ascension', periode: 30,
     derniereExport: null, depuis: null,
-    rappels: null, coffre: null
+    rappels: null, coffre: null,
+    ascension: null                             // vision, objectifs du trimestre, revenus, points de la semaine (25-ascension.js)
   });
   let S;
   try { S = Object.assign(vide(), JSON.parse(localStorage.getItem(CLE)) || {}); }
@@ -2087,6 +2191,8 @@ html { background: #f6f3ec; }
     if (!(estObjet(S.enCours) && typeof S.enCours.cle === 'string' && S.enCours.debut > 0)) S.enCours = null;
     if (S.focus.length > 3000) S.focus = S.focus.slice(-3000);
     if (!S.depuis) S.depuis = aujourdhui();
+    if (!['ascension', 'habitudes', 'long'].includes(S.vueObj)) S.vueObj = 'ascension';
+    nettoyerAscension();
   }
   let erreurStockage = false;
   // Enregistre, puis prévient le service de rappels et la sauvegarde automatique
@@ -2367,9 +2473,9 @@ html { background: #f6f3ec; }
     o.el.faits[o.k] = true;
     o.fait = true;
     const pts = valeur(o.el);
-    if (!prevue(o)) return 'Bien joué ! Pas de points : elle a été ajoutée le jour même.';
+    if (!prevue(o)) return 'Bien joué ! Pas de points : elle a été ajoutée le jour même.' + echoSeance(o.el.cat, o.k);
     if (o.k > aujourdhui()) return `Faite en avance : +${pts} pts ${quandJour(o.k)}.`;
-    return `+${gagner(o.cle, pts, o.k, 'tache', cat(o.el.cat).id)} pts${courage(o.el) ? ' · 🔥 bonus courage' : ''}${echoIdentite(o.el.cat)}`;
+    return `+${gagner(o.cle, pts, o.k, 'tache', cat(o.el.cat).id)} pts${courage(o.el) ? ' · 🔥 bonus courage' : ''}${echoIdentite(o.el.cat)}${echoSeance(o.el.cat, o.k)}`;
   }
   // ---------- « Je commence » / « Terminé » : le calendrier se cale sur ce qui se passe vraiment ----------
   // La tâche commencée, si elle tient toujours (aujourd'hui, pas encore faite)
@@ -2446,7 +2552,7 @@ html { background: #f6f3ec; }
     if (s > S.meilleureSerie) S.meilleureSerie = s;
     const toutes = S.habitudes.filter(x => habitudeDue(x, k));
     const reste = toutes.filter(x => !x.faits[k]).length;
-    return `+${pts} pts` + (k === aujourdhui() ? (reste ? ` · encore ${pluriel(reste, 'habitude')} aujourd'hui` : ` · série : ${pluriel(s, 'jour')} 🔥`) : '') + echoIdentite(h.cat);
+    return `+${pts} pts` + (k === aujourdhui() ? (reste ? ` · encore ${pluriel(reste, 'habitude')} aujourd'hui` : ` · série : ${pluriel(s, 'jour')} 🔥`) : '') + echoIdentite(h.cat) + echoSeance(h.cat, k);
   }
   // Un jour compte si toutes les habitudes prévues ce jour-là sont faites ; null si aucune n'était prévue.
   function jourComplet(k) {
@@ -2624,7 +2730,7 @@ html { background: #f6f3ec; }
   const ICONE = {
     accueil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg>',
     calendrier: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2.2"/></svg>',
-    objectifs: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M14.5 9.5L20 4M17 4h3v3"/></svg>',
+    objectifs: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5.6-6.3 2.6 2.8L16.6 8l4.4 5.4"/><circle cx="16.6" cy="4" r="1.5" fill="currentColor" stroke="none"/></svg>',
     progression: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.3"/><rect x="10" y="8.5" width="4" height="11.5" rx="1.3"/><rect x="16" y="4" width="4" height="16" rx="1.3"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     coche: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2868,6 +2974,7 @@ html { background: #f6f3ec; }
     const val = aValider();
     return `
       <p class="niveau rec-sous">${pastilleRecompenses()}</p>
+      ${pointAttendu() ? `<button type="button" class="carte asc-point" data-action="point-semaine" data-focus="asc-pt2"><span class="ic" aria-hidden="true">⛰️</span><span><b>Le point de la semaine</b><small>Tes séances et tes revenus, en une minute</small></span>${ICONE.droite}</button>` : ''}
       ${!dur && (habs.some(h => !h.faits[auj]) || resteT) ? `<button type="button" class="lien dur-lien" data-action="difficile" data-focus="dur">🌧️ Journée difficile ? Passe en version mini</button>` : ''}
       ${carteEnergie(false)}
       ${carteCoach()}
@@ -3207,18 +3314,19 @@ html { background: #f6f3ec; }
     </button>`;
   }
   function vueObjectifs() {
-    const hab = S.vueObj !== 'long';
+    const vue = S.vueObj, hab = vue === 'habitudes', t = trimestreDe(aujourdhui());
     const sd = serieDetail(), s = sd.n, best = Math.max(S.meilleureSerie, s), auj = aujourdhui();
     const recent = sd.pardons.find(k => ecart(k, auj) < CONFIG.pardon);
     const habs = habitudesActives();
     const dues = habs.filter(h => habitudeDue(h, auj)), faites = dues.filter(h => h.faits[auj]).length;
     return `
-      <header class="tete"><div><h1>Objectifs</h1><p>Construis tes habitudes, vise loin.</p></div></header>
-      <div class="segments" role="group" aria-label="Affichage">
+      <header class="tete"><div><p class="sur-titre">${cap(nomTrimestre(t))} · jour ${ecart(t.debut, aujourdhui()) + 1} sur ${t.jours}</p><h1>Ascension</h1></div></header>
+      <div class="segments onglets-vue" role="group" aria-label="Affichage">
+        <button type="button" aria-pressed="${vue === 'ascension'}" data-vue-obj="ascension" data-focus="vo-a">Ascension</button>
         <button type="button" aria-pressed="${hab}" data-vue-obj="habitudes" data-focus="vo-h">Habitudes</button>
-        <button type="button" aria-pressed="${!hab}" data-vue-obj="long" data-focus="vo-l">Long terme</button>
+        <button type="button" aria-pressed="${vue === 'long'}" data-vue-obj="long" data-focus="vo-l">Long terme</button>
       </div>
-      ${hab ? `
+      ${vue === 'ascension' ? vueAscension() : hab ? `
         <div class="carte serie-carte"><span class="flamme" aria-hidden="true">🔥</span>
           <div><b>${pluriel(s, 'jour')}</b><small>Série actuelle : toutes tes habitudes faites, jour après jour. Meilleure : ${pluriel(best, 'jour')}.</small>
           <small style="margin-top:4px">${recent ? `🛟 ${cap(quandJour(recent))} est pardonné : ta série continue. Prochain joker ${quandJour(decaler(recent, CONFIG.pardon))}.` : habs.length ? '🛟 Joker prêt : un jour raté par semaine ne casse pas ta série.' : ''}</small>
@@ -4500,7 +4608,7 @@ html { background: #f6f3ec; }
     $('#t-resume').textContent += $('#t-resume').textContent && type !== 'evenement' ? (type === 'tache' && !aTemps ? ' · 0 pt' : ` · +${type === 'tache' ? c.points : CONFIG.points[type]} pts`) : '';
     $('#t-regle').textContent = {
       evenement: journee ? 'Un événement sur la journée ne se coche pas et ne rapporte pas de points. Il s\'affiche en haut de chaque jour concerné, sans compter dans ta charge ni bloquer tes créneaux.' : 'Un événement ne se coche pas et ne rapporte pas de points. Il occupe ton temps : il compte dans la charge du jour, et tu reçois un rappel avant.',
-      tache: aTemps ? `Rapporte les points de « ${c.nom} » une fois faite, peu importe l'heure. Compte dans l'objectif de la semaine.` : `Pas de points cette fois : une tâche rapporte si elle est prévue avant le jour même. Elle compte quand même dans l'objectif de la semaine.`,
+      tache: (aTemps ? `Rapporte les points de « ${c.nom} » une fois faite, peu importe l'heure. Compte dans l'objectif de la semaine.` : `Pas de points cette fois : une tâche rapporte si elle est prévue avant le jour même. Elle compte quand même dans l'objectif de la semaine.`) + sertA(c.id, date),
       libre: `JOMO : +${CONFIG.points.libre} pts si aucune tâche ne vient empiéter sur ce créneau jusqu'au bout (${CONFIG.points.libreMin} min au moins, ${CONFIG.points.libresParJour} par jour).`,
       sansecran: `JOMO : à la fin, ASCEND te demande si tu l'as tenu. +${CONFIG.points.sansecran} pts si oui.`
     }[type];
@@ -5362,6 +5470,421 @@ html { background: #f6f3ec; }
   FD.addEventListener('close', () => { lookPose = null; appliquerLook(); U.garderDefilement = true; render(); });
   // Un gain peut tomber pendant qu'une feuille est ouverte : on fête dès qu'elle se ferme
   document.addEventListener('close', e => { if (e.target !== FD && e.target.tagName === 'DIALOG') setTimeout(feterNiveau, 500); }, true);
+  // ---------- Ascension : la vision à un an, les objectifs du trimestre, les mesures (forme, argent), l'altitude ----------
+  // Données : S.ascension = { vision: { phrase, forme, argent }, devise, revenus: { lundi: montant }, faits: { lundi: horodatage },
+  //   cimes: [{ id, titre, pilier, mesure, cible, trimestre: '2026-T4', creeLe }], catsForme: [id de catégorie], vu }
+  // Une séance = une tâche faite ou une habitude faite dans une catégorie de forme (Sport par défaut). Les revenus se saisissent au point de la semaine.
+  function nettoyerAscension() {
+    const A = S.ascension = Object.assign(ascVide(), estObjet(S.ascension) ? S.ascension : {});
+    A.vision = Object.assign({ phrase: '', forme: '', argent: '' }, estObjet(A.vision) ? A.vision : {});
+    ['phrase', 'forme', 'argent'].forEach(k => { A.vision[k] = typeof A.vision[k] === 'string' ? A.vision[k].slice(0, 200) : ''; });
+    if (!DEVISES.includes(A.devise)) A.devise = '€';
+    ['revenus', 'faits'].forEach(c => { if (!estObjet(A[c])) A[c] = {}; });
+    Object.keys(A.revenus).forEach(k => { const v = +A.revenus[k]; if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(v) && v >= 0) A.revenus[k] = Math.round(v * 100) / 100; else delete A.revenus[k]; });
+    A.cimes = (Array.isArray(A.cimes) ? A.cimes : []).filter(c => c && c.id && PILIERS[c.pilier] && /^\d{4}-T[1-4]$/.test(c.trimestre) && +c.cible > 0);
+    A.cimes.forEach(c => { c.mesure = PILIERS[c.pilier].mesure; c.cible = Math.round(+c.cible); c.titre = typeof c.titre === 'string' ? c.titre.slice(0, 80) : ''; });
+    if (!Array.isArray(A.catsForme)) A.catsForme = ['sport'];
+    A.catsForme = A.catsForme.filter(id => S.categories.some(c => c.id === id));
+    if (!A.catsForme.length && S.categories.some(c => c.id === 'sport')) A.catsForme = ['sport'];
+    // Édition 36 : l'onglet s'ouvre une fois sur l'Ascension
+    if (!A.vu) { A.vu = true; S.vueObj = 'ascension'; }
+  }
+  const ASC = () => S.ascension;
+
+  // ---------- Trimestres ----------
+  function trimestreDe(k) {
+    const d = parse(k), an = d.getFullYear(), n = Math.floor(d.getMonth() / 3) + 1;
+    const debut = dk(new Date(an, (n - 1) * 3, 1)), fin = dk(new Date(an, n * 3, 0));
+    return { id: `${an}-T${n}`, an, n, debut, fin, jours: ecart(debut, fin) + 1 };
+  }
+  const trimestreParId = id => { const [an, n] = id.split('-T').map(Number); return trimestreDe(dk(new Date(an, (n - 1) * 3, 1))); };
+  const trimestreSuivant = t => trimestreDe(decaler(t.fin, 1));
+  const nomTrimestre = t => `${t.n === 1 ? '1er' : t.n + 'e'} trimestre ${t.an}`;
+
+  // ---------- Mesures ----------
+  const seancesEntre = (de, a) => ASC().catsForme.reduce((n, id) => n + faitsCat(id, de, a), 0);
+  // Les revenus d'une semaine sont rangés à son dimanche (le jour du point)
+  function revenusEntre(de, a) {
+    let t = 0;
+    Object.keys(ASC().revenus).forEach(l => { const k = decaler(l, 6); if (k >= de && k <= a) t += ASC().revenus[l]; });
+    return t;
+  }
+  const mesureEntre = (m, de, a) => m === 'revenus' ? revenusEntre(de, a) : seancesEntre(de, a);
+  const montant = v => `${(Math.round(v * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${ASC().devise}`;
+  const enUnite = (m, v) => m === 'revenus' ? montant(v) : pluriel(Math.round(v), 'séance');
+  const objectifSeances = () => ASC().catsForme.reduce((n, id) => n + (cat(id).active ? cat(id).objectif : 0), 0);
+  const titreCime = c => c.titre || (c.mesure === 'revenus' ? `${montant(c.cible)} de revenus` : `${pluriel(c.cible, 'séance')} de sport`);
+  const cimesDu = t => ASC().cimes.filter(c => c.trimestre === t.id);
+  function progresCime(c, jusqua) {
+    const t = trimestreParId(c.trimestre), fin = jusqua && jusqua < t.fin ? jusqua : t.fin;
+    const v = fin < t.debut ? 0 : mesureEntre(c.mesure, t.debut, fin);
+    return { v, pc: c.cible > 0 ? Math.min(1, v / c.cible) : 0, t };
+  }
+  // Où en est l'objectif par rapport au temps écoulé du trimestre
+  function rythme(c) {
+    const auj = aujourdhui(), p = progresCime(c, auj), t = p.t;
+    if (auj < t.debut) return { mot: `Commence le ${fmt(t.debut, { day: 'numeric', month: 'long' })}`, cls: '', ecoule: 0, p };
+    const ecoule = Math.min(1, (ecart(t.debut, auj) + 1) / t.jours);
+    if (p.pc >= 1) return { mot: 'Atteint', cls: 'ok', ecoule, p };
+    const ecartV = p.v - c.cible * ecoule, marge = c.cible * .05;
+    if (auj > t.fin) return { mot: `Fini à ${Math.round(p.pc * 100)} %`, cls: 'retard', ecoule, p };
+    if (ecartV >= marge) return { mot: 'En avance', cls: 'ok', ecoule, p };
+    if (ecartV <= -marge) return { mot: `En retard de ${enUnite(c.mesure, Math.ceil(-ecartV))}`, cls: 'retard', ecoule, p };
+    return { mot: 'Dans le rythme', cls: '', ecoule, p };
+  }
+
+  // ---------- Altitude ----------
+  // Chaque trimestre suivi rapporte jusqu'à 1 000 m : la moyenne de ses objectifs (plafonnés à 100 %). L'altitude s'additionne de trimestre en trimestre.
+  function altitude(jusqua) {
+    const parT = {};
+    ASC().cimes.forEach(c => { if (trimestreParId(c.trimestre).debut <= jusqua) (parT[c.trimestre] = parT[c.trimestre] || []).push(c); });
+    return Math.round(Object.values(parT).reduce((s, l) => s + l.reduce((x, c) => x + progresCime(c, jusqua).pc, 0) / l.length * ALT_TRIMESTRE, 0));
+  }
+  // Le profil de la montagne : l'altitude chaque dimanche (26 semaines au plus), puis aujourd'hui
+  function profilAltitude() {
+    const auj = aujourdhui(), l = ASC().cimes.map(c => trimestreParId(c.trimestre).debut).filter(k => k <= auj).sort();
+    if (!l.length) return [];
+    const depart = decaler(l[0], -1), pts = [{ k: depart, alt: altitude(depart) }];
+    for (let k = decaler(lundiDe(l[0]), 6); k < auj; k = decaler(k, 7)) pts.push({ k, alt: altitude(k) });
+    pts.push({ k: auj, alt: altitude(auj) });
+    return pts.slice(-27);
+  }
+  // Le sommet visé : l'altitude au début du trimestre, plus 1 000 m
+  function sommetVise() {
+    const t = trimestreDe(aujourdhui());
+    return cimesDu(t).length ? altitude(decaler(t.debut, -1)) + ALT_TRIMESTRE : null;
+  }
+
+  // ---------- Point de la semaine ----------
+  // Le dimanche, on fait le point de la semaine qui finit ; du lundi au mercredi, celui de la semaine passée s'il manque.
+  function pointAttendu() {
+    const A = ASC();
+    if (!A.cimes.length) return null;
+    const auj = aujourdhui(), j = indexJour(auj);
+    if (![6, 0, 1, 2].includes(j)) return null;
+    const l = j === 6 ? lundiDe(auj) : decaler(lundiDe(auj), -7);
+    if (A.faits[l]) return null;
+    const suivi = Math.min(...A.cimes.map(c => c.creeLe || Date.now()));
+    return decaler(l, 6) >= dk(new Date(suivi)) ? l : null;
+  }
+  const texteSemaineCourt = l => `du ${fmt(l, { day: 'numeric', month: 'short' })} au ${fmt(decaler(l, 6), { day: 'numeric', month: 'short' })}`;
+
+  // Une séance de plus : l'écho après avoir coché (tâche ou habitude)
+  function echoSeance(catId, k) {
+    if (!ASC().catsForme.includes(catId)) return '';
+    const t = trimestreDe(k), c = cimesDu(t).find(x => x.mesure === 'seances');
+    if (!c) return '';
+    return ` · ⛰️ séance ${progresCime(c, t.fin).v}/${c.cible} du trimestre`;
+  }
+  // Dans la feuille d'une tâche : à quoi elle sert
+  function sertA(catId, k) {
+    if (!ASC().catsForme.includes(catId) || !/^\d{4}-\d{2}-\d{2}$/.test(k || '')) return '';
+    const c = cimesDu(trimestreDe(k)).find(x => x.mesure === 'seances');
+    return c ? ` Elle te fait monter : « ${titreCime(c)} » ce trimestre.` : '';
+  }
+
+  // ---------- Dessins ----------
+  function dessinMontagne(pts, vise) {
+    const W = 320, Hh = 124, bas = 112, haut = 14;
+    const max = Math.max(500, vise || 0, ...pts.map(p => p.alt)) * 1.06;
+    const x = i => pts.length < 2 ? W / 2 : 8 + i * (W - 26) / (pts.length - 1);
+    const y = a => bas - a / max * (bas - haut);
+    const ligne = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.alt).toFixed(1)}`).join('');
+    const der = pts[pts.length - 1];
+    return `<svg class="montagne" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="asc-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${vise ? `<line x1="0" x2="${W}" y1="${y(vise).toFixed(1)}" y2="${y(vise).toFixed(1)}" class="m-vise"/>` : ''}
+      <line x1="0" x2="${W}" y1="${bas + .5}" y2="${bas + .5}" class="m-sol"/>
+      ${pts.length > 1 ? `<path d="${ligne}L${x(pts.length - 1).toFixed(1)} ${bas}L${x(0).toFixed(1)} ${bas}Z" fill="url(#asc-fond)"/><path d="${ligne}" class="m-crete"/>` : ''}
+      <circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(der.alt).toFixed(1)}" r="5" class="m-point"/></svg>`;
+  }
+  // Barres : valeurs, une ligne de cible facultative, la dernière barre mise en avant
+  function dessinBarres(vals, cible, couleur, etiquettes) {
+    const W = 300, Hh = 96, bas = 80, haut = 10, n = vals.length;
+    const max = Math.max(1, cible || 0, ...vals) * 1.12;
+    const pas = W / n, l = Math.min(18, pas * .5);
+    const y = v => bas - v / max * (bas - haut);
+    return `<svg class="barres" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">
+      <line x1="0" x2="${W}" y1="${bas + .5}" y2="${bas + .5}" class="m-sol"/>
+      ${vals.map((v, i) => { const h = Math.max(v > 0 ? 3 : 0, bas - y(v)), xx = i * pas + (pas - l) / 2; return h ? `<rect x="${xx.toFixed(1)}" y="${(bas - h).toFixed(1)}" width="${l.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, l / 2)}" fill="${couleur}" opacity="${i === n - 1 ? 1 : .55}"/>` : ''; }).join('')}
+      ${cible ? `<line x1="0" x2="${W}" y1="${y(cible).toFixed(1)}" y2="${y(cible).toFixed(1)}" class="m-cible"/>` : ''}
+      ${etiquettes.map(([i, t]) => `<text x="${(i * pas + pas / 2).toFixed(1)}" y="${Hh - 2}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" class="m-etiq">${esc(t)}</text>`).join('')}</svg>`;
+  }
+
+  // ---------- Vue ----------
+  function vueAscension() {
+    const A = ASC(), auj = aujourdhui(), t = trimestreDe(auj), cimes = cimesDu(t), pt = pointAttendu();
+    const pts = profilAltitude(), alt = altitude(auj), semaine = alt - altitude(decaler(lundiDe(auj), -1)), vise = sommetVise();
+    const v = A.vision, aVision = v.phrase || v.forme || v.argent;
+    const resteJ = ecart(auj, t.fin);
+    const montagne = A.cimes.length ? `
+      <section class="carte asc-montagne" aria-label="Altitude : ${nombre(alt)} mètres${semaine ? `, plus ${nombre(semaine)} mètres cette semaine` : ''}${vise ? `. Sommet du trimestre : ${nombre(vise)} mètres` : ''}">
+        <div class="asc-alt" aria-hidden="true"><small class="sur-titre">Altitude</small><b>${nombre(alt)}<span> m</span></b>
+          <span class="note">${semaine > 0 ? `+${nombre(semaine)} m cette semaine` : 'Chaque séance et chaque revenu te font monter'}</span></div>
+        ${dessinMontagne(pts.length ? pts : [{ k: auj, alt }], vise)}
+        ${vise ? `<p class="asc-vise" aria-hidden="true"><i></i>Sommet du trimestre · ${nombre(vise)} m</p>` : ''}
+      </section>` : `
+      <section class="carte asc-vide">
+        <svg viewBox="0 0 100 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 52L26 30l9 10 20-28 11 14"/><circle cx="55" cy="6" r="3" fill="currentColor" stroke="none"/><path d="M6 57h60" stroke-width="1" opacity=".4"/></svg>
+        <h2>Ta montagne t'attend</h2>
+        <p>Fixe ta vision à un an, puis un à trois objectifs pour ce trimestre. Chaque séance de sport et chaque revenu te feront monter, mètre après mètre.</p>
+        <button type="button" class="bouton" data-action="nouvelle-cime" data-focus="asc-go">${ICONE.plus} Mon premier objectif du trimestre</button>
+      </section>`;
+    return `
+      ${pt ? `<button type="button" class="carte asc-point" data-action="point-semaine" data-focus="asc-pt">
+        <span class="ic" aria-hidden="true">⛰️</span><span><b>Le point de la semaine</b><small>${cap(texteSemaineCourt(pt))} · tes séances et tes revenus, en une minute</small></span>${ICONE.droite}</button>` : ''}
+      ${montagne}
+      <section aria-labelledby="asc-vision-t">
+        <div class="section-tete"><h2 id="asc-vision-t">Ma vision</h2><span class="note">dans un an</span></div>
+        <button type="button" class="carte asc-vision" data-action="vision" data-focus="asc-vis" aria-label="${aVision ? 'Ma vision à un an : ' + esc([v.phrase, v.forme && 'Forme : ' + v.forme, v.argent && 'Argent : ' + v.argent].filter(Boolean).join('. ')) + '. Modifier' : 'Écrire ma vision à un an'}">
+          ${aVision ? `${v.phrase ? `<q>${esc(v.phrase)}</q>` : ''}
+            ${['forme', 'argent'].filter(p => v[p]).map(p => `<span class="asc-pilier"><span class="tuile" style="--c:${PILIERS[p].couleur}" aria-hidden="true">${PILIERS[p].icone}</span><span><small>${PILIERS[p].nom}</small>${esc(v[p])}</span></span>`).join('')}`
+          : `<span class="asc-pilier vide"><span>Dans un an, qui es-tu ? Ta forme, ton argent… Écris-le : c'est le cap de tout le reste.</span>${ICONE.droite}</span>`}
+        </button>
+      </section>
+      <section aria-labelledby="asc-tri-t">
+        <div class="section-tete"><h2 id="asc-tri-t">Ce trimestre</h2><span class="note">${resteJ > 0 ? `encore ${pluriel(resteJ, 'jour')}` : 'dernier jour'}</span></div>
+        <div class="lignes asc-cimes">${cimes.map(carteCime).join('') || '<p class="carte vide">Aucun objectif pour ce trimestre. Choisis-en un à trois : un nombre de séances, un montant de revenus.</p>'}</div>
+        ${cimes.length < MAX_CIMES ? `<button type="button" class="bouton secondaire" data-action="nouvelle-cime" data-focus="asc-nc">${ICONE.plus} Objectif du trimestre</button>` : ''}
+        ${ASC().cimes.some(c => c.trimestre === trimestreSuivant(t).id) ? `<p class="note">Déjà prêt pour le ${nomTrimestre(trimestreSuivant(t))} : ${cimesDu(trimestreSuivant(t)).map(c => '« ' + esc(titreCime(c)) + ' »').join(', ')}.</p>` : ''}
+      </section>
+      <section aria-labelledby="asc-mes-t">
+        <div class="section-tete"><h2 id="asc-mes-t">Mes mesures</h2><button type="button" class="lien" data-action="mesures" data-focus="asc-reg">Régler</button></div>
+        ${carteSeances()}
+        ${carteRevenus()}
+      </section>`;
+  }
+  function carteCime(c) {
+    const r = rythme(c), p = r.p, pil = PILIERS[c.pilier], pc = Math.round(p.pc * 100);
+    return `<button type="button" class="carte asc-cime" style="--c:${pil.couleur}" data-ouvrir-cime="${c.id}" data-focus="ci${c.id}"
+        aria-label="${esc(titreCime(c))} : ${esc(enUnite(c.mesure, p.v))} sur ${esc(enUnite(c.mesure, c.cible))}, ${pc} %, ${esc(r.mot.toLowerCase())}. Ouvrir">
+      <span class="haut" aria-hidden="true"><span class="tuile" style="--c:${pil.couleur}">${pil.icone}</span>
+        <span class="quoi"><b>${esc(titreCime(c))}</b><small>${esc(c.mesure === 'revenus' ? `${montant(p.v)} sur ${montant(c.cible)}` : `${p.v} / ${c.cible} séances`)}</small></span>
+        <span class="asc-etat ${r.cls}">${esc(r.mot)}</span></span>
+      <span class="asc-barre" aria-hidden="true"><i style="width:${pc}%"></i>${r.ecoule && r.ecoule < 1 ? `<em style="left:${Math.round(r.ecoule * 100)}%"></em>` : ''}</span>
+    </button>`;
+  }
+  function carteSeances() {
+    const auj = aujourdhui(), l = lundiDe(auj), obj = objectifSeances();
+    const semaines = Array.from({ length: 8 }, (_, i) => decaler(l, (i - 7) * 7));
+    const vals = semaines.map(x => seancesEntre(x, decaler(x, 6)));
+    const ici = vals[vals.length - 1], moy = Math.round(vals.slice(0, 7).reduce((a, b) => a + b, 0) / 7 * 10) / 10;
+    return `<button type="button" class="carte asc-mesure" data-action="mesures" data-focus="asc-ms" style="--c:${PILIERS.forme.couleur}"
+        aria-label="Séances de sport : ${ici} cette semaine${obj ? `, objectif ${obj}` : ''}, ${String(moy).replace('.', ',')} par semaine en moyenne sur les 7 semaines d'avant. Régler">
+      <span class="asc-m-tete" aria-hidden="true"><span class="tuile" style="--c:${PILIERS.forme.couleur}">${PILIERS.forme.icone}</span><span><small>Séances de sport</small><b>${ici}<span> cette semaine${obj ? ` · objectif ${obj}` : ''}</span></b></span></span>
+      ${dessinBarres(vals, obj, 'color-mix(in srgb, ' + PILIERS.forme.couleur + ' 88%, #1a1814)', [[0, 'il y a 7 sem.'], [7, 'cette sem.']])}
+      <span class="note" aria-hidden="true">Moyenne : ${String(moy).replace('.', ',')} par semaine · comptées depuis tes tâches et habitudes ${esc(ASC().catsForme.map(id => cat(id).nom).join(', '))}</span>
+    </button>`;
+  }
+  function carteRevenus() {
+    const auj = aujourdhui(), d = parse(auj);
+    const mois = Array.from({ length: 6 }, (_, i) => new Date(d.getFullYear(), d.getMonth() - 5 + i, 1));
+    const vals = mois.map(m => revenusEntre(dk(m), dk(new Date(m.getFullYear(), m.getMonth() + 1, 0))));
+    const c = cimesDu(trimestreDe(auj)).find(x => x.mesure === 'revenus'), cibleMois = c ? c.cible / 3 : 0;
+    const nomM = m => m.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+    const saisies = Object.keys(ASC().revenus).length;
+    return `<button type="button" class="carte asc-mesure" data-action="mesures" data-focus="asc-mr" style="--c:${PILIERS.argent.couleur}"
+        aria-label="Revenus : ${esc(montant(vals[5]))} en ${mois[5].toLocaleDateString('fr-FR', { month: 'long' })}${cibleMois ? `, objectif ${esc(montant(Math.round(cibleMois)))} par mois` : ''}. Régler">
+      <span class="asc-m-tete" aria-hidden="true"><span class="tuile" style="--c:${PILIERS.argent.couleur}">${PILIERS.argent.icone}</span><span><small>Revenus</small><b>${esc(montant(vals[5]))}<span> en ${mois[5].toLocaleDateString('fr-FR', { month: 'long' })}${cibleMois ? ` · objectif ${esc(montant(Math.round(cibleMois)))}/mois` : ''}</span></b></span></span>
+      ${dessinBarres(vals, cibleMois, 'color-mix(in srgb, ' + PILIERS.argent.couleur + ' 88%, #1a1814)', [[0, nomM(mois[0])], [5, nomM(mois[5])]])}
+      <span class="note" aria-hidden="true">${saisies ? 'Entrés chaque semaine au point du dimanche' : 'Tu les entres au point de la semaine, le dimanche'}</span>
+    </button>`;
+  }
+
+  // ---------- Feuille : vision, objectif du trimestre, point de la semaine, réglages des mesures ----------
+  const AD2 = $('#asc'), AF = $('#form-asc');
+  function enteteAsc(titre, valider) {
+    return `<div class="f-haut"><button type="button" class="f-icone" data-as="fermer" aria-label="Fermer">${ICONE.croix}</button><h2 id="asc-titre">${titre}</h2>
+      ${valider ? `<button type="submit" class="f-valider" aria-label="${valider}">${ICONE.coche}</button>` : '<span></span>'}</div>
+      <p class="f-msg" role="status" aria-live="polite"></p>`;
+  }
+  const lireNombre = s => { const v = parseFloat(String(s).replace(/\s| | /g, '').replace(',', '.')); return Number.isFinite(v) ? v : null; };
+
+  function ouvrirVision() {
+    U.asc = { mode: 'vision' };
+    const v = ASC().vision;
+    const champ = (n, lib, aide, ic) => `<div><label class="etiquette" for="av-${n}">${lib}</label>
+      <label class="asc-texte">${ic ? `<span aria-hidden="true">${ic}</span>` : ''}<textarea id="av-${n}" name="${n}" rows="3" maxlength="200" placeholder="${aide}">${esc(v[n])}</textarea></label></div>`;
+    AF.innerHTML = `${enteteAsc('Ma vision à un an', 'Enregistrer')}
+      <div class="f-corps">
+        <p class="note">Écris au présent, comme si tu y étais déjà. C'est le cap : tes objectifs du trimestre en découlent.</p>
+        ${champ('phrase', 'Dans un an, je suis…', 'Quelqu\'un de solide, libre, qui tient ses promesses…')}
+        ${champ('forme', 'Ma forme', 'Je m\'entraîne 3 fois par semaine, je cours 10 km…', PILIERS.forme.icone)}
+        ${champ('argent', 'Mon argent', 'Je gagne … par mois, j\'ai … de côté…', PILIERS.argent.icone)}
+      </div>
+      <div class="f-pied"><button type="submit" class="bouton">Enregistrer ma vision</button></div>`;
+    AD2.showModal();
+    focusDepart(() => AF.elements.namedItem('phrase'));
+  }
+
+  function ouvrirCime(c) {
+    const auj = aujourdhui(), t = trimestreDe(auj), suiv = trimestreSuivant(t);
+    const tri = c ? c.trimestre : (cimesDu(t).length >= MAX_CIMES || ecart(auj, t.fin) < 21 && cimesDu(t).length >= MAX_CIMES ? suiv.id : t.id);
+    const libres = p => !cimesDu(trimestreParId(tri)).some(x => x.pilier === p && x !== c);
+    U.asc = { mode: 'cime', c: c || null, pilier: c ? c.pilier : (libres('forme') ? 'forme' : 'argent'), trimestre: tri };
+    AF.innerHTML = `${enteteAsc(c ? 'Objectif du trimestre' : 'Nouvel objectif du trimestre', c ? 'Enregistrer' : 'Créer')}
+      <div class="f-corps">
+        <div id="ac-resume"></div>
+        <div><span class="etiquette" id="ac-pil">Pilier</span><div class="puces" role="group" aria-labelledby="ac-pil" id="ac-piliers"></div></div>
+        <div id="ac-tri-zone"></div>
+        <div><label class="etiquette" for="ac-cible" id="ac-cible-lib"></label>
+          <label class="champ-nom asc-cible"><span aria-hidden="true" id="ac-ic"></span><input id="ac-cible" name="cible" inputmode="decimal" autocomplete="off" value="${c ? c.cible : ''}"><span class="unite" id="ac-unite" aria-hidden="true"></span></label>
+          <div class="puces" id="ac-sugg" style="margin-top:8px"></div></div>
+        <div><label class="etiquette" for="ac-titre">Nom <span class="sous">facultatif</span></label>
+          <label class="champ-nom">${ICONE.crayon}<input id="ac-titre" name="titre" maxlength="80" autocomplete="off" value="${c && c.titre ? esc(c.titre) : ''}"></label></div>
+        <p class="note" id="ac-regle"></p>
+        <p class="erreur" id="ac-erreur" role="alert"></p>
+        ${c ? `<button type="button" class="bouton danger" data-as="supprimer-cime">${ICONE.corbeille} Supprimer l'objectif</button>` : ''}
+      </div>
+      <div class="f-pied"><button type="submit" class="bouton">${c ? 'Enregistrer' : 'Créer l\'objectif'}</button></div>`;
+    majCime();
+    AD2.showModal();
+    if (!c) focusDepart(() => AF.elements.namedItem('cible'));
+  }
+  function majCime() {
+    const X = U.asc, p = PILIERS[X.pilier], t = trimestreParId(X.trimestre), auj = aujourdhui();
+    $('#ac-piliers').innerHTML = Object.entries(PILIERS).map(([id, q]) => `<button type="button" class="puce" data-as-pilier="${id}" aria-pressed="${X.pilier === id}" data-focus="ap-${id}">${q.icone} ${q.nom}</button>`).join('');
+    const tt = trimestreDe(auj), su = trimestreSuivant(tt);
+    $('#ac-tri-zone').innerHTML = X.c ? `<p class="note">${cap(nomTrimestre(t))}, jusqu'au ${fmt(t.fin, { day: 'numeric', month: 'long' })}.</p>`
+      : `<span class="etiquette" id="ac-tri">Trimestre</span><div class="puces" role="group" aria-labelledby="ac-tri">${[tt, su].map(q => `<button type="button" class="puce" data-as-tri="${q.id}" aria-pressed="${X.trimestre === q.id}"${q === tt && cimesDu(tt).length >= MAX_CIMES ? ' disabled' : ''}>${q === tt ? 'Ce trimestre' : cap(nomTrimestre(q))}</button>`).join('')}</div>`;
+    $('#ac-cible-lib').textContent = p.mesure === 'revenus' ? `Revenus visés sur le trimestre (en ${ASC().devise})` : 'Séances visées sur le trimestre';
+    $('#ac-ic').textContent = p.icone;
+    $('#ac-unite').textContent = p.mesure === 'revenus' ? ASC().devise : 'séances';
+    const debut = auj > t.debut ? auj : t.debut, semaines = Math.max(1, Math.round((ecart(debut, t.fin) + 1) / 7));
+    const dejaFait = auj > t.debut ? mesureEntre(p.mesure, t.debut, auj) : 0;
+    const sugg = p.mesure === 'seances' ? [...new Set([objectifSeances() || 2, 3, 4].map(n => dejaFait + n * semaines))].sort((a, b) => a - b)
+      : (() => { const d = parse(auj), m3 = [1, 2, 3].map(i => revenusEntre(dk(new Date(d.getFullYear(), d.getMonth() - i, 1)), dk(new Date(d.getFullYear(), d.getMonth() - i + 1, 0)))), moy = m3.reduce((a, b) => a + b, 0) / 3;
+        return moy > 0 ? [1, 1.1, 1.25].map(f => Math.round(moy * 3 * f / 100) * 100) : []; })();
+    $('#ac-sugg').innerHTML = sugg.map(n => `<button type="button" class="puce" data-as-sugg="${n}">${p.mesure === 'revenus' ? esc(montant(n)) : n}</button>`).join('');
+    const ttl = AF.elements.namedItem('titre');
+    ttl.placeholder = p.mesure === 'revenus' ? 'Gagner plus, viser…' : 'Retrouver la forme, 3 séances par semaine…';
+    const v = lireNombre(AF.elements.namedItem('cible').value);
+    $('#ac-regle').textContent = p.mesure === 'revenus'
+      ? `${v ? `Soit ${montant(Math.round(v / 3))} par mois. ` : ''}Tu entres tes revenus chaque dimanche, au point de la semaine.`
+      : `${v ? `Soit environ ${String(Math.round(v / 13 * 10) / 10).replace('.', ',')} par semaine. ` : ''}Chaque tâche ou habitude faite en ${ASC().catsForme.map(id => cat(id).nom).join(', ')} compte, depuis le ${fmt(t.debut, { day: 'numeric', month: 'long' })}.`;
+    if (X.c) { const r = rythme(X.c); $('#ac-resume').innerHTML = `<div class="carte pad asc-resume"><b>${Math.round(r.p.pc * 100)} %</b><span>${esc(enUnite(X.c.mesure, r.p.v))} sur ${esc(enUnite(X.c.mesure, X.c.cible))}<br><span class="asc-etat ${r.cls}">${esc(r.mot)}</span></span></div>`; }
+  }
+
+  function ouvrirPoint(l) {
+    U.asc = { mode: 'point', l };
+    const A = ASC(), obj = objectifSeances(), n = seancesEntre(l, decaler(l, 6)), deja = A.revenus[l];
+    AF.innerHTML = `${enteteAsc('Le point de la semaine', 'Valider')}
+      <div class="f-corps">
+        <p class="note">${cap(texteSemaineCourt(l))} : une minute pour voir où tu en es.</p>
+        <div class="carte pad asc-pt-bloc" style="--c:${PILIERS.forme.couleur}"><span class="tuile" style="--c:${PILIERS.forme.couleur}" aria-hidden="true">${PILIERS.forme.icone}</span>
+          <div><small>Forme</small><b>${pluriel(n, 'séance')}</b><span class="note">${obj ? (n >= obj ? `Objectif de ${obj} tenu ✓` : `Objectif : ${obj}. ${n ? 'On repart plus fort.' : 'Une semaine blanche arrive : la suivante compte.'}`) : 'Comptées depuis tes tâches et habitudes.'}</span></div></div>
+        <div class="carte pad asc-pt-bloc" style="--c:${PILIERS.argent.couleur}"><span class="tuile" style="--c:${PILIERS.argent.couleur}" aria-hidden="true">${PILIERS.argent.icone}</span>
+          <div style="flex:1;min-width:0"><label for="ap-rev"><small>Argent</small><b>Revenus encaissés cette semaine</b></label>
+            <label class="champ-nom asc-cible"><input id="ap-rev" name="revenus" inputmode="decimal" autocomplete="off" placeholder="0" value="${deja != null ? String(deja).replace('.', ',') : ''}"><span class="unite" aria-hidden="true">${A.devise}</span></label>
+            <span class="note">Rien cette semaine ? Mets 0 : la courbe reste juste.</span></div></div>
+        <p class="erreur" id="ap-erreur" role="alert"></p>
+      </div>
+      <div class="f-pied"><button type="submit" class="bouton">Valider le point</button></div>`;
+    AD2.showModal();
+    focusDepart(() => AF.elements.namedItem('revenus'));
+  }
+
+  function ouvrirMesures() {
+    U.asc = { mode: 'mesures', devise: ASC().devise };
+    const A = ASC(), l0 = lundiDe(aujourdhui());
+    const semaines = Array.from({ length: 12 }, (_, i) => decaler(l0, -7 * i));
+    AF.innerHTML = `${enteteAsc('Mes mesures', 'Enregistrer')}
+      <div class="f-corps">
+        <div><span class="etiquette" id="am-s">${PILIERS.forme.icone} Ce qui compte comme séance</span>
+          <div class="groupe" role="group" aria-labelledby="am-s">${S.categories.filter(c => c.active || A.catsForme.includes(c.id)).map(c => `<label class="rang"><span><span class="tuile petite" style="--c:${c.couleur}" aria-hidden="true">${c.icone}</span><span>${esc(c.nom)}</span></span>
+            <span class="interrupteur"><input type="checkbox" name="forme" value="${c.id}"${A.catsForme.includes(c.id) ? ' checked' : ''}><i aria-hidden="true"></i></span></label>`).join('')}</div>
+          <p class="note">Une tâche ou une habitude faite dans ces catégories = une séance.</p></div>
+        <div><span class="etiquette" id="am-d">${PILIERS.argent.icone} Devise</span><div class="puces" role="group" aria-labelledby="am-d" id="am-devises"></div></div>
+        <div><span class="etiquette" id="am-r">Revenus par semaine</span>
+          <div class="groupe" role="group" aria-labelledby="am-r">${semaines.map(l => `<label class="rang"><span>Semaine ${texteSemaineCourt(l)}</span>
+            <span class="asc-mini"><input name="rev-${l}" inputmode="decimal" autocomplete="off" placeholder="—" value="${A.revenus[l] != null ? String(A.revenus[l]).replace('.', ',') : ''}" aria-label="Revenus de la semaine ${texteSemaineCourt(l)}"><span class="unite" aria-hidden="true">${A.devise}</span></span></label>`).join('')}</div>
+          <p class="note">Laisse vide une semaine que tu n'as pas notée.</p></div>
+        <p class="erreur" id="am-erreur" role="alert"></p>
+      </div>
+      <div class="f-pied"><button type="submit" class="bouton">Enregistrer</button></div>`;
+    majDevises();
+    AD2.showModal();
+  }
+  function majDevises() { $('#am-devises').innerHTML = DEVISES.map(d => `<button type="button" class="puce" data-as-devise="${d}" aria-pressed="${U.asc.devise === d}">${d}</button>`).join(''); }
+
+  AF.addEventListener('input', e => { if (U.asc && U.asc.mode === 'cime' && e.target.name === 'cible') majCime(); });
+  AD2.addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b || !U.asc) return;
+    const d = b.dataset;
+    if (d.as === 'fermer') { AD2.close(); return; }
+    if (d.asPilier) { U.asc.pilier = d.asPilier; majCime(); AD2.querySelector(`[data-as-pilier="${d.asPilier}"]`).focus(); return; }
+    if (d.asTri) { U.asc.trimestre = d.asTri; majCime(); return; }
+    if (d.asSugg) { AF.elements.namedItem('cible').value = d.asSugg; majCime(); return; }
+    if (d.asDevise) { U.asc.devise = d.asDevise; majDevises(); AD2.querySelectorAll('.unite').forEach(u => { u.textContent = d.asDevise; }); AD2.querySelector(`[data-as-devise="${d.asDevise}"]`).focus(); return; }
+    if (d.as === 'supprimer-cime') {
+      const c = U.asc.c;
+      if (!(await demander('Supprimer cet objectif ?', `« ${titreCime(c)} » disparaît, et l'altitude qu'il apportait avec lui.`, [{ texte: 'Supprimer', valeur: true, danger: true }, { texte: 'Annuler', valeur: false, clair: true }]))) return;
+      ASC().cimes = ASC().cimes.filter(x => x !== c);
+      sauver(); AD2.close(); render(); dire('Objectif supprimé.');
+    }
+  });
+  AF.addEventListener('submit', e => {
+    e.preventDefault();
+    const X = U.asc, A = ASC();
+    if (!X) return;
+    if (X.mode === 'vision') {
+      ['phrase', 'forme', 'argent'].forEach(n => { A.vision[n] = AF.elements.namedItem(n).value.trim().slice(0, 200); });
+      sauver(); AD2.close(); render('asc-vis'); dire('Vision enregistrée. C\'est ton cap.');
+      return;
+    }
+    if (X.mode === 'cime') {
+      const v = lireNombre(AF.elements.namedItem('cible').value);
+      if (!v || v <= 0) { $('#ac-erreur').textContent = X.pilier === 'argent' ? 'Entre le montant visé sur le trimestre.' : 'Entre le nombre de séances visé.'; AF.elements.namedItem('cible').focus(); return; }
+      const titre = AF.elements.namedItem('titre').value.trim().slice(0, 80);
+      const champs = { pilier: X.pilier, mesure: PILIERS[X.pilier].mesure, cible: Math.round(v), titre };
+      if (X.c) Object.assign(X.c, champs);
+      else {
+        if (cimesDu(trimestreParId(X.trimestre)).length >= MAX_CIMES) { $('#ac-erreur').textContent = `Trois objectifs au plus par trimestre.`; return; }
+        A.cimes.push(Object.assign({ id: uid(), trimestre: X.trimestre, creeLe: Date.now() }, champs));
+      }
+      sauver(); AD2.close(); render();
+      dire(X.c ? 'Objectif enregistré.' : `Objectif posé : « ${titreCime(Object.assign({}, champs))} ». En route.`);
+      return;
+    }
+    if (X.mode === 'point') {
+      const brut = AF.elements.namedItem('revenus').value.trim(), v = brut === '' ? null : lireNombre(brut);
+      if (v == null || v < 0) { $('#ap-erreur').textContent = 'Entre tes revenus de la semaine, même 0.'; AF.elements.namedItem('revenus').focus(); return; }
+      const avant = altitude(decaler(X.l, -1));
+      A.revenus[X.l] = Math.round(v * 100) / 100;
+      A.faits[X.l] = Date.now();
+      sauver(); AD2.close(); render();
+      const alt = altitude(aujourdhui() < decaler(X.l, 6) ? aujourdhui() : decaler(X.l, 6)), gain = alt - avant;
+      dire(`Point fait. Altitude : ${nombre(alt)} m${gain > 0 ? ` (+${nombre(gain)} m cette semaine)` : ''}.`);
+      return;
+    }
+    if (X.mode === 'mesures') {
+      const forme = [...AF.querySelectorAll('input[name="forme"]:checked')].map(x => x.value);
+      if (!forme.length) { $('#am-erreur').textContent = 'Choisis au moins une catégorie qui compte comme séance.'; AF.querySelector('input[name="forme"]').focus(); return; }
+      const rev = {};
+      for (const ch of AF.querySelectorAll('input[name^="rev-"]')) {
+        const s = ch.value.trim(); if (s === '') continue;
+        const v = lireNombre(s);
+        if (v == null || v < 0) { $('#am-erreur').textContent = 'Un montant n\'est pas un nombre.'; ch.focus(); return; }
+        rev[ch.name.slice(4)] = Math.round(v * 100) / 100;
+      }
+      const l0 = decaler(lundiDe(aujourdhui()), -77);
+      Object.keys(A.revenus).forEach(l => { if (l >= l0) delete A.revenus[l]; });
+      Object.assign(A.revenus, rev);
+      A.catsForme = forme; A.devise = X.devise;
+      sauver(); AD2.close(); render(); dire('Mesures enregistrées.');
+    }
+  });
+  // Clics de l'écran Ascension
+  function clicAscension(d) {
+    if (d.ouvrirCime) { const c = ASC().cimes.find(x => x.id === d.ouvrirCime); if (c) ouvrirCime(c); return true; }
+    const a = d.action;
+    if (a === 'vision') { ouvrirVision(); return true; }
+    if (a === 'nouvelle-cime') { ouvrirCime(null); return true; }
+    if (a === 'mesures') { ouvrirMesures(); return true; }
+    if (a === 'point-semaine') { const l = pointAttendu() || (indexJour(aujourdhui()) === 6 ? lundiDe(aujourdhui()) : decaler(lundiDe(aujourdhui()), -7)); ouvrirPoint(l); return true; }
+    return false;
+  }
   // ---------- Rappels (notifications) ----------
   // ASCEND calcule ses rappels des 14 prochains jours et les confie au service (Worker Cloudflare de Guts, partagé),
   // qui les envoie à l'heure par Web Push. L'adresse du service est dans rappels.json.
@@ -6073,11 +6596,13 @@ html { background: #f6f3ec; }
   });
   [TD, HD, OD].forEach(f => f.addEventListener('close', () => { if (LP.open) setTimeout(() => renderLoupe(U.loupe.retour, true), 0); }));
   // ---------- Rendu ----------
-  const ONGLETS = [['accueil', 'Accueil'], ['calendrier', 'Agenda'], ['objectifs', 'Objectifs'], ['progression', 'Progrès']];
+  const ONGLETS = [['accueil', 'Accueil'], ['calendrier', 'Agenda'], ['objectifs', 'Ascension'], ['progression', 'Progrès']];
   function renderOnglets() {
     // Une réponse t'attend (moment sans écran à valider, tâches pas faites) : un point sur Progression, où sont ces cartes
-    const attend = aValider().length + pasFaites().length > 0;
-    const onglet = ([id, nom]) => `<button type="button" class="onglet" data-onglet="${id}"${U.onglet === id ? ' aria-current="page"' : ''} data-focus="tab-${id}"${id === 'progression' && attend ? ` aria-label="${nom}, une réponse t'attend"` : ''}>${ICONE[id]}<span>${nom}</span>${id === 'progression' && attend ? '<i class="point-tab" aria-hidden="true"></i>' : ''}</button>`;
+    // Le point de la semaine attend : un point sur Ascension
+    const att = { progression: aValider().length + pasFaites().length > 0, objectifs: !!pointAttendu() };
+    const pourquoi = { progression: "une réponse t'attend", objectifs: 'le point de la semaine t\'attend' };
+    const onglet = ([id, nom]) => `<button type="button" class="onglet" data-onglet="${id}"${U.onglet === id ? ' aria-current="page"' : ''} data-focus="tab-${id}"${att[id] ? ` aria-label="${nom}, ${pourquoi[id]}"` : ''}>${ICONE[id]}<span>${nom}</span>${att[id] ? '<i class="point-tab" aria-hidden="true"></i>' : ''}</button>`;
     $('#onglets').innerHTML = ONGLETS.slice(0, 2).map(onglet).join('') + `<button type="button" class="onglet-plus" data-action="ajouter" data-focus="plus" aria-label="Ajouter une tâche">${ICONE.plus}</button>` + ONGLETS.slice(2).map(onglet).join('');
   }
   function signatureFocus() { const a = document.activeElement; return a && a.dataset && a.dataset.focus ? a.dataset.focus : null; }
@@ -6338,7 +6863,7 @@ html { background: #f6f3ec; }
     if (d.ouvrirHab) { const h = S.habitudes.find(x => x.id === d.ouvrirHab); return h && ouvrirHabitude(h); }
     if (d.ouvrirObj) { const ob = S.objectifs.find(x => x.id === d.ouvrirObj); return ob && ouvrirObjectif(ob); }
     if (d.vueCal) { S.vueCal = d.vueCal; U.selection = null; U.brouillon = null; ecrire(); return render('vc-' + d.vueCal); }
-    if (d.vueObj) { S.vueObj = d.vueObj; ecrire(); return render(d.vueObj === 'long' ? 'vo-l' : 'vo-h'); }
+    if (d.vueObj) { S.vueObj = d.vueObj; ecrire(); return render({ long: 'vo-l', habitudes: 'vo-h' }[d.vueObj] || 'vo-a'); }
     if (d.periode) { S.periode = +d.periode; ecrire(); U.garderDefilement = true; return render('per' + d.periode); }
     if (d.nav) return naviguer(+d.nav);
     if (d.saut) { U.date = decaler(U.date, +d.saut); U.selection = null; U.brouillon = null; return render(); }
@@ -6347,6 +6872,7 @@ html { background: #f6f3ec; }
     if (d.ouvrirJour) return allerA(d.ouvrirJour, 'jour');
     if (d.planifier) { const [k, debut] = d.planifier.split('|'); return ouvrirTache(null, { date: k, debut: +debut, fin: Math.min(+debut + CONFIG.duree, 1440) }); }
     if (clicSemaine(d)) return;
+    if (clicAscension(d)) return;
     if (d.caser) return ouvrirCaser(d.caser);
     const a = d.action;
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });

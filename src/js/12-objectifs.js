@@ -40,18 +40,19 @@
     </button>`;
   }
   function vueObjectifs() {
-    const hab = S.vueObj !== 'long';
+    const vue = S.vueObj, hab = vue === 'habitudes', t = trimestreDe(aujourdhui());
     const sd = serieDetail(), s = sd.n, best = Math.max(S.meilleureSerie, s), auj = aujourdhui();
     const recent = sd.pardons.find(k => ecart(k, auj) < CONFIG.pardon);
     const habs = habitudesActives();
     const dues = habs.filter(h => habitudeDue(h, auj)), faites = dues.filter(h => h.faits[auj]).length;
     return `
-      <header class="tete"><div><h1>Objectifs</h1><p>Construis tes habitudes, vise loin.</p></div></header>
-      <div class="segments" role="group" aria-label="Affichage">
+      <header class="tete"><div><p class="sur-titre">${cap(nomTrimestre(t))} · jour ${ecart(t.debut, aujourdhui()) + 1} sur ${t.jours}</p><h1>Ascension</h1></div></header>
+      <div class="segments onglets-vue" role="group" aria-label="Affichage">
+        <button type="button" aria-pressed="${vue === 'ascension'}" data-vue-obj="ascension" data-focus="vo-a">Ascension</button>
         <button type="button" aria-pressed="${hab}" data-vue-obj="habitudes" data-focus="vo-h">Habitudes</button>
-        <button type="button" aria-pressed="${!hab}" data-vue-obj="long" data-focus="vo-l">Long terme</button>
+        <button type="button" aria-pressed="${vue === 'long'}" data-vue-obj="long" data-focus="vo-l">Long terme</button>
       </div>
-      ${hab ? `
+      ${vue === 'ascension' ? vueAscension() : hab ? `
         <div class="carte serie-carte"><span class="flamme" aria-hidden="true">🔥</span>
           <div><b>${pluriel(s, 'jour')}</b><small>Série actuelle : toutes tes habitudes faites, jour après jour. Meilleure : ${pluriel(best, 'jour')}.</small>
           <small style="margin-top:4px">${recent ? `🛟 ${cap(quandJour(recent))} est pardonné : ta série continue. Prochain joker ${quandJour(decaler(recent, CONFIG.pardon))}.` : habs.length ? '🛟 Joker prêt : un jour raté par semaine ne casse pas ta série.' : ''}</small>

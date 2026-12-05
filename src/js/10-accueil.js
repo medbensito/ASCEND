@@ -164,6 +164,7 @@
     const val = aValider();
     return `
       <p class="niveau rec-sous">${pastilleRecompenses()}</p>
+      ${pointAttendu() ? `<button type="button" class="carte asc-point" data-action="point-semaine" data-focus="asc-pt2"><span class="ic" aria-hidden="true">⛰️</span><span><b>Le point de la semaine</b><small>Tes séances et tes revenus, en une minute</small></span>${ICONE.droite}</button>` : ''}
       ${!dur && (habs.some(h => !h.faits[auj]) || resteT) ? `<button type="button" class="lien dur-lien" data-action="difficile" data-focus="dur">🌧️ Journée difficile ? Passe en version mini</button>` : ''}
       ${carteEnergie(false)}
       ${carteCoach()}

@@ -112,9 +112,9 @@
     o.el.faits[o.k] = true;
     o.fait = true;
     const pts = valeur(o.el);
-    if (!prevue(o)) return 'Bien joué ! Pas de points : elle a été ajoutée le jour même.';
+    if (!prevue(o)) return 'Bien joué ! Pas de points : elle a été ajoutée le jour même.' + echoSeance(o.el.cat, o.k);
     if (o.k > aujourdhui()) return `Faite en avance : +${pts} pts ${quandJour(o.k)}.`;
-    return `+${gagner(o.cle, pts, o.k, 'tache', cat(o.el.cat).id)} pts${courage(o.el) ? ' · 🔥 bonus courage' : ''}${echoIdentite(o.el.cat)}`;
+    return `+${gagner(o.cle, pts, o.k, 'tache', cat(o.el.cat).id)} pts${courage(o.el) ? ' · 🔥 bonus courage' : ''}${echoIdentite(o.el.cat)}${echoSeance(o.el.cat, o.k)}`;
   }
   // ---------- « Je commence » / « Terminé » : le calendrier se cale sur ce qui se passe vraiment ----------
   // La tâche commencée, si elle tient toujours (aujourd'hui, pas encore faite)
@@ -191,7 +191,7 @@
     if (s > S.meilleureSerie) S.meilleureSerie = s;
     const toutes = S.habitudes.filter(x => habitudeDue(x, k));
     const reste = toutes.filter(x => !x.faits[k]).length;
-    return `+${pts} pts` + (k === aujourdhui() ? (reste ? ` · encore ${pluriel(reste, 'habitude')} aujourd'hui` : ` · série : ${pluriel(s, 'jour')} 🔥`) : '') + echoIdentite(h.cat);
+    return `+${pts} pts` + (k === aujourdhui() ? (reste ? ` · encore ${pluriel(reste, 'habitude')} aujourd'hui` : ` · série : ${pluriel(s, 'jour')} 🔥`) : '') + echoIdentite(h.cat) + echoSeance(h.cat, k);
   }
   // Un jour compte si toutes les habitudes prévues ce jour-là sont faites ; null si aucune n'était prévue.
   function jourComplet(k) {

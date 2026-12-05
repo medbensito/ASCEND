@@ -1,9 +1,11 @@
   // ---------- Rendu ----------
-  const ONGLETS = [['accueil', 'Accueil'], ['calendrier', 'Agenda'], ['objectifs', 'Objectifs'], ['progression', 'Progrès']];
+  const ONGLETS = [['accueil', 'Accueil'], ['calendrier', 'Agenda'], ['objectifs', 'Ascension'], ['progression', 'Progrès']];
   function renderOnglets() {
     // Une réponse t'attend (moment sans écran à valider, tâches pas faites) : un point sur Progression, où sont ces cartes
-    const attend = aValider().length + pasFaites().length > 0;
-    const onglet = ([id, nom]) => `<button type="button" class="onglet" data-onglet="${id}"${U.onglet === id ? ' aria-current="page"' : ''} data-focus="tab-${id}"${id === 'progression' && attend ? ` aria-label="${nom}, une réponse t'attend"` : ''}>${ICONE[id]}<span>${nom}</span>${id === 'progression' && attend ? '<i class="point-tab" aria-hidden="true"></i>' : ''}</button>`;
+    // Le point de la semaine attend : un point sur Ascension
+    const att = { progression: aValider().length + pasFaites().length > 0, objectifs: !!pointAttendu() };
+    const pourquoi = { progression: "une réponse t'attend", objectifs: 'le point de la semaine t\'attend' };
+    const onglet = ([id, nom]) => `<button type="button" class="onglet" data-onglet="${id}"${U.onglet === id ? ' aria-current="page"' : ''} data-focus="tab-${id}"${att[id] ? ` aria-label="${nom}, ${pourquoi[id]}"` : ''}>${ICONE[id]}<span>${nom}</span>${att[id] ? '<i class="point-tab" aria-hidden="true"></i>' : ''}</button>`;
     $('#onglets').innerHTML = ONGLETS.slice(0, 2).map(onglet).join('') + `<button type="button" class="onglet-plus" data-action="ajouter" data-focus="plus" aria-label="Ajouter une tâche">${ICONE.plus}</button>` + ONGLETS.slice(2).map(onglet).join('');
   }
   function signatureFocus() { const a = document.activeElement; return a && a.dataset && a.dataset.focus ? a.dataset.focus : null; }
@@ -264,7 +266,7 @@
     if (d.ouvrirHab) { const h = S.habitudes.find(x => x.id === d.ouvrirHab); return h && ouvrirHabitude(h); }
     if (d.ouvrirObj) { const ob = S.objectifs.find(x => x.id === d.ouvrirObj); return ob && ouvrirObjectif(ob); }
     if (d.vueCal) { S.vueCal = d.vueCal; U.selection = null; U.brouillon = null; ecrire(); return render('vc-' + d.vueCal); }
-    if (d.vueObj) { S.vueObj = d.vueObj; ecrire(); return render(d.vueObj === 'long' ? 'vo-l' : 'vo-h'); }
+    if (d.vueObj) { S.vueObj = d.vueObj; ecrire(); return render({ long: 'vo-l', habitudes: 'vo-h' }[d.vueObj] || 'vo-a'); }
     if (d.periode) { S.periode = +d.periode; ecrire(); U.garderDefilement = true; return render('per' + d.periode); }
     if (d.nav) return naviguer(+d.nav);
     if (d.saut) { U.date = decaler(U.date, +d.saut); U.selection = null; U.brouillon = null; return render(); }
@@ -273,6 +275,7 @@
     if (d.ouvrirJour) return allerA(d.ouvrirJour, 'jour');
     if (d.planifier) { const [k, debut] = d.planifier.split('|'); return ouvrirTache(null, { date: k, debut: +debut, fin: Math.min(+debut + CONFIG.duree, 1440) }); }
     if (clicSemaine(d)) return;
+    if (clicAscension(d)) return;
     if (d.caser) return ouvrirCaser(d.caser);
     const a = d.action;
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
