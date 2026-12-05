@@ -1888,6 +1888,91 @@ html { background: #f6f3ec; }
 .asc-mini { display: flex; align-items: center; gap: 6px; }
 .asc-mini input { width: 96px; text-align: right; padding: 8px 10px; border: 1px solid var(--filet); border-radius: 10px; background: var(--carte); font: inherit; font-size: 16px; color: var(--encre); }
 .asc-mini input:focus { outline: 2px solid var(--encre); outline-offset: 1px; }
+/* ===== Édition 37 : l'accueil « Paysage » — ta journée est une crête que tu gravis ===== */
+:root { --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+.mono { font-family: var(--mono); }
+
+/* Le panorama, du haut de l'écran (sous l'heure de l'iPhone) jusqu'à la feuille */
+.ecran:has(> .pano) { padding-top: 0; padding-bottom: 0; gap: 0; }
+.pano { position: relative; flex-shrink: 0; container-type: inline-size; overflow: hidden; --pano-haut: calc(var(--haut-sur) - 15.9cqw);
+  margin: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 0 calc(-1 * max(20px, env(safe-area-inset-left))); }
+.pano-svg { display: block; width: 100%; height: auto; margin-top: calc(var(--haut-sur) - 15.9cqw); }
+.pano-haut { position: absolute; top: calc(var(--haut-sur) + 8px); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center; }
+.pano-verre { height: 40px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .5) !important; background: rgba(255, 255, 255, .25) !important; color: var(--texte) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: none !important; }
+.pano .avatar.pano-verre { width: 40px; padding: 0; font-size: 13px; font-weight: 600; }
+.pano-points { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pano-points i { width: 1px; height: 14px; background: currentColor; opacity: .3; }
+.pano-points .mono { font-weight: 500; }
+.pano-points .monte { display: inline-block; animation: pano-monte-nb .6s cubic-bezier(.2, 1.3, .3, 1); }
+.pano-salut { position: absolute; left: max(20px, env(safe-area-inset-left)); right: 20px; }
+.pano-salut p { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; color: var(--texte2); }
+.pano-salut h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1; letter-spacing: -.01em; color: var(--texte); }
+.pano-etiquette { position: absolute; transform: translateX(-100%); height: 22px; padding: 0 8px; border-radius: 11px; background: #fff; color: #13233d;
+  box-shadow: 0 4px 12px rgba(10, 15, 30, .18); font: 500 11px/22px var(--mono); white-space: nowrap; pointer-events: none; }
+.pano-etiquette.a-droite { transform: none; }
+.pano-heures { position: absolute; left: 0; right: 0; height: 12px; pointer-events: none; }
+.pano-heures span { position: absolute; font: 10px/1 var(--mono); letter-spacing: .04em; color: rgba(255, 255, 255, .75); }
+.pano-plus { position: absolute; font: 500 14px var(--mono); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); pointer-events: none; animation: pano-plus 1.3s ease-out forwards; }
+
+/* Le mouvement : la crête se dessine et les drapeaux se posent à la première ouverture ; nuages, halo et étoiles vivent ; le grimpeur bat */
+.pano.premiere .pano-fait { stroke-dasharray: 700; animation: pano-trace 1.6s cubic-bezier(.4, 0, .2, 1) .2s both; }
+.pano.premiere .pano-pose { transform-box: fill-box; transform-origin: center; animation: pano-pose .5s cubic-bezier(.2, 1.3, .3, 1) both; }
+.pano-pouls { transform-box: fill-box; transform-origin: center; animation: pano-pouls 2.4s ease-out infinite; }
+.pano-sursaut { transform-box: fill-box; transform-origin: center; animation: pano-sursaut .8s cubic-bezier(.2, 1.3, .3, 1); }
+.pano-derive { animation: pano-derive 70s linear infinite; }
+.pano-halo { transform-box: fill-box; transform-origin: center; animation: pano-halo 6s ease-in-out infinite; }
+.pano-scintille { animation: pano-scintille 3.4s ease-in-out infinite; }
+@keyframes pano-trace { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+@keyframes pano-pose { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.25); } 100% { transform: none; } }
+@keyframes pano-pouls { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes pano-sursaut { 0% { transform: scale(1); } 35% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes pano-derive { from { transform: translateX(-60px); } to { transform: translateX(440px); } }
+@keyframes pano-halo { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes pano-scintille { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes pano-plus { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-36px); } }
+@keyframes pano-monte-nb { 0% { transform: translateY(6px); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pano *, .pano-plus { animation: none !important; } }
+
+/* La feuille ivoire posée sur le paysage */
+.acc-feuille { position: relative; z-index: 1; flex-grow: 1; display: flex; flex-direction: column; gap: 18px; margin: -28px calc(-1 * max(20px, env(safe-area-inset-right))) 0 calc(-1 * max(20px, env(safe-area-inset-left)));
+  padding: 20px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); border-radius: 28px 28px 0 0; background: var(--fond); box-shadow: 0 -12px 30px rgba(10, 15, 30, .12); }
+.acc-feuille .section-tete { padding: 0 4px; }
+.acc-feuille .section-tete .note.mono { font-size: 11.5px; letter-spacing: .04em; }
+
+/* L'itinéraire : un sentier vertical, l'heure, le nœud, l'étape, la case */
+.lignes.iti-liste { gap: 0; }
+.carte.ligne.iti { display: grid; grid-template-columns: 46px 22px minmax(0, 1fr) auto; align-items: center; min-height: 52px; padding: 0; gap: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.iti-heure { padding-left: 4px; font-size: 12.5px; color: var(--doux); white-space: nowrap; }
+.iti-noeud { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.iti-noeud::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed rgba(26, 24, 20, .28); }
+.iti.premier .iti-noeud::before { top: 50%; }
+.iti.dernier .iti-noeud::before { bottom: 50%; }
+.iti.premier.dernier .iti-noeud::before { display: none; }
+.iti-noeud i { position: relative; width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--fond); }
+.iti.evenement .iti-noeud i { background: var(--fond); border: 2px solid var(--doux); }
+.iti.faite .iti-noeud i { background: var(--fond); border: 2px solid var(--c); }
+.carte.ligne.iti .ouvrir { min-width: 0; padding: 8px 0 8px 8px; }
+.carte.ligne.iti .quoi { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.carte.ligne.iti .quoi b { font-family: var(--police); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte.ligne.iti .quoi small { font-size: 12.5px; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte.ligne.iti.faite .quoi b { color: var(--doux); }
+.carte.ligne.iti .sans-case { width: 44px; }
+
+/* Les habitudes du jour, en puces */
+.hab-puces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hab-puce { height: 46px; min-width: 0; border-radius: 23px; border: 1px solid var(--trait); background: var(--carte); display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 14px; color: var(--encre); text-align: left; }
+.hab-puce .rond { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(26, 24, 20, .3); display: flex; align-items: center; justify-content: center; color: transparent; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
+.hab-puce .rond svg { width: 14px; height: 14px; }
+.hab-puce.faite .rond { background: var(--encre); border-color: var(--encre); color: var(--fond); }
+.hab-puce.faite .nom { color: var(--doux); }
+.hab-puce .nom { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hab-puce:active .rond { transform: scale(1.15); }
+
+/* La barre du bas, posée en pilule */
+.onglets { margin: 0 max(12px, env(safe-area-inset-right)) calc(var(--bas-sur) + 8px) max(12px, env(safe-area-inset-left)); padding: 6px 6px !important; border-radius: 26px;
+  background: rgba(251, 249, 244, .92) !important; border: 1px solid var(--trait) !important; box-shadow: 0 10px 30px rgba(10, 15, 30, .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.onglet-plus { width: 50px !important; height: 50px !important; }
 
 </style>
 </head>
@@ -2033,7 +2118,7 @@ html { background: #f6f3ec; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 36;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 37;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -2185,6 +2270,7 @@ html { background: #f6f3ec; }
       h.faits = estObjet(h.faits) ? h.faits : {};
       if (!Array.isArray(h.jours) || !h.jours.length) h.jours = [0, 1, 2, 3, 4, 5, 6];
       if (!h.debut) h.debut = aujourdhui();
+      if (estObjet(h.heures)) Object.keys(h.heures).forEach(x => { if (x < decaler(aujourdhui(), -14) || !(h.heures[x] >= 0 && h.heures[x] < 1440)) delete h.heures[x]; }); else delete h.heures;
     });
     S.objectifs = S.objectifs.filter(o => o && o.id && o.titre);
     S.objectifs.forEach(o => { if (!Array.isArray(o.etapes)) o.etapes = []; });
@@ -2392,6 +2478,7 @@ html { background: #f6f3ec; }
     S.points = Math.max(0, S.points + pts);
     noterGain(pts, jour, type, catId);
     U.reaction = true;
+    U.dernierGain = pts;
     const apres = palier();
     if (apres.seuil !== avant.seuil) U.palierAtteint = apres;
     S.niveauMax = Math.max(S.niveauMax || 0, niveauIdx());
@@ -2546,6 +2633,7 @@ html { background: #f6f3ec; }
       return pts ? `Décochée : −${pts} pts.` : 'Décochée.';
     }
     h.faits[k] = true;
+    if (k === aujourdhui()) { h.heures = estObjet(h.heures) ? h.heures : {}; h.heures[k] = minNow(); }   // l'heure où elle est faite : la crête de l'accueil monte à ce moment
     const c = cat(h.cat);
     const pts = gagner(cle, ptsHabitude(h, k), k, 'habitude', c.id);
     const s = serie();
@@ -2929,41 +3017,46 @@ html { background: #f6f3ec; }
         <span class="titre-mini" aria-hidden="true">📈 Semaine</span><b aria-hidden="true">${pc}<small> %</small></b>
         <small aria-hidden="true">${d == null ? 'des objectifs' : `<b class="${d > .005 ? 'hausse' : d < -.005 ? 'baisse' : ''}">${d > 0 ? '+' : ''}${Math.round(d * 100)} %</b> de points`}</small></button>`;
   }
-  // L'accueil, comme la maquette D : bonjour, le cadran, « Maintenant », puis « Ensuite »
+  // L'accueil (édition 37, « Paysage ») : le panorama de la journée, puis une feuille ivoire : « En cours », l'itinéraire, les habitudes
   function vueAccueil() {
-    const auj = aujourdhui(), g = gainDuJour(auj);
+    const auj = aujourdhui();
     const occs = duJour(auj).filter(o => !(S.enCours && S.enCours.cle === o.cle && !o.fait));
     const habs = S.habitudes.filter(h => habitudeDue(h, auj));
-    const restent = occs.filter(o => !(o.el.type === 'tache' && o.fait) && !S.partis[o.cle]).length + habs.filter(h => !h.faits[auj]).length;
+    const restent = occs.filter(o => !(o.el.type === 'tache' && o.fait) && !S.partis[o.cle] && o.el.type !== 'evenement');
+    const possibles = restent.reduce((a, o) => a + (o.el.type === 'tache' ? (prevue(o) ? valeur(o.el) : 0) : o.el.type === 'libre' || o.el.type === 'sansecran' ? CONFIG.points[o.el.type] : 0), 0)
+      + habs.filter(h => !h.faits[auj]).reduce((a, h) => a + ptsHabitude(h, auj), 0);
     const ordre = l => l.filter(o => !o.fait).concat(l.filter(o => o.fait));
+    const liste = ordre(occs);
     return `
-      <header class="tete salut">
-        <div><p class="sur-titre">${esc(cap(jourLong(auj)))}</p><h1>Bonjour ${esc(S.profil.prenom || '')}.</h1></div>
-        <button type="button" class="avatar" data-action="profil" aria-label="Profil et réglages" data-focus="profil">${esc((S.profil.initiales || '?').slice(0, 2))}</button>
-      </header>
-      <section class="points cadran-zone" aria-labelledby="tes-points">
-        <h2 class="masque" id="tes-points">Tes points et ta journée</h2>
-        ${cadran(auj, g, pastilleNiveau())}
-      </section>
-      ${carteMaintenant()}
-      <section aria-labelledby="auj-titre">
-        <div class="section-tete"><h2 id="auj-titre">Ensuite</h2><span class="note">${restent ? pluriel(restent, 'restante') + " aujourd'hui" : "Tout est fait aujourd'hui"}</span></div>
-        <div class="lignes ensuite">
-          ${ordre(occs).map(ligneEnsuite).join('')}
-          ${habs.map(h => ligneHabitude(h, auj, true)).join('')}
-          ${!occs.length && !habs.length ? '<p class="carte vide">Rien de prévu aujourd\'hui. Ajoute une tâche, une habitude… ou garde la journée pour toi.</p>' : ''}
-        </div>
-      </section>`;
+      ${panorama()}
+      <div class="acc-feuille">
+        ${carteMaintenant()}
+        <section aria-labelledby="auj-titre">
+          <div class="section-tete"><h2 id="auj-titre">Itinéraire</h2><span class="note mono">${possibles ? `+${nombre(possibles)} PTS POSSIBLES` : restent.length ? pluriel(restent.length, 'étape').toUpperCase() : occs.length || habs.length ? 'TOUT EST FAIT' : 'JOURNÉE LIBRE'}</span></div>
+          <div class="lignes iti-liste">
+            ${liste.map((o, i) => ligneEnsuite(o, i, liste.length)).join('')}
+            ${!occs.length && !habs.length ? '<p class="carte vide">Rien de prévu aujourd\'hui. Pose une étape, une habitude… ou garde la journée pour toi.</p>' : ''}
+          </div>
+        </section>
+        ${habs.length ? `<section class="hab-puces" aria-label="Habitudes du jour">${habs.map(h => puceHabitude(h, auj)).join('')}</section>` : ''}
+      </div>`;
   }
-  // Une ligne d'« Ensuite » : la pastille, le titre, l'heure à droite, la case
-  function ligneEnsuite(o) {
+  // Une habitude du jour, en puce : toucher la coche
+  function puceHabitude(h, k) {
+    const fait = !!h.faits[k], t = titreHabitude(h, k);
+    return `<button type="button" class="hab-puce${fait ? ' faite' : ''}" role="checkbox" aria-checked="${fait}" data-habitude="${esc(h.id + '|' + k)}" data-focus="habitude${esc(h.id + '|' + k)}" aria-label="${esc(t)}, habitude : ${fait ? 'faite' : 'à faire'}" style="--c:${cat(h.cat).couleur}"><span class="rond" aria-hidden="true">${ICONE.coche}</span><span class="nom" aria-hidden="true">${esc(t)}</span></button>`;
+  }
+  // Une ligne de l'itinéraire : l'heure, le nœud du sentier, le titre et ses détails, la case
+  function ligneEnsuite(o, i, n) {
     const el = o.el, l = look(el);
-    const quand = el.type === 'evenement' && el.flou ? 'Journée' : el.flou ? (el.moment ? CONFIG.moments[el.moment].nom : 'Sans heure') : hhmm(el.debut);
+    const quand = el.type === 'evenement' && el.flou ? 'Journée' : el.flou ? (el.moment ? CONFIG.moments[el.moment].nom : 'Libre') : hhmm(el.debut);
+    const pts = el.type === 'tache' ? (o.fait ? (S.payes[o.cle] && S.payes[o.cle].pts ? `+${S.payes[o.cle].pts}` : '') : prevue(o) ? `+${valeur(el)}` : '0 pt') : el.type === 'evenement' ? '' : `+${CONFIG.points[el.type]}`;
+    const details = [el.type === 'evenement' ? 'Événement' : l.nom, el.flou && !(el.type === 'evenement') ? duree(el.fin - el.debut) : !el.flou ? duree(el.fin - el.debut) : '', pts].filter(Boolean).join(' · ');
     const coche = el.type === 'tache' ? rondCoche(o.cle, o.fait, `${el.titre} : ${o.fait ? 'faite' : 'à faire'}`, 'data-cocher') : '<span class="sans-case" aria-hidden="true"></span>';
-    return `<div class="carte ligne ensuite ${el.type}${o.fait ? ' faite' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
+    return `<div class="carte ligne iti ${el.type}${o.fait ? ' faite' : ''}${i === 0 ? ' premier' : ''}${i === (n || 1) - 1 ? ' dernier' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
+      <span class="iti-heure mono" aria-hidden="true">${quand}</span><span class="iti-noeud" aria-hidden="true"><i></i></span>
       <button type="button" class="ouvrir" data-ouvrir="${o.cle}" aria-label="${esc(description(o))}" data-focus="o${o.cle}">
-        <span class="tuile ${el.type}" style="--c:${l.couleur}" aria-hidden="true">${o.fait ? ICONE.coche : l.icone}</span>
-        <span class="quoi" aria-hidden="true"><b>${esc(el.titre)}</b></span><span class="quand" aria-hidden="true">${quand}</span></button>${coche}</div>`;
+        <span class="quoi" aria-hidden="true"><b>${esc(el.titre)}</b><small>${esc(details)}</small></span></button>${coche}</div>`;
   }
   // Ce qui accompagne la journée (énergie, coach, alertes, priorités, série, focus, identités) : sur la page Progression
   function cartesDuJour() {
@@ -5884,6 +5977,128 @@ html { background: #f6f3ec; }
     if (a === 'mesures') { ouvrirMesures(); return true; }
     if (a === 'point-semaine') { const l = pointAttendu() || (indexJour(aujourdhui()) === 6 ? lundiDe(aujourdhui()) : decaler(lundiDe(aujourdhui()), -7)); ouvrirPoint(l); return true; }
     return false;
+  }
+  // ---------- Paysage (édition 37) : ta journée est une crête que tu gravis ----------
+  // Le panorama de l'accueil : la journée de 6 h à minuit. Chaque point gagné fait monter la crête après le moment où il l'a été ;
+  // les pointillés montrent ce qu'il reste à gravir ; les drapeaux, les prochaines étapes ; le point blanc, c'est maintenant.
+  // La lumière suit l'heure : aube, jour, crépuscule, nuit.
+  const LUMIERES = {
+    aube: { ciel: ['#e9a99c', '#f4cdbd', '#fae7d9'], astre: '#fff3dc', halo: '#ffb48c', loin: '#d4adb4', milieu: '#b28a9b', pres: ['#7b5c75', '#4f3b56'], texte: '#2a1d2b', texte2: '#4a3442', nom: 'aube' },
+    jour: { ciel: ['#84ace5', '#bdd5f1', '#efe9dd'], astre: '#fffbea', halo: '#ffe08f', loin: '#b3c2d8', milieu: '#8da1bc', pres: ['#5b6e8b', '#374761'], texte: '#13233d', texte2: '#22324b', nom: 'jour' },
+    crepuscule: { ciel: ['#3a3977', '#a7639a', '#f2a77c'], astre: '#ffe0b8', halo: '#ff8f5e', loin: '#7a5f90', milieu: '#56437a', pres: ['#3a2d57', '#231b3a'], texte: '#fff7ef', texte2: '#f6e0d4', nom: 'crépuscule' },
+    nuit: { ciel: ['#060a1b', '#121a3a', '#28315b'], astre: '#e8ecff', halo: '#8ea2ff', loin: '#222c53', milieu: '#182041', pres: ['#121a36', '#0a0f22'], texte: '#eef0ff', texte2: '#b3bbdd', nom: 'nuit' }
+  };
+  const lumiereDe = m => m >= 330 && m < 510 ? 'aube' : m >= 510 && m < 1050 ? 'jour' : m >= 1050 && m < 1230 ? 'crepuscule' : 'nuit';
+  const PX = h => 20 + (h - 6) / 18 * 350;                  // heure (en heures) → abscisse du panorama (largeur 390)
+  const chemin = l => l.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const relief = (f, a, b, pas = 4) => { const r = []; for (let x = a; x <= b; x += pas) r.push([x, f(x)]); return r; };
+  const fLoin = x => 206 + 20 * Math.sin(x / 37 + .5) + 11 * Math.sin(x / 13 + 2) + 6 * Math.abs(Math.sin(x / 6.5));
+  const fMilieu = x => 262 + 13 * Math.sin(x / 29 + 1.7) + 7 * Math.sin(x / 11) + 3 * Math.abs(Math.sin(x / 4.3 + 1));
+  const fSol = x => 326 + 6 * Math.sin(x / 23) + 4 * Math.sin(x / 9 + 1.3);
+  const sigmo = z => 1 / (1 + Math.exp(-z));
+
+  // Les points de la journée, chacun à son heure ; et ce qui reste à gagner
+  function etapesDuJour(k, now) {
+    const faits = [], avenir = [], reperes = [];
+    let total = 0;
+    duJour(k).forEach(o => {
+      const el = o.el, p = S.payes[o.cle];
+      const fixe = !el.flou;
+      if (el.type === 'tache') {
+        if (o.fait && p && p.pts > 0) { faits.push({ m: el.debut, p: p.pts }); total += p.pts; }
+        else if (!o.fait && !S.partis[o.cle]) { const v = prevue(o) ? valeur(el) : 0; avenir.push({ m: Math.max(now + 10, fixe ? el.debut : (el.moment ? CONFIG.moments[el.moment].a : now + 10)), p: v }); }
+      } else if (el.type === 'libre' || el.type === 'sansecran') {
+        if (p && p.pts > 0) { faits.push({ m: el.fin, p: p.pts }); total += p.pts; }
+        else if (el.fin > now) avenir.push({ m: el.fin, p: CONFIG.points[el.type] });
+      }
+      if (fixe && !(el.type === 'evenement' && el.flou)) reperes.push(o);
+    });
+    S.habitudes.filter(h => habitudeDue(h, k)).forEach(h => {
+      const p = S.payes[cleHab(h, k)];
+      if (h.faits[k] && p && p.pts > 0) { faits.push({ m: (h.heures && h.heures[k]) || 7.5 * 60, p: p.pts }); total += p.pts; }
+      else if (!h.faits[k]) avenir.push({ m: now + 15, p: ptsHabitude(h, k) });
+    });
+    const reste = gainDuJour(k) - total;                     // étapes d'objectifs, bonus… : au début de la journée
+    if (reste > 0) faits.push({ m: 6 * 60, p: reste });
+    return { faits, avenir, reperes };
+  }
+
+  function panorama() {
+    const k = aujourdhui(), now = minNow(), L = LUMIERES[lumiereDe(now)], nuit = L === LUMIERES.nuit;
+    const h = Math.max(6, now / 60), xn = PX(Math.min(24, h));
+    const { faits, avenir, reperes } = etapesDuJour(k, now);
+    const somme = l => l.reduce((a, e) => a + e.p, 0);
+    const K = Math.min(.36, 95 / Math.max(1, somme(faits) + somme(avenir)));
+    const monte = (x, l) => l.reduce((a, e) => a + e.p * K * sigmo((x - PX(e.m / 60)) / 5), 0);
+    const yA = x => fSol(x) - monte(x, faits);
+    const ecartAvenir = monte(xn, avenir);
+    const y = x => x <= xn ? yA(x) : yA(x) - (monte(x, avenir) - ecartAvenir);
+    const trace = (a, b) => { const r = []; for (let x = a; x < b; x += 3) r.push([x, y(x)]); r.push([b, y(b)]); return r; };
+    const tout = trace(0, 390);
+    // L'astre : haut dans le ciel le jour, bas sur l'horizon à l'aube et au crépuscule, la lune la nuit
+    const astre = L.nom === 'jour' ? [Math.max(40, Math.min(350, PX(h))), 116 - 34 * Math.sin(Math.PI * Math.max(0, Math.min(1, (now - 510) / 540)))]
+      : L.nom === 'aube' ? [Math.max(30, PX(h)), 246 - (now - 330) / 180 * 30] : L.nom === 'crépuscule' ? [Math.min(360, PX(h)), 214 + (now - 1050) / 180 * 30] : [334, 140];
+    const rAstre = nuit ? 14 : L.nom === 'jour' ? 22 : 21;
+    // Les repères : faites (point blanc), à venir (drapeau), événements (anneau), en cours (segment ambre)
+    const e = enCours();
+    let ambre = '';
+    const marques = reperes.map((o, i) => {
+      const el = o.el, x = PX(el.debut / 60), yy = y(x), lk = look(el);
+      if (el.debut / 60 < 6 || x > 372) return '';
+      if (e && e.o.cle === o.cle) { ambre = [chemin(trace(x, Math.min(PX(Math.max(el.fin, now) / 60), 380))), '#ffb547']; return ''; }
+      const maintenant = !o.fait && el.debut <= now && el.fin > now && el.type !== 'evenement';     // ce qui se passe en ce moment : un segment de couleur, pas de drapeau
+      if (maintenant) { if (!ambre) ambre = [chemin(trace(x, Math.min(PX(el.fin / 60), 380))), el.type === 'tache' ? '#ffb547' : lk.couleur]; return ''; }
+      const pose = U.panoVu ? '' : ` style="animation-delay:${(.9 + i * .07).toFixed(2)}s"`;
+      if (el.type === 'evenement') return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" fill="${L.pres[0]}" stroke="#e6e9f2" stroke-width="2" stroke-dasharray="2 2.5"${pose}/>`;
+      if (o.fait || (el.type !== 'tache' && el.fin <= now && S.payes[o.cle])) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.5" fill="#ffffff" stroke="${lk.couleur}" stroke-width="2"${pose}/>`;
+      if (el.fin <= now) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${L.pres[1]}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"${pose}/>`;   // passée sans être faite
+      return `<g class="pano-pose"${pose}><path d="M${x.toFixed(1)} ${yy.toFixed(1)}V${(yy - 20).toFixed(1)}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${(yy - 20).toFixed(1)}l11 3.5l-11 3.5Z" fill="${lk.couleur}"/><circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${lk.couleur}" stroke="#ffffff" stroke-width="2"/></g>`;
+    }).join('');
+    const prochain = reperes.find(o => !o.fait && o.el.debut > now && (o.el.type === 'tache' || o.el.type === 'evenement') && PX(o.el.debut / 60) < 372);
+    const xg = xn, yg = yA(xn);
+    const etoiles = nuit ? Array.from({ length: 40 }, (_, i) => `<circle class="pano-scintille" cx="${(i * 89 + 13) % 390}" cy="${(i * 47 + 9) % 200}" r="${i % 4 ? .8 : 1.3}" fill="#eef0ff" style="animation-delay:${(i % 9) * .4}s"/>`).join('') : '';
+    const decal = -(Date.now() / 1000 % 70).toFixed(1);
+    const nuages = L.nom === 'jour' || L.nom === 'aube' ? [[40, 70, 66, 62, 0], [10, 132, 34, 125, 35]].map(([a, b, c, d, t]) => `<g class="pano-derive" filter="url(#pano-flou)" style="animation-delay:${(decal - t).toFixed(1)}s"><ellipse cx="${a}" cy="${b}" rx="46" ry="11" fill="#fff" fill-opacity=".55"/><ellipse cx="${c}" cy="${d}" rx="26" ry="10" fill="#fff" fill-opacity=".5"/></g>`).join('') : '';
+    const cq = v => (v / 3.9).toFixed(2) + 'cqw';           // une coordonnée du panorama (largeur 390) en largeur du conteneur
+    const gain = gainDuJour(k), P = palier();
+    const xp = prochain ? PX(prochain.el.debut / 60) : 0, aDroite = xp < 170;   // l'étiquette à gauche du drapeau, ou à droite s'il est trop près du bord
+    const etiquette = prochain ? `<span class="pano-etiquette${aDroite ? ' a-droite' : ''}" aria-hidden="true" style="left:${cq(aDroite ? xp + 16 : xp - 10)};top:calc(var(--pano-haut) + ${cq(y(xp) - 31)})">${hhmm(prochain.el.debut)} · ${esc(prochain.el.titre.length > 16 ? prochain.el.titre.slice(0, 15) + '…' : prochain.el.titre)}</span>` : '';
+    const bonjour = now < 18 * 60 && now >= 4 * 60 ? 'Bonjour' : 'Bonsoir';
+    const decrit = `Ta journée en paysage, à l'heure du ${L.nom} : ${faits.length ? `${nombre(gain)} points gagnés, la crête est montée` : 'rien de gagné pour l’instant'}${avenir.length ? `, encore ${nombre(somme(avenir))} points possibles` : ''}${prochain ? `. Prochaine étape : ${prochain.el.titre} à ${hhmm(prochain.el.debut)}` : ''}.`;
+    const premiere = !U.panoVu;
+    U.panoVu = true;
+    return `<section class="pano lum-${lumiereDe(now)}${premiere ? ' premiere' : ''}" style="--texte:${L.texte};--texte2:${L.texte2}" aria-label="${esc(decrit)}">
+      <svg class="pano-svg" viewBox="0 0 390 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><linearGradient id="pano-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.ciel[0]}"/><stop offset=".55" stop-color="${L.ciel[1]}"/><stop offset="1" stop-color="${L.ciel[2]}"/></linearGradient>
+          <radialGradient id="pano-lueur"><stop offset="0" stop-color="${L.halo}" stop-opacity=".75"/><stop offset="1" stop-color="${L.halo}" stop-opacity="0"/></radialGradient>
+          <radialGradient id="pano-disque" cx=".4" cy=".38"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${L.astre}"/></radialGradient>
+          <linearGradient id="pano-brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.ciel[2]}" stop-opacity="0"/><stop offset="1" stop-color="${L.ciel[2]}" stop-opacity=".55"/></linearGradient>
+          <linearGradient id="pano-terre" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="370"><stop offset="0" stop-color="${L.pres[0]}"/><stop offset="1" stop-color="${L.pres[1]}"/></linearGradient>
+          <filter id="pano-flou" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+        <rect width="390" height="380" fill="url(#pano-ciel)"/>${etoiles}
+        <circle class="pano-halo" cx="${astre[0].toFixed(1)}" cy="${astre[1].toFixed(1)}" r="78" fill="url(#pano-lueur)"/>
+        <circle cx="${astre[0].toFixed(1)}" cy="${astre[1].toFixed(1)}" r="${rAstre}" fill="url(#pano-disque)"/>${nuages}
+        <path d="${chemin(relief(fLoin, 0, 392))}L392 380L0 380Z" fill="${L.loin}"/><path d="${chemin(relief(fLoin, 0, 392))}" fill="none" stroke="#fff" stroke-opacity=".35"/>
+        <rect y="160" width="390" height="140" fill="url(#pano-brume)"/>
+        <path d="${chemin(relief(fMilieu, 0, 392))}L392 380L0 380Z" fill="${L.milieu}"/><path d="${chemin(relief(fMilieu, 0, 392))}" fill="none" stroke="#fff" stroke-opacity=".22"/>
+        <path d="${chemin(tout)}L390 380L0 380Z" fill="url(#pano-terre)"/>
+        ${[14, 30, 50].map((d, i) => `<path d="${chemin(tout.map(q => [q[0], q[1] + d + i * 3 * Math.sin(q[0] / 31)]))}" fill="none" stroke="#fff" stroke-opacity="${(.12 - i * .03).toFixed(2)}"/>`).join('')}
+        <path class="pano-fait" d="${chemin(trace(0, xn))}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${chemin(trace(xn, 390))}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" stroke-dasharray=".5 6"/>
+        ${ambre ? `<path class="pano-segment" d="${ambre[0]}" fill="none" stroke="${ambre[1]}" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${ambre[1]})"/>` : ''}
+        ${marques}
+        <circle class="pano-pouls" cx="${xg.toFixed(1)}" cy="${yg.toFixed(1)}" r="6" fill="#fff"/>
+        <circle class="${U.reaction ? 'pano-sursaut' : ''}" cx="${xg.toFixed(1)}" cy="${yg.toFixed(1)}" r="6.5" fill="#fff" stroke="${L.pres[1]}" stroke-width="2.5"/>
+      </svg>
+      <div class="pano-haut">
+        <button type="button" class="avatar pano-verre" data-action="profil" aria-label="Profil et réglages" data-focus="profil">${esc((S.profil.initiales || '?').slice(0, 2))}</button>
+        <button type="button" class="pano-verre pano-points" data-action="niveaux" data-focus="niveaux" aria-label="${nombre(S.points)} points, ${gain >= 0 ? 'plus ' : 'moins '}${nombre(Math.abs(gain))} aujourd'hui. Niveau ${niveauIdx() + 1}, ${esc(P.nom)}. Voir les niveaux"><span class="${U.reaction ? 'monte' : ''}">${nombre(S.points)} pts</span><i></i><span class="mono">${gain >= 0 ? '+' : '−'}${nombre(Math.abs(gain))}</span></button>
+      </div>
+      <div class="pano-salut" style="top:calc(var(--pano-haut) + ${cq(124)})"><p class="mono">${esc(fmt(k, { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '').toUpperCase())} · ${hhmm(now)}</p><h1>${bonjour}, ${esc(S.profil.prenom || '')}.</h1></div>
+      ${etiquette}
+      ${U.reaction && U.dernierGain > 0 ? `<b class="pano-plus" aria-hidden="true" style="left:${cq(xg - 14)};top:calc(var(--pano-haut) + ${cq(yg - 34)})">+${U.dernierGain}</b>` : ''}
+      <div class="pano-heures" aria-hidden="true" style="top:calc(var(--pano-haut) + ${cq(339)})"><span style="left:${cq(20)}">6 H</span><span style="left:${cq(124)}">12 H</span><span style="left:${cq(240)}">18 H</span><span style="right:${cq(20)}">MINUIT</span></div>
+    </section>`;
   }
   // ---------- Rappels (notifications) ----------
   // ASCEND calcule ses rappels des 14 prochains jours et les confie au service (Worker Cloudflare de Guts, partagé),

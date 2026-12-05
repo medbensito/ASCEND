@@ -31,6 +31,7 @@
     S.points = Math.max(0, S.points + pts);
     noterGain(pts, jour, type, catId);
     U.reaction = true;
+    U.dernierGain = pts;
     const apres = palier();
     if (apres.seuil !== avant.seuil) U.palierAtteint = apres;
     S.niveauMax = Math.max(S.niveauMax || 0, niveauIdx());
@@ -185,6 +186,7 @@
       return pts ? `Décochée : −${pts} pts.` : 'Décochée.';
     }
     h.faits[k] = true;
+    if (k === aujourdhui()) { h.heures = estObjet(h.heures) ? h.heures : {}; h.heures[k] = minNow(); }   // l'heure où elle est faite : la crête de l'accueil monte à ce moment
     const c = cat(h.cat);
     const pts = gagner(cle, ptsHabitude(h, k), k, 'habitude', c.id);
     const s = serie();

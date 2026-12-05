@@ -2,7 +2,7 @@
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 36;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 37;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -154,6 +154,7 @@
       h.faits = estObjet(h.faits) ? h.faits : {};
       if (!Array.isArray(h.jours) || !h.jours.length) h.jours = [0, 1, 2, 3, 4, 5, 6];
       if (!h.debut) h.debut = aujourdhui();
+      if (estObjet(h.heures)) Object.keys(h.heures).forEach(x => { if (x < decaler(aujourdhui(), -14) || !(h.heures[x] >= 0 && h.heures[x] < 1440)) delete h.heures[x]; }); else delete h.heures;
     });
     S.objectifs = S.objectifs.filter(o => o && o.id && o.titre);
     S.objectifs.forEach(o => { if (!Array.isArray(o.etapes)) o.etapes = []; });

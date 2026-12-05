@@ -1,0 +1,85 @@
+/* ===== Édition 37 : l'accueil « Paysage » — ta journée est une crête que tu gravis ===== */
+:root { --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+.mono { font-family: var(--mono); }
+
+/* Le panorama, du haut de l'écran (sous l'heure de l'iPhone) jusqu'à la feuille */
+.ecran:has(> .pano) { padding-top: 0; padding-bottom: 0; gap: 0; }
+.pano { position: relative; flex-shrink: 0; container-type: inline-size; overflow: hidden; --pano-haut: calc(var(--haut-sur) - 15.9cqw);
+  margin: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 0 calc(-1 * max(20px, env(safe-area-inset-left))); }
+.pano-svg { display: block; width: 100%; height: auto; margin-top: calc(var(--haut-sur) - 15.9cqw); }
+.pano-haut { position: absolute; top: calc(var(--haut-sur) + 8px); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center; }
+.pano-verre { height: 40px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .5) !important; background: rgba(255, 255, 255, .25) !important; color: var(--texte) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: none !important; }
+.pano .avatar.pano-verre { width: 40px; padding: 0; font-size: 13px; font-weight: 600; }
+.pano-points { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pano-points i { width: 1px; height: 14px; background: currentColor; opacity: .3; }
+.pano-points .mono { font-weight: 500; }
+.pano-points .monte { display: inline-block; animation: pano-monte-nb .6s cubic-bezier(.2, 1.3, .3, 1); }
+.pano-salut { position: absolute; left: max(20px, env(safe-area-inset-left)); right: 20px; }
+.pano-salut p { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; color: var(--texte2); }
+.pano-salut h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1; letter-spacing: -.01em; color: var(--texte); }
+.pano-etiquette { position: absolute; transform: translateX(-100%); height: 22px; padding: 0 8px; border-radius: 11px; background: #fff; color: #13233d;
+  box-shadow: 0 4px 12px rgba(10, 15, 30, .18); font: 500 11px/22px var(--mono); white-space: nowrap; pointer-events: none; }
+.pano-etiquette.a-droite { transform: none; }
+.pano-heures { position: absolute; left: 0; right: 0; height: 12px; pointer-events: none; }
+.pano-heures span { position: absolute; font: 10px/1 var(--mono); letter-spacing: .04em; color: rgba(255, 255, 255, .75); }
+.pano-plus { position: absolute; font: 500 14px var(--mono); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); pointer-events: none; animation: pano-plus 1.3s ease-out forwards; }
+
+/* Le mouvement : la crête se dessine et les drapeaux se posent à la première ouverture ; nuages, halo et étoiles vivent ; le grimpeur bat */
+.pano.premiere .pano-fait { stroke-dasharray: 700; animation: pano-trace 1.6s cubic-bezier(.4, 0, .2, 1) .2s both; }
+.pano.premiere .pano-pose { transform-box: fill-box; transform-origin: center; animation: pano-pose .5s cubic-bezier(.2, 1.3, .3, 1) both; }
+.pano-pouls { transform-box: fill-box; transform-origin: center; animation: pano-pouls 2.4s ease-out infinite; }
+.pano-sursaut { transform-box: fill-box; transform-origin: center; animation: pano-sursaut .8s cubic-bezier(.2, 1.3, .3, 1); }
+.pano-derive { animation: pano-derive 70s linear infinite; }
+.pano-halo { transform-box: fill-box; transform-origin: center; animation: pano-halo 6s ease-in-out infinite; }
+.pano-scintille { animation: pano-scintille 3.4s ease-in-out infinite; }
+@keyframes pano-trace { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+@keyframes pano-pose { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.25); } 100% { transform: none; } }
+@keyframes pano-pouls { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes pano-sursaut { 0% { transform: scale(1); } 35% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes pano-derive { from { transform: translateX(-60px); } to { transform: translateX(440px); } }
+@keyframes pano-halo { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes pano-scintille { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes pano-plus { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-36px); } }
+@keyframes pano-monte-nb { 0% { transform: translateY(6px); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pano *, .pano-plus { animation: none !important; } }
+
+/* La feuille ivoire posée sur le paysage */
+.acc-feuille { position: relative; z-index: 1; flex-grow: 1; display: flex; flex-direction: column; gap: 18px; margin: -28px calc(-1 * max(20px, env(safe-area-inset-right))) 0 calc(-1 * max(20px, env(safe-area-inset-left)));
+  padding: 20px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); border-radius: 28px 28px 0 0; background: var(--fond); box-shadow: 0 -12px 30px rgba(10, 15, 30, .12); }
+.acc-feuille .section-tete { padding: 0 4px; }
+.acc-feuille .section-tete .note.mono { font-size: 11.5px; letter-spacing: .04em; }
+
+/* L'itinéraire : un sentier vertical, l'heure, le nœud, l'étape, la case */
+.lignes.iti-liste { gap: 0; }
+.carte.ligne.iti { display: grid; grid-template-columns: 46px 22px minmax(0, 1fr) auto; align-items: center; min-height: 52px; padding: 0; gap: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.iti-heure { padding-left: 4px; font-size: 12.5px; color: var(--doux); white-space: nowrap; }
+.iti-noeud { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.iti-noeud::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed rgba(26, 24, 20, .28); }
+.iti.premier .iti-noeud::before { top: 50%; }
+.iti.dernier .iti-noeud::before { bottom: 50%; }
+.iti.premier.dernier .iti-noeud::before { display: none; }
+.iti-noeud i { position: relative; width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--fond); }
+.iti.evenement .iti-noeud i { background: var(--fond); border: 2px solid var(--doux); }
+.iti.faite .iti-noeud i { background: var(--fond); border: 2px solid var(--c); }
+.carte.ligne.iti .ouvrir { min-width: 0; padding: 8px 0 8px 8px; }
+.carte.ligne.iti .quoi { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.carte.ligne.iti .quoi b { font-family: var(--police); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte.ligne.iti .quoi small { font-size: 12.5px; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte.ligne.iti.faite .quoi b { color: var(--doux); }
+.carte.ligne.iti .sans-case { width: 44px; }
+
+/* Les habitudes du jour, en puces */
+.hab-puces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hab-puce { height: 46px; min-width: 0; border-radius: 23px; border: 1px solid var(--trait); background: var(--carte); display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 14px; color: var(--encre); text-align: left; }
+.hab-puce .rond { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(26, 24, 20, .3); display: flex; align-items: center; justify-content: center; color: transparent; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
+.hab-puce .rond svg { width: 14px; height: 14px; }
+.hab-puce.faite .rond { background: var(--encre); border-color: var(--encre); color: var(--fond); }
+.hab-puce.faite .nom { color: var(--doux); }
+.hab-puce .nom { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hab-puce:active .rond { transform: scale(1.15); }
+
+/* La barre du bas, posée en pilule */
+.onglets { margin: 0 max(12px, env(safe-area-inset-right)) calc(var(--bas-sur) + 8px) max(12px, env(safe-area-inset-left)); padding: 6px 6px !important; border-radius: 26px;
+  background: rgba(251, 249, 244, .92) !important; border: 1px solid var(--trait) !important; box-shadow: 0 10px 30px rgba(10, 15, 30, .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.onglet-plus { width: 50px !important; height: 50px !important; }

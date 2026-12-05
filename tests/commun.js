@@ -40,7 +40,8 @@ async function axe(p, contexte) {
 const deborde = (p, racine) => p.evaluate(r => {
   const R = document.querySelector(r), w = document.documentElement.clientWidth, out = [];
   if (!R) return ['racine absente'];
-  R.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.right > w + 1 || b.left < -1) && getComputedStyle(e).position !== 'fixed') out.push((e.className && e.className.baseVal === undefined ? e.className : e.tagName) + ' ' + Math.round(b.left) + '→' + Math.round(b.right)); });
+  const coupe = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o !== 'visible') { const r = a.getBoundingClientRect(); if (r.left >= -1 && r.right <= w + 1) return true; } } return false; };
+  R.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.right > w + 1 || b.left < -1) && getComputedStyle(e).position !== 'fixed' && !coupe(e)) out.push((e.className && e.className.baseVal === undefined ? e.className : e.tagName) + ' ' + Math.round(b.left) + '→' + Math.round(b.right)); });
   return out.slice(0, 5);
 }, racine);
 
