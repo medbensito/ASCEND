@@ -21,9 +21,10 @@
       sur = 'Le mois';
       nav = 'Mois'; surCourant = k.slice(0, 7) === auj.slice(0, 7);
     }
-    const f = nav === 'Semaine' ? 'e' : '';
+    const f = nav === 'Semaine' ? 'e' : '', lum = LUMIERES[lumiereDe(minNow())];
     return `
-      <header class="cal-entete" data-jour="${esc(v === 'jour' ? (k === auj ? "Aujourd'hui" : jourLong(k)) : '')}">
+      <header class="cal-entete cal-ciel lum-${lumiereDe(minNow())}${v === 'jour' ? ' avec-bande' : ''}" style="--ct:${lum.texte};--ct2:${lum.texte2}" data-jour="${esc(v === 'jour' ? (k === auj ? "Aujourd'hui" : jourLong(k)) : '')}">
+        ${cielAgenda()}
         <div class="cal-haut">
           <p class="sur-titre" ${v === 'semaine' ? 'id="sem-sur"' : ''}>${esc(sur)}</p>
           <div class="cal-outils">
@@ -41,6 +42,7 @@
             <button type="button" aria-pressed="${v === 'mois'}" data-vue-cal="mois" data-focus="vc-mois">Mois</button>
           </div>
         </div>
+        ${v === 'jour' ? `<div class="bande" data-balayage="jour" role="group" aria-label="La semaine : chaque jour est une montagne, plus haute quand il est chargé">${bandeSemaine(k)}</div>` : ''}
       </header>
       ${v === 'mois' ? vueMois() : v === 'jour' ? vueJour() : vueSemaine()}`;
   }
@@ -159,32 +161,32 @@
       const br = U.brouillon && U.brouillon.k === k ? blocBrouillon(U.brouillon) : '';
       // Le fil : plein pour ce qui est passé, en pointillés pour la suite
       const passe = k < auj ? 1440 : k > auj ? 0 : mn;
-      const fil = seul ? `<span class="fil" aria-hidden="true" style="--passe:${passe / 60 * H}px"></span>` : '';
-      const moments = seul ? Object.values(CONFIG.moments).map(m => `<span class="moment-g" aria-hidden="true" style="top:${m.a / 60 * H}px">${m.nom}</span>`).join('') : '';
-      const trous = seul && !U.brouillon ? trousDuJour(k).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px" data-focus="t${k}${d}"
-          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici">${duree(f - d)} libre <u>Planifier ici</u></button>`).join('') : '';
+      const fil = seul ? sentierJour(passe, k === auj ? mn : -1) : '';
+      const fixes = duJour(k).filter(o => !o.el.flou);   // le nom d'un moment s'efface s'il tomberait sur une plage
+      const moments = seul ? Object.values(CONFIG.moments).filter(m => !fixes.some(o => o.el.debut < m.a + 50 && o.el.fin > m.a - 10)).map(m => `<span class="moment-g" aria-hidden="true" style="top:${m.a / 60 * H}px">${m.nom}</span>`).join('') : '';
+      // Les replats : un créneau libre d'au moins une heure, où l'on peut planifier
+      const trous = seul && !U.brouillon ? trousDuJour(k).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px;height:${Math.round(Math.max(40, Math.min((f - d) / 60 * H - 12, 92)))}px" data-focus="t${k}${d}"
+          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici"><b>Replat · ${duree(f - d)} libre${f - d >= 120 ? 's' : ''}</b><u>${ICONE.plus}Planifier ici</u></button>`).join('') : '';
       return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${fil}${moments}${trous}${blocs}${br}</div>`;
     }).join('');
     const ligne = mn < 0 ? '' : `<div class="maintenant" style="top:${mn / 60 * H}px"><span>${hhmm(mn)}</span></div>`;
-    return `<div class="grille${seul ? ' fil-jour' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
+    return `<div class="grille${seul ? ' fil-jour' : ''}">${seul ? courbesNiveau() : ''}${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
   }
   function bandeSemaine(k) {
-    const l = lundiDe(k), auj = aujourdhui();
+    const l = lundiDe(k), auj = aujourdhui(), neuve = U.semBande !== l;   // les montagnes poussent quand la semaine change
+    U.semBande = l;
     return Array.from({ length: 7 }, (_, i) => {
-      const d = decaler(l, i), occs = duJour(d), n = occs.length;
-      const couleurs = [];
-      occs.forEach(o => { const c = look(o.el).couleur; if (!couleurs.includes(c) && o.el.type !== 'evenement') couleurs.push(c); });
-      const c3 = couleurs.slice(0, 3), w = c3.length ? 8 + c3.length * 6 : 0;
-      const barre = c3.length ? `linear-gradient(90deg, ${c3.map((c, j) => `${c} ${j * 100 / c3.length}% ${(j + 1) * 100 / c3.length}%`).join(', ')})` : 'none';
-      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
-        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') : ''}">
-        <span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b><i class="${n ? 'plein' : ''}" style="width:${w}px;background:${barre}" aria-hidden="true"></i></button>`;
+      const d = decaler(l, i), occs = duJour(d), n = occs.length, m = minutesPrevues(d), lourd = m > S.reglages.plafond;
+      const h = n ? Math.min(32, 6 + m / Math.max(60, S.reglages.plafond) * 24) : 3, pic = (34 - h).toFixed(1);
+      const mont = `M2 34Q11 ${(34 - h * .35).toFixed(1)} 16 ${(34 - h * .8).toFixed(1)}L20 ${pic}L25 ${(34 - h * .7).toFixed(1)}Q31 ${(34 - h * .3).toFixed(1)} 38 34Z`;
+      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}${lourd ? ' lourd' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
+        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') + (m ? ', ' + duree(m) + ' prévues' : '') : ''}${lourd ? ', journée chargée' : ''}">
+        <svg class="mont${neuve ? ' pousse' : ''}" viewBox="0 0 40 34" aria-hidden="true"><path d="${mont}" style="animation-delay:${(i * .05).toFixed(2)}s"/></svg><span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b></button>`;
     }).join('');
   }
   function vueJour() {
     const k = U.date;
     return `<div class="cal-jour">
-      <div class="bande" data-balayage="jour">${bandeSemaine(k)}</div>
       ${duJour(k).some(o => o.el.flou) ? `<div class="flou-zone" role="group" aria-label="Dans la journée">${duJour(k).filter(o => o.el.flou).map(o => ligneOcc(o, true)).join('')}</div>` : ''}
       <div class="defile" data-defile="jour">${grille([k])}</div>
       <button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche" data-focus="fab">${ICONE.plus}</button>

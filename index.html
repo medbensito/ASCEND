@@ -1973,6 +1973,64 @@ html { background: #f6f3ec; }
 .onglets { margin: 0 max(12px, env(safe-area-inset-right)) calc(var(--bas-sur) + 8px) max(12px, env(safe-area-inset-left)); padding: 6px 6px !important; border-radius: 26px;
   background: rgba(251, 249, 244, .92) !important; border: 1px solid var(--trait) !important; box-shadow: 0 10px 30px rgba(10, 15, 30, .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .onglet-plus { width: 50px !important; height: 50px !important; }
+/* ===== Édition 38 : l'Agenda « Paysage » — un ciel en tête, la semaine en petites montagnes, la journée en carte ===== */
+.ecran:has(> .cal-ciel) { padding-top: 0; }
+.cal-entete.cal-ciel { position: relative; isolation: isolate; gap: 2px;
+  margin: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 0 calc(-1 * max(20px, env(safe-area-inset-left)));
+  padding: calc(var(--haut-sur) + 14px) max(20px, env(safe-area-inset-right)) 38px max(20px, env(safe-area-inset-left)); }
+.cal-ciel::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 26px; border-radius: 26px 26px 0 0; background: var(--fond); box-shadow: 0 -10px 24px rgba(10, 15, 30, .10); clip-path: inset(-40px 0 0 0); }
+.ciel-fond { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.ciel-etoiles { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.ciel-lueur { position: absolute; bottom: 0; width: 240px; height: 170px; transform: translateX(-50%); opacity: .75; animation: pano-halo 6s ease-in-out infinite; }
+.ciel-monts { position: absolute; left: 0; bottom: 0; width: 100%; height: 64px; }
+.cal-ciel.avec-bande .ciel-monts { height: 96px; }
+.cal-ciel:not(.avec-bande) { padding-bottom: 56px; margin-bottom: -10px; }
+.cal-ciel:not(.avec-bande) .ciel-monts { height: 112px; }
+.cal-entete.cal-ciel .sur-titre { color: var(--ct2); }
+.cal-entete.cal-ciel h1 { color: var(--ct); }
+.cal-entete.cal-ciel h1 .an { color: var(--ct2); }
+.cal-ciel .cal-outils .icone-bouton, .cal-ciel .cal-outils .lien { color: var(--ct); }
+.cal-ciel .onglets-vue.segments { padding: 2px; gap: 0; border-radius: 15px; background: rgba(255, 255, 255, .26); border: 1px solid rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cal-ciel .onglets-vue.segments button { min-height: 40px; padding: 0 8px; border-radius: 13px; color: var(--ct); font-size: 12.5px; font-weight: 500; text-decoration: none; }
+.cal-ciel .onglets-vue.segments button[aria-pressed="true"] { background: var(--carte); color: var(--encre); font-weight: 650; text-decoration: none; box-shadow: 0 2px 6px rgba(10, 15, 30, .12); }
+
+/* La semaine : chaque jour est une petite montagne, plus haute quand il est chargé */
+.cal-ciel .bande { border: 0; margin-top: 12px; gap: 2px; }
+.cal-ciel .jour-b, .cal-ciel .jour-b[aria-pressed="true"] { min-height: 0; padding: 2px 0; gap: 3px; background: none; color: var(--ct); border-radius: 12px; }
+.cal-ciel .jour-b .mont { width: 40px; max-width: 100%; height: 34px; overflow: visible; }
+.cal-ciel .jour-b .mont path { fill: rgba(255, 255, 255, .42); stroke: rgba(255, 255, 255, .7); stroke-width: 1; }
+.cal-ciel .jour-b .mont.pousse path { transform-box: fill-box; transform-origin: bottom; animation: mont-pousse .8s cubic-bezier(.2, .9, .2, 1) both; }
+.cal-ciel .jour-b.lourd .mont path { fill: rgba(255, 170, 120, .8); }
+.cal-ciel .jour-b[aria-pressed="true"] .mont path { fill: #fff; stroke: #fff; }
+.cal-ciel .jour-b span, .cal-ciel .jour-b[aria-pressed="true"] span { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0; color: var(--ct); }
+.cal-ciel .jour-b b, .cal-ciel .jour-b[aria-pressed="true"] b { font-family: var(--police); font-size: 15px; font-weight: 500; height: 24px; min-width: 24px; padding: 0 4px; box-sizing: border-box; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; color: var(--ct); text-decoration: none; }
+.cal-ciel .jour-b.auj b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.cal-ciel .jour-b[aria-pressed="true"] b { background: var(--carte); color: var(--encre); font-weight: 700; box-shadow: 0 2px 6px rgba(10, 15, 30, .14); }
+@keyframes mont-pousse { from { transform: scaleY(0); } to { transform: none; } }
+
+/* La journée devient une carte : courbes de niveau, un sentier, le grimpeur à maintenant, des replats où planifier */
+.grille .courbes { position: absolute; top: 0; left: -46px; width: calc(100% + 64px); height: calc(var(--H) * 24); pointer-events: none; }
+.grille .courbes path { fill: none; stroke: rgba(26, 24, 20, .075); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sentier { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.sentier .s-fait { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sentier .s-avenir { fill: none; stroke: rgba(26, 24, 20, .5); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 6; }
+.sentier .grimpeur { fill: var(--carte); stroke: var(--encre); stroke-width: 2.5; }
+.fil-jour .maintenant { height: 0; background: none; border-top: 1px dashed rgba(26, 24, 20, .35); }
+.fil-jour .maintenant::before { display: none; }
+.fil-jour .maintenant span { left: -46px; top: -10px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--encre); color: var(--fond); font: 500 10.5px/20px var(--mono); }
+.fil-jour .trou { left: 54px; right: 6px; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 0 10px; text-align: center; color: var(--encre);
+  border: 1px dashed rgba(26, 24, 20, .3); border-radius: 16px; background-color: rgba(246, 243, 236, .6);
+  background-image: repeating-linear-gradient(135deg, rgba(26, 24, 20, .07) 0 1px, transparent 1px 11px); animation: replat 9s linear infinite; }
+.fil-jour .trou b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 19px; line-height: 1.1; }
+.fil-jour .trou u { display: inline-flex; align-items: center; gap: 5px; font-family: var(--police); font-style: normal; font-size: 12.5px; font-weight: 650; text-decoration: none; color: var(--encre); }
+.fil-jour .trou u svg { width: 13px; height: 13px; }
+.fil-jour .trou[style*="height:40px"] { flex-direction: row; gap: 12px; }
+.fil-jour .trou[style*="height:40px"] b { font-size: 17px; }
+@keyframes replat { to { background-position: 15.556px 0; } }
+html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre du bas suffit */
+@media (prefers-reduced-motion: reduce) { .cal-ciel *, .sentier *, .fil-jour .trou { animation: none !important; } }
 
 </style>
 </head>
@@ -2118,7 +2176,7 @@ html { background: #f6f3ec; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 37;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 38;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -3118,9 +3176,10 @@ html { background: #f6f3ec; }
       sur = 'Le mois';
       nav = 'Mois'; surCourant = k.slice(0, 7) === auj.slice(0, 7);
     }
-    const f = nav === 'Semaine' ? 'e' : '';
+    const f = nav === 'Semaine' ? 'e' : '', lum = LUMIERES[lumiereDe(minNow())];
     return `
-      <header class="cal-entete" data-jour="${esc(v === 'jour' ? (k === auj ? "Aujourd'hui" : jourLong(k)) : '')}">
+      <header class="cal-entete cal-ciel lum-${lumiereDe(minNow())}${v === 'jour' ? ' avec-bande' : ''}" style="--ct:${lum.texte};--ct2:${lum.texte2}" data-jour="${esc(v === 'jour' ? (k === auj ? "Aujourd'hui" : jourLong(k)) : '')}">
+        ${cielAgenda()}
         <div class="cal-haut">
           <p class="sur-titre" ${v === 'semaine' ? 'id="sem-sur"' : ''}>${esc(sur)}</p>
           <div class="cal-outils">
@@ -3138,6 +3197,7 @@ html { background: #f6f3ec; }
             <button type="button" aria-pressed="${v === 'mois'}" data-vue-cal="mois" data-focus="vc-mois">Mois</button>
           </div>
         </div>
+        ${v === 'jour' ? `<div class="bande" data-balayage="jour" role="group" aria-label="La semaine : chaque jour est une montagne, plus haute quand il est chargé">${bandeSemaine(k)}</div>` : ''}
       </header>
       ${v === 'mois' ? vueMois() : v === 'jour' ? vueJour() : vueSemaine()}`;
   }
@@ -3256,32 +3316,32 @@ html { background: #f6f3ec; }
       const br = U.brouillon && U.brouillon.k === k ? blocBrouillon(U.brouillon) : '';
       // Le fil : plein pour ce qui est passé, en pointillés pour la suite
       const passe = k < auj ? 1440 : k > auj ? 0 : mn;
-      const fil = seul ? `<span class="fil" aria-hidden="true" style="--passe:${passe / 60 * H}px"></span>` : '';
-      const moments = seul ? Object.values(CONFIG.moments).map(m => `<span class="moment-g" aria-hidden="true" style="top:${m.a / 60 * H}px">${m.nom}</span>`).join('') : '';
-      const trous = seul && !U.brouillon ? trousDuJour(k).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px" data-focus="t${k}${d}"
-          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici">${duree(f - d)} libre <u>Planifier ici</u></button>`).join('') : '';
+      const fil = seul ? sentierJour(passe, k === auj ? mn : -1) : '';
+      const fixes = duJour(k).filter(o => !o.el.flou);   // le nom d'un moment s'efface s'il tomberait sur une plage
+      const moments = seul ? Object.values(CONFIG.moments).filter(m => !fixes.some(o => o.el.debut < m.a + 50 && o.el.fin > m.a - 10)).map(m => `<span class="moment-g" aria-hidden="true" style="top:${m.a / 60 * H}px">${m.nom}</span>`).join('') : '';
+      // Les replats : un créneau libre d'au moins une heure, où l'on peut planifier
+      const trous = seul && !U.brouillon ? trousDuJour(k).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px;height:${Math.round(Math.max(40, Math.min((f - d) / 60 * H - 12, 92)))}px" data-focus="t${k}${d}"
+          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici"><b>Replat · ${duree(f - d)} libre${f - d >= 120 ? 's' : ''}</b><u>${ICONE.plus}Planifier ici</u></button>`).join('') : '';
       return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${fil}${moments}${trous}${blocs}${br}</div>`;
     }).join('');
     const ligne = mn < 0 ? '' : `<div class="maintenant" style="top:${mn / 60 * H}px"><span>${hhmm(mn)}</span></div>`;
-    return `<div class="grille${seul ? ' fil-jour' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
+    return `<div class="grille${seul ? ' fil-jour' : ''}">${seul ? courbesNiveau() : ''}${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
   }
   function bandeSemaine(k) {
-    const l = lundiDe(k), auj = aujourdhui();
+    const l = lundiDe(k), auj = aujourdhui(), neuve = U.semBande !== l;   // les montagnes poussent quand la semaine change
+    U.semBande = l;
     return Array.from({ length: 7 }, (_, i) => {
-      const d = decaler(l, i), occs = duJour(d), n = occs.length;
-      const couleurs = [];
-      occs.forEach(o => { const c = look(o.el).couleur; if (!couleurs.includes(c) && o.el.type !== 'evenement') couleurs.push(c); });
-      const c3 = couleurs.slice(0, 3), w = c3.length ? 8 + c3.length * 6 : 0;
-      const barre = c3.length ? `linear-gradient(90deg, ${c3.map((c, j) => `${c} ${j * 100 / c3.length}% ${(j + 1) * 100 / c3.length}%`).join(', ')})` : 'none';
-      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
-        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') : ''}">
-        <span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b><i class="${n ? 'plein' : ''}" style="width:${w}px;background:${barre}" aria-hidden="true"></i></button>`;
+      const d = decaler(l, i), occs = duJour(d), n = occs.length, m = minutesPrevues(d), lourd = m > S.reglages.plafond;
+      const h = n ? Math.min(32, 6 + m / Math.max(60, S.reglages.plafond) * 24) : 3, pic = (34 - h).toFixed(1);
+      const mont = `M2 34Q11 ${(34 - h * .35).toFixed(1)} 16 ${(34 - h * .8).toFixed(1)}L20 ${pic}L25 ${(34 - h * .7).toFixed(1)}Q31 ${(34 - h * .3).toFixed(1)} 38 34Z`;
+      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}${lourd ? ' lourd' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
+        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') + (m ? ', ' + duree(m) + ' prévues' : '') : ''}${lourd ? ', journée chargée' : ''}">
+        <svg class="mont${neuve ? ' pousse' : ''}" viewBox="0 0 40 34" aria-hidden="true"><path d="${mont}" style="animation-delay:${(i * .05).toFixed(2)}s"/></svg><span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b></button>`;
     }).join('');
   }
   function vueJour() {
     const k = U.date;
     return `<div class="cal-jour">
-      <div class="bande" data-balayage="jour">${bandeSemaine(k)}</div>
       ${duJour(k).some(o => o.el.flou) ? `<div class="flou-zone" role="group" aria-label="Dans la journée">${duJour(k).filter(o => o.el.flou).map(o => ligneOcc(o, true)).join('')}</div>` : ''}
       <div class="defile" data-defile="jour">${grille([k])}</div>
       <button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche" data-focus="fab">${ICONE.plus}</button>
@@ -6099,6 +6159,33 @@ html { background: #f6f3ec; }
       ${U.reaction && U.dernierGain > 0 ? `<b class="pano-plus" aria-hidden="true" style="left:${cq(xg - 14)};top:calc(var(--pano-haut) + ${cq(yg - 34)})">+${U.dernierGain}</b>` : ''}
       <div class="pano-heures" aria-hidden="true" style="top:calc(var(--pano-haut) + ${cq(339)})"><span style="left:${cq(20)}">6 H</span><span style="left:${cq(124)}">12 H</span><span style="left:${cq(240)}">18 H</span><span style="right:${cq(20)}">MINUIT</span></div>
     </section>`;
+  }
+
+  // ---------- L'Agenda en paysage (édition 38) ----------
+  // Le ciel en tête : la même lumière que l'accueil, une lueur à l'heure qu'il est, deux chaînes de montagnes au loin
+  function cielAgenda() {
+    const now = minNow(), nom = lumiereDe(now), L = LUMIERES[nom];
+    const fL = x => 30 + 9 * Math.sin(x / 37 + .5) + 5 * Math.sin(x / 13 + 2) + 3 * Math.abs(Math.sin(x / 6.5));
+    const fM = x => 45 + 6 * Math.sin(x / 29 + 1.7) + 4 * Math.sin(x / 11) + 1.5 * Math.abs(Math.sin(x / 4.3 + 1));
+    const lx = nom === 'nuit' ? 82 : Math.max(8, Math.min(92, (now - 330) / 900 * 84 + 8));
+    const etoiles = nom === 'nuit' ? `<svg class="ciel-etoiles" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice">${Array.from({ length: 34 }, (_, i) => `<circle class="pano-scintille" cx="${(i * 89 + 13) % 390}" cy="${(i * 47 + 9) % 190}" r="${i % 4 ? .8 : 1.2}" fill="#eef0ff" style="animation-delay:${(i % 9) * .4}s"/>`).join('')}</svg>` : '';
+    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]}, ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
+      <span class="ciel-lueur" style="left:${lx.toFixed(1)}%;background:radial-gradient(closest-side, ${L.halo}, transparent)"></span>
+      <svg class="ciel-monts" viewBox="0 0 390 64" preserveAspectRatio="none"><path d="${chemin(relief(fL, 0, 392))}L392 64L0 64Z" fill="${L.loin}"/><path d="${chemin(relief(fM, 0, 392))}L392 64L0 64Z" fill="${L.milieu}"/></svg></div>`;
+  }
+  // Le sentier de la journée dans la vue Jour : plein pour ce qui est passé, en pointillés pour la suite, le grimpeur à maintenant
+  function sentierJour(passe, mn) {
+    const xs = m => 24 + 5 * Math.sin(m / 60 * 1.1), y = m => m / 60 * H;
+    const pts = (a, b) => { const r = []; for (let m = a; m < b; m += 6) r.push([xs(m), y(m)]); r.push([xs(b), y(b)]); return r; };
+    return `<svg class="sentier" width="48" height="${24 * H}" viewBox="0 0 48 ${24 * H}" aria-hidden="true">
+      ${passe > 0 ? `<path class="s-fait" d="${chemin(pts(0, passe))}"/>` : ''}${passe < 1440 ? `<path class="s-avenir" d="${chemin(pts(passe, 1440))}"/>` : ''}
+      ${mn >= 0 ? `<circle class="pano-pouls" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6" fill="#1a1814"/><circle class="grimpeur" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6"/>` : ''}</svg>`;
+  }
+  // Les courbes de niveau derrière la journée : la page devient une carte
+  function courbesNiveau() {
+    const l = [];
+    for (let k = 0; k < 24; k++) l.push(chemin(relief(x => (k + .5) * H + 7 * Math.sin(x / 42 + k * 1.3) + 3 * Math.sin(x / 17 + k), 0, 392, 6)));
+    return `<svg class="courbes" viewBox="0 0 390 ${24 * H}" preserveAspectRatio="none" aria-hidden="true">${l.map(d => `<path d="${d}"/>`).join('')}</svg>`;
   }
   // ---------- Rappels (notifications) ----------
   // ASCEND calcule ses rappels des 14 prochains jours et les confie au service (Worker Cloudflare de Guts, partagé),
