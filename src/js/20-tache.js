@@ -75,10 +75,13 @@
         <button type="submit" class="f-valider" aria-label="${o ? 'Enregistrer' : 'Créer'}">${ICONE.coche}</button></div>
       <p class="f-msg" role="status" aria-live="polite"></p>
       <div class="f-corps">
+        ${o ? '' : '<div class="t-apercu" id="t-apercu" aria-hidden="true" hidden></div>'}
         <div class="segments types" role="radiogroup" aria-label="Type">
           ${[['tache', 'Tâche'], ['evenement', 'Événement'], ['libre', 'Pour moi'], ['sansecran', 'Sans écran']].map(([v, n]) => `<label><input type="radio" name="type" value="${v}"${m.type === v ? ' checked' : ''}>${n}</label>`).join('')}
         </div>
-        <label class="champ-nom">${ICONE.crayon}<span class="masque">Nom</span><input name="titre" maxlength="80" autocomplete="off" value="${esc(m.titre)}"></label>
+        <div class="t-nom">${o ? '' : '<span class="etiquette nl-aide" aria-hidden="true">Écris comme tu parles</span>'}
+          <label class="champ-nom">${ICONE.crayon}<span class="masque">${o ? 'Nom' : 'Nom, et si tu veux le jour, l\'heure ou la durée'}</span><input name="titre" maxlength="80" autocomplete="off" value="${esc(m.titre)}"></label>
+          ${o ? '' : '<div class="t-compris" id="t-compris" role="status" hidden></div>'}</div>
         <div id="t-cat-zone"><span class="etiquette" id="t-cat-lib">Catégorie</span>
           <div class="puces" role="group" aria-labelledby="t-cat-lib" id="t-cats"></div></div>
         <div><span class="etiquette" id="t-quand">Quand</span>
@@ -118,7 +121,7 @@
     const c = cat(U.edition.cat);
     $('#t-titre').textContent = nouveau ? { tache: 'Nouvelle tâche', evenement: 'Nouvel événement', libre: 'Temps pour moi', sansecran: 'Sans écran' }[type] : { tache: 'Tâche', evenement: 'Événement', libre: 'Temps pour moi', sansecran: 'Sans écran' }[type];
     $('#t-ok').textContent = nouveau ? { tache: 'Créer la tâche', evenement: 'Ajouter l\'événement', libre: 'Protéger ce moment', sansecran: 'Prévoir ce moment' }[type] : 'Enregistrer';
-    champT('titre').placeholder = type === 'tache' ? 'Nom de la tâche…' : type === 'evenement' ? 'Rendez-vous, cours, dîner…' : JOMO[type].nom;
+    champT('titre').placeholder = type === 'tache' ? (nouveau ? 'Muscu demain soir 1h15…' : 'Nom de la tâche…') : type === 'evenement' ? 'Rendez-vous, cours, dîner…' : JOMO[type].nom;
     $('#t-cat-zone').hidden = type !== 'tache';
     $('#t-obj').hidden = type !== 'tache' || !S.objectifs.length;
     // Puces : catégories, jours, heures, durées (redessinées seulement si elles changent, pour ne pas perdre un toucher en cours)
@@ -159,6 +162,7 @@
       libre: `JOMO : +${CONFIG.points.libre} pts si aucune tâche ne vient empiéter sur ce créneau jusqu'au bout (${CONFIG.points.libreMin} min au moins, ${CONFIG.points.libresParJour} par jour).`,
       sansecran: `JOMO : à la fin, ASCEND te demande si tu l'as tenu. +${CONFIG.points.sansecran} pts si oui.`
     }[type];
+    apercuEtape();
   }
   TF.addEventListener('input', e => {
     // Changer le début garde la durée ; changer la fin règle la durée
@@ -175,7 +179,8 @@
   TF.addEventListener('change', majTache);
   function lireTache() {
     const type = (TF.querySelector('input[name="type"]:checked') || {}).value || 'tache';
-    const titre = champT('titre').value.trim() || (type === 'tache' || type === 'evenement' ? '' : JOMO[type].nom);
+    const brut = champT('titre').value.trim(), nl = !U.edition.o && U.edition.nl && U.edition.nl.brut === brut && U.edition.nl.morceaux.length ? U.edition.nl : null;
+    const titre = (nl ? nl.titre : brut) || (type === 'tache' || type === 'evenement' ? '' : JOMO[type].nom);   // « Muscu demain soir 1h15 » s'appelle « Muscu »
     if (!titre) return { erreur: type === 'evenement' ? 'Donne un nom à l\'événement.' : 'Donne un nom à la tâche.', champ: champT('titre') };
     if (!champT('date').value) return { erreur: 'Choisis une date.', champ: champT('date') };
     const journee = U.edition.flou && !U.edition.moment && type === 'evenement';
