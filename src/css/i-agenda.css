@@ -29,9 +29,11 @@
 .jp-liste { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 0 10px; margin: -4px 0 -10px; }
 .jp-liste::-webkit-scrollbar { display: none; }
 .jp-liste > .flou-puce { flex: none; max-width: 100%; }
-.zoom-jour { flex: none; margin-left: auto; height: 32px; padding: 0 11px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: #4a475a;
+.zoom-jour, .loupe-jour { flex: none; margin-left: auto; height: 32px; padding: 0 11px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: #4a475a;
   background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 6px 14px rgba(70, 50, 140, .07); }
-.zoom-jour svg { width: 14px; height: 14px; }
+.zoom-jour svg, .loupe-jour svg { width: 14px; height: 14px; }
+.loupe-jour { width: 32px; padding: 0; justify-content: center; }
+.loupe-jour + .zoom-jour { margin-left: 0; }
 .zoom-jour[aria-pressed="true"] { background: #16151c; color: #fff; border-color: #16151c; }
 .flou-puce { display: inline-flex; align-items: center; height: 32px; max-width: 100%; box-sizing: border-box; padding: 0 2px 0 10px; border-radius: 16px; background: rgba(255, 255, 255, .85);
   border: 1.5px dashed color-mix(in srgb, var(--c) 75%, #fff); box-shadow: 0 6px 14px rgba(70, 50, 140, .06); }

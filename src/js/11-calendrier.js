@@ -231,6 +231,7 @@
     return `<div class="cal-jour">
       <div class="jour-puces" role="group" aria-label="Dans la journée et affichage">
         <div class="jp-liste">${hauts.map(o => pucePlate(o)).join('')}</div>
+        <button type="button" class="loupe-jour" data-action="chercher" aria-label="Chercher" aria-keyshortcuts="/" data-focus="chercher">${ICONE.loupe}</button>
         <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${!!U.zoomJour}" data-focus="zoom-jour">${U.zoomJour ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
       </div>
       <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour">${grille([k])}</div>

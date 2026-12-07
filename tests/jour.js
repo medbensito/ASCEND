@@ -46,6 +46,7 @@ const croise = (a, b) => a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1 &&
   verifier(await p.locator('.jp-liste .flou-puce', { hasText: 'Anniversaire' }).count() === 1, 'L\'anniversaire (toute la journée) en puce en haut');
   verifier(await p.locator('.sentier, .courbes, .grimpeur, .grille .trou').count() === 0, 'Plus de sentier ni de courbes (ni replats en vue d\'ensemble)');
   verifier(!(await p.locator('.cal-jour > .fab').isVisible()), 'Pas de second + (celui de la barre suffit)');
+  verifier(await p.locator('.jour-puces [data-action="chercher"]').isVisible(), 'La loupe reste à portée');
   verifier((await deborde(p, '#ecran')).length === 0, 'Rien ne déborde (390)', await deborde(p, '#ecran'));
   verifier((await axe(p, '#ecran')).length === 0, 'Accessibilité (jour)', await axe(p, '#ecran'));
   await p.screenshot({ path: OUT + 'jour-ensemble.png' });
