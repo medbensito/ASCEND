@@ -35,13 +35,6 @@
 .cal-ciel .jour-b[aria-pressed="true"] b { background: var(--carte); color: var(--encre); font-weight: 700; box-shadow: 0 2px 6px rgba(10, 15, 30, .14); }
 @keyframes mont-pousse { from { transform: scaleY(0); } to { transform: none; } }
 
-/* La journée devient une carte : courbes de niveau, un sentier, le grimpeur à maintenant, des replats où planifier */
-.grille .courbes { position: absolute; top: 0; left: -46px; width: calc(100% + 64px); height: calc(var(--H) * 24); pointer-events: none; }
-.grille .courbes path { fill: none; stroke: rgba(22, 21, 28, .075); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sentier { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.sentier .s-fait { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sentier .s-avenir { fill: none; stroke: rgba(22, 21, 28, .5); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 6; }
-.sentier .grimpeur { fill: var(--carte); stroke: var(--encre); stroke-width: 2.5; }
 .fil-jour .maintenant { height: 0; background: none; border-top: 1px dashed rgba(22, 21, 28, .35); }
 .fil-jour .maintenant::before { display: none; }
 .fil-jour .maintenant span { left: -46px; top: -10px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--encre); color: var(--fond); font: 500 10.5px/20px var(--mono); }
@@ -55,4 +48,4 @@
 .fil-jour .trou[style*="height:40px"] b { font-size: 17px; }
 @keyframes replat { to { background-position: 15.556px 0; } }
 html:not(.paysage) .cal-jour > .fab { display: none; }       /* le + de la barre du bas suffit */
-@media (prefers-reduced-motion: reduce) { .cal-ciel *, .sentier *, .fil-jour .trou { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cal-ciel *, .fil-jour .trou { animation: none !important; } }

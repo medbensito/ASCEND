@@ -134,17 +134,4 @@
       <span class="ciel-lueur" style="left:${lx.toFixed(1)}%;background:radial-gradient(closest-side, ${L.halo}, transparent)"></span>
       <svg class="ciel-monts" viewBox="0 0 390 64" preserveAspectRatio="none"><path d="${chemin(relief(fL, 0, 392))}L392 64L0 64Z" fill="${L.loin}"/><path d="${chemin(relief(fM, 0, 392))}L392 64L0 64Z" fill="${L.milieu}"/></svg></div>`;
   }
-  // Le sentier de la journée dans la vue Jour : plein pour ce qui est passé, en pointillés pour la suite, le grimpeur à maintenant
-  function sentierJour(passe, mn) {
-    const xs = m => 24 + 5 * Math.sin(m / 60 * 1.1), y = m => m / 60 * H;
-    const pts = (a, b) => { const r = []; for (let m = a; m < b; m += 6) r.push([xs(m), y(m)]); r.push([xs(b), y(b)]); return r; };
-    return `<svg class="sentier" width="48" height="${24 * H}" viewBox="0 0 48 ${24 * H}" aria-hidden="true">
-      ${passe > 0 ? `<path class="s-fait" d="${chemin(pts(0, passe))}"/>` : ''}${passe < 1440 ? `<path class="s-avenir" d="${chemin(pts(passe, 1440))}"/>` : ''}
-      ${mn >= 0 ? `<circle class="pano-pouls" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6" fill="#16151c"/><circle class="grimpeur" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6"/>` : ''}</svg>`;
-  }
-  // Les courbes de niveau derrière la journée : la page devient une carte
-  function courbesNiveau() {
-    const l = [];
-    for (let k = 0; k < 24; k++) l.push(chemin(relief(x => (k + .5) * H + 7 * Math.sin(x / 42 + k * 1.3) + 3 * Math.sin(x / 17 + k), 0, 392, 6)));
-    return `<svg class="courbes" viewBox="0 0 390 ${24 * H}" preserveAspectRatio="none" aria-hidden="true">${l.map(d => `<path d="${d}"/>`).join('')}</svg>`;
-  }
+

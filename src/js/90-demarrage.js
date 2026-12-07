@@ -23,7 +23,8 @@
     const plein = couche || (U.onglet === 'calendrier' && S.vueCal === 'jour');
     E.classList.toggle('plein', plein);
     const haut = E.scrollTop;
-    reglerHeure(couche && S.vueCal !== 'mois');
+    const jourDebout = !couche && U.onglet === 'calendrier' && S.vueCal === 'jour';   // édition 44 : la journée entière, ou zoomée
+    reglerHeure((couche && S.vueCal !== 'mois') || (jourDebout && !U.zoomJour), jourDebout && U.zoomJour ? 88 : 0);
     E.innerHTML = couche ? vuePaysage() : { accueil: vueAccueil, calendrier: vueCalendrier, objectifs: vueObjectifs, progression: vueProgression }[U.onglet]();
     if (U.garderDefilement) E.scrollTop = haut;
     U.garderDefilement = false;
@@ -281,6 +282,7 @@
     const a = d.action;
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
     if (a === 'recaser') return ouvrirRecaser();
+    if (a === 'zoom-jour') { U.zoomJour = !U.zoomJour; U.defile = {}; return render('zoom-jour'); }
     if (a === 'planifier') return ouvrirPlanifier();
     if (a === 'derape-plus-tard') return derapePlusTard();
     if (a === 'ajouter') {

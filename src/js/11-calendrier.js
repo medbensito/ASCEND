@@ -22,6 +22,7 @@
       nav = 'Mois'; surCourant = k.slice(0, 7) === auj.slice(0, 7);
     }
     const f = nav === 'Semaine' ? 'e' : '', lum = LUMIERES[lumiereDe(minNow())];
+    if (v === 'jour') return enteteJour(k) + vueJour();
     return `
       <header class="cal-entete cal-ciel lum-${lumiereDe(minNow())}${v === 'jour' ? ' avec-bande' : ''}" style="--ct:${lum.texte};--ct2:${lum.texte2}" data-jour="${esc(v === 'jour' ? (k === auj ? "Aujourd'hui" : jourLong(k)) : '')}">
         ${cielAgenda()}
@@ -90,8 +91,13 @@
 
   // Jour : la grille horaire, avec les gestes (toucher un vide, appui long, glisser, poignées)
   function disposer(liste) {
-    const items = liste.map(o => ({ o, d: o.el.debut, f: Math.max(o.el.fin, o.el.debut + Math.ceil(HMIN / H * 60)) })).sort((a, b) => a.d - b.d || b.f - a.f);
-    const res = [];
+    const tous = liste.map(o => ({ o, d: o.el.debut, f: Math.max(o.el.fin, o.el.debut + Math.ceil(HMIN / H * 60)) })).sort((a, b) => a.d - b.d || b.f - a.f);
+    // Une étape tout entière dans une autre (vraies heures) ne crée pas de colonne : elle se pose par-dessus, décalée à droite
+    const dedans = tous.filter(it => tous.some(p => p !== it && p.o.el.debut <= it.o.el.debut && p.o.el.fin >= it.o.el.fin && (p.o.el.fin - p.o.el.debut) > (it.o.el.fin - it.o.el.debut)));
+    dedans.forEach(it => { it.col = 0; it.n = 1; it.dedans = true; });
+    tous.forEach(p => { if (!p.dedans && dedans.some(it => p.o.el.debut <= it.o.el.debut && p.o.el.fin >= it.o.el.fin)) p.porte = true; });
+    const items = tous.filter(it => !it.dedans);
+    const res = dedans.slice();
     let groupe = [], finGroupe = -1;
     const fermer = () => { const n = Math.max(...groupe.map(g => g.col)) + 1; groupe.forEach(g => { g.n = n; res.push(g); }); groupe = []; };
     items.forEach(it => {
@@ -112,8 +118,8 @@
   // un événement est une capsule en pointillés, sans case.
   function bloc(g) {
     const o = g.o, el = o.el, l = look(el);
-    const haut = el.debut / 60 * H, hauteur = Math.max((el.fin - el.debut) / 60 * H, HMIN);
-    const court = hauteur < 58, grand = hauteur >= 92;
+    const haut = el.debut / 60 * H, vrai = (el.fin - el.debut) / 60 * H, hauteur = Math.max(vrai, HMIN);
+    const court = hauteur < 58, grand = hauteur >= 92, ligne = PLAGE.ajuste && hauteur < 36;
     const choisi = U.selection === o.cle;
     const etat = el.type === 'libre' ? etatLibre(o) : el.type === 'sansecran' ? etatSansEcran(o) : null;
     const p = S.payes[o.cle], e = S.enCours && S.enCours.cle === o.cle && !o.fait;
@@ -121,8 +127,9 @@
     const avance = e ? Math.max(4, Math.min(100, Math.round((Date.now() - S.enCours.debut) / 6e4 / Math.max(1, el.fin - el.debut) * 100))) : 0;
     const heures = e ? 'En cours · depuis ' + hhmm(el.debut) : `${hhmm(el.debut)} – ${finTexte(el.fin)}${etat ? ' · ' + (el.type === 'libre' ? ETAT_LIBRE[etat] : ETAT_ECRAN[etat]) : el.type === 'evenement' ? ' · Événement' : ''}`;
     const detail = el.type === 'tache' ? `${esc(l.nom)}${p && p.pts ? ` · +${p.pts} gagnés` : !o.fait && prevue(o) ? ` · +${valeur(el)} pts` : ''}` : '';
-    return `<div class="bloc ${el.type}${etat === 'grignote' ? ' grignote' : ''}${o.fait ? ' fait' : ''}${court ? ' court' : ''}${grand ? ' grand' : ''}${e ? ' encours' : ''}${choisi ? ' choisi' : ''}${U.repere === o.cle ? ' repere' : ''}" data-cle="${o.cle}"
-        style="top:${haut}px;height:${hauteur}px;left:calc(${g.col / g.n * 100}% + 2px);width:calc(${100 / g.n}% - 4px);--c:${l.couleur}${e ? `;--avance:${avance}%` : ''}">
+    const place = g.dedans ? 'left:44%;width:calc(56% - 2px)' : `left:calc(${g.col / g.n * 100}% + 2px);width:calc(${100 / g.n}% - 4px)`;
+    return `<div class="bloc ${el.type}${etat === 'grignote' ? ' grignote' : ''}${o.fait ? ' fait' : ''}${court ? ' court' : ''}${ligne ? ' b-ligne' : ''}${grand ? ' grand' : ''}${g.dedans ? ' dedans' : ''}${g.porte ? ' porte' : ''}${e ? ' encours' : ''}${choisi ? ' choisi' : ''}${U.repere === o.cle ? ' repere' : ''}" data-cle="${o.cle}"
+        style="top:${haut}px;height:${hauteur}px;${place};--c:${l.couleur};--vrai:${Math.max(3, vrai).toFixed(1)}px${e ? `;--avance:${avance}%` : ''}">
       <button type="button" class="b-ouvrir" data-ouvrir="${o.cle}" aria-label="${esc(description(o))}${e ? ', en cours' : ''}" data-focus="o${o.cle}"></button>
       <span class="b-capsule" aria-hidden="true"><i>${fait ? ICONE.coche : l.icone}</i></span>
       <span class="b-texte" aria-hidden="true"><small>${heures}</small><b>${esc(el.titre)}</b>${grand && detail ? `<em>${detail}</em>` : ''}</span>
@@ -153,44 +160,90 @@
   }
   function grille(jours) {
     const auj = aujourdhui(), mn = jours.includes(auj) ? minNow() : -99;
-    const seul = jours.length === 1 && !PLAGE.ajuste, k1 = jours[0];
+    const debout = jours.length === 1 && !paysage(), compacte = debout && PLAGE.ajuste, k1 = jours[0];
     let h = '';
-    for (let i = 1; i < 24; i++) h += `${Math.abs(i * 60 - mn) < 14 ? '' : `<div class="heure" style="top:${i * H}px">${hhmm(i * 60)}</div>`}<div class="trait-h" style="top:${i * H}px"></div>`;
+    for (let i = 1; i < 24; i++) h += `${Math.abs(i * 60 - mn) < (compacte ? 22 : 14) ? '' : `<div class="heure" style="top:${i * H}px">${compacte ? String(i).padStart(2, '0') : hhmm(i * 60)}</div>`}<div class="trait-h" style="top:${i * H}px"></div>`;
     const cols = jours.map(k => {
       const blocs = disposer(duJour(k).filter(o => !o.el.flou)).map(bloc).join('');
       const br = U.brouillon && U.brouillon.k === k ? blocBrouillon(U.brouillon) : '';
-      // Le fil : plein pour ce qui est passé, en pointillés pour la suite
-      const passe = k < auj ? 1440 : k > auj ? 0 : mn;
-      const fil = seul ? sentierJour(passe, k === auj ? mn : -1) : '';
-      const fixes = duJour(k).filter(o => !o.el.flou);   // le nom d'un moment s'efface s'il tomberait sur une plage
-      const moments = seul ? Object.values(CONFIG.moments).filter(m => !fixes.some(o => o.el.debut < m.a + 50 && o.el.fin > m.a - 10)).map(m => `<span class="moment-g" aria-hidden="true" style="top:${m.a / 60 * H}px">${m.nom}</span>`).join('') : '';
-      // Les replats : un créneau libre d'au moins une heure, où l'on peut planifier
-      const trous = seul && !U.brouillon ? trousDuJour(k).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px;height:${Math.round(Math.max(40, Math.min((f - d) / 60 * H - 12, 92)))}px" data-focus="t${k}${d}"
-          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici"><b>Replat · ${duree(f - d)} libre${f - d >= 120 ? 's' : ''}</b><u>${ICONE.plus}Planifier ici</u></button>`).join('') : '';
-      return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${fil}${moments}${trous}${blocs}${br}</div>`;
+      const occ = [], bandes = debout ? bandesMoments(k, occ) : '';
+      // Les replats : un créneau libre d'au moins une heure, où l'on peut planifier (quand on a zoomé)
+      const trous = debout && !compacte && !U.brouillon ? trousDuJour(k).filter(([d, f]) => !occ.some(([y0, y1]) => y0 < f / 60 * H && y1 > d / 60 * H)).map(([d, f]) => `<button type="button" class="trou" data-planifier="${k}|${d}|${f}" style="top:${d / 60 * H + 6}px;height:${Math.round(Math.max(40, Math.min((f - d) / 60 * H - 12, 92)))}px" data-focus="t${k}${d}"
+          aria-label="${duree(f - d)} de libre ${k === auj ? "aujourd'hui" : quandJour(k)} à partir de ${hhmm(d)} : planifier ici"><b>${duree(f - d)} de libre</b><u>${ICONE.plus}Planifier ici</u></button>`).join('') : '';
+      return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${bandes}${trous}${blocs}${br}</div>`;
     }).join('');
     const ligne = mn < 0 ? '' : `<div class="maintenant" style="top:${mn / 60 * H}px"><span>${hhmm(mn)}</span></div>`;
-    return `<div class="grille${seul ? ' fil-jour' : ''}">${seul ? courbesNiveau() : ''}${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
+    return `<div class="grille${debout ? ' fil-jour jour-debout' : ''}${compacte ? ' compacte' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
   }
-  function bandeSemaine(k) {
-    const l = lundiDe(k), auj = aujourdhui(), neuve = U.semBande !== l;   // les montagnes poussent quand la semaine change
-    U.semBande = l;
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = decaler(l, i), occs = duJour(d), n = occs.length, m = minutesPrevues(d), lourd = m > S.reglages.plafond;
-      // Prisme : chaque jour est une barre aux couleurs douces, plus haute quand il est chargé ; le jour choisi est à l'encre, avec un soleil
-      const h = n ? Math.round(Math.min(46, 8 + m / Math.max(60, S.reglages.plafond) * 38)) : 6;
-      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}${lourd ? ' lourd' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
-        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') + (m ? ', ' + duree(m) + ' prévues' : '') : ''}${lourd ? ', journée chargée' : ''}">
-        <i class="barre${neuve ? ' pousse' : ''}" style="height:${h}px;--d:${i}" aria-hidden="true"></i><span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b></button>`;
+  // Matin, après-midi, soir : des bandes douces ; une tâche « ce matin » flotte dans le plus grand creux de sa bande
+  function bandesMoments(k, occ = []) {
+    const fixes = duJour(k).filter(o => !o.el.flou && !S.partis[o.cle]).map(o => [o.el.debut, Math.max(o.el.fin, o.el.debut + Math.ceil(HMIN / H * 60))]);
+    return Object.keys(CONFIG.moments).map(id => {
+      const M = CONFIG.moments[id], a = Math.max(M.a, PLAGE.ajuste ? PLAGE.a * 60 : 0), b = Math.min(M.b, PLAGE.ajuste ? PLAGE.b * 60 : 1440);
+      if (b - a < 60) return '';
+      const flous = duJour(k).filter(o => o.el.flou && o.el.type === 'tache' && o.el.moment === id);
+      // Le plus grand creux de la bande : les tâches « ce matin » y flottent, au milieu
+      const pris = fixes.filter(([x, y]) => x < b && y > a).sort((p, q) => p[0] - q[0]);
+      let best = [a, a], t = a;
+      pris.forEach(([x, y]) => { if (x - t > best[1] - best[0]) best = [t, x]; t = Math.max(t, y); });
+      if (b - t > best[1] - best[0]) best = [t, b];
+      const haut = flous.length * 34 - 2, place = (best[1] - best[0]) / 60 * H;
+      const y0 = best[0] / 60 * H + Math.max(3, (place - haut) / 2);
+      if (flous.length) occ.push([y0, y0 + haut]);
+      const puces = flous.map((o, i) => pucePlate(o, `;top:${(y0 + i * 34).toFixed(1)}px`, true)).join('');
+      // Le nom de la bande, en bas à droite, s'il ne gêne rien
+      const bas = b / 60 * H - 3, libreBas = !pris.some(([, y]) => y / 60 * H > bas - 20) && !(flous.length && y0 + haut > bas - 20);
+      return `<div class="bande-moment ${id}" aria-hidden="true" style="top:${a / 60 * H}px;height:${(b - a) / 60 * H - 3}px">${libreBas ? `<span>${M.nom}</span>` : ''}</div>${puces}`;
     }).join('');
   }
+  // Édition 44 : la semaine en pastilles (lettre, date, une barre de charge) ; aujourd'hui souligné, le jour choisi à l'encre
+  function bandeSemaine(k) {
+    const l = lundiDe(k), auj = aujourdhui(), pl = S.reglages.plafond;
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = decaler(l, i), occs = duJour(d), n = occs.length, m = minutesPrevues(d), lourd = m > pl;
+      return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}${lourd ? ' lourd' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
+        aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') + (m ? ', ' + duree(m) + ' prévues' : '') : ''}${lourd ? ', journée chargée' : ''}">
+        <span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b><i class="charge" style="--pc:${Math.min(100, Math.round(m / pl * 100))}%" aria-hidden="true"></i></button>`;
+    }).join('');
+  }
+  function enteteJour(k) {
+    const auj = aujourdhui(), m = minutesPrevues(k), pl = S.reglages.plafond;
+    return `
+      <header class="cal-entete cal-compact" data-jour="${esc(k === auj ? "Aujourd'hui" : jourLong(k))}">
+        <div class="cc-ligne">
+          <div class="cc-titre"><h1 id="jour-nom" aria-live="polite">${esc(cap(JOURS_LONGS[(parse(k).getDay() + 6) % 7]))} ${parse(k).getDate()}</h1>
+            <p>${m ? `${duree(m)} prévues${m > pl ? ' · au-dessus du plafond' : ''}` : 'Rien de prévu'}${k === auj ? '' : ` · <button type="button" class="lien fort" data-action="aujourdhui" data-focus="auj">Aujourd'hui</button>`}</p></div>
+          <div class="segments onglets-vue" role="group" aria-label="Affichage">
+            <button type="button" aria-pressed="false" data-vue-cal="semaine" data-focus="vc-semaine" aria-label="Semaine">Sem.</button>
+            <button type="button" aria-pressed="true" data-vue-cal="jour" data-focus="vc-jour">Jour</button>
+            <button type="button" aria-pressed="false" data-vue-cal="mois" data-focus="vc-mois">Mois</button>
+          </div>
+        </div>
+        <div class="cc-semaine">
+          <button type="button" class="icone-bouton petit cc-fleche" data-nav="-1" aria-label="Jour précédent" data-focus="nav-1">${ICONE.gauche}</button>
+          <div class="bande" data-balayage="jour" role="group" aria-label="La semaine">${bandeSemaine(k)}</div>
+          <button type="button" class="icone-bouton petit cc-fleche" data-nav="1" aria-label="Jour suivant" data-focus="nav1">${ICONE.droite}</button>
+        </div>
+      </header>`;
+  }
   function vueJour() {
-    const k = U.date;
+    const k = U.date, hauts = duJour(k).filter(o => o.el.flou && !(o.el.type === 'tache' && o.el.moment));   // journée entière, sans heure
     return `<div class="cal-jour">
-      ${duJour(k).some(o => o.el.flou) ? `<div class="flou-zone" role="group" aria-label="Dans la journée">${duJour(k).filter(o => o.el.flou).map(o => ligneOcc(o, true)).join('')}</div>` : ''}
-      <div class="defile" data-defile="jour">${grille([k])}</div>
+      <div class="jour-puces" role="group" aria-label="Dans la journée et affichage">
+        <div class="jp-liste">${hauts.map(o => pucePlate(o)).join('')}</div>
+        <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${!!U.zoomJour}" data-focus="zoom-jour">${U.zoomJour ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
+      </div>
+      <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour">${grille([k])}</div>
       <button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche" data-focus="fab">${ICONE.plus}</button>
     </div>`;
+  }
+  // Une étape sans heure, en puce : « Courses · 1 h · cet après-midi », la case à droite
+  function pucePlate(o, style = '', dansBande) {
+    const el = o.el, l = look(el), tache = el.type === 'tache';
+    const quand = dansBande ? '' : el.type === 'evenement' ? 'journée' : el.moment ? CONFIG.moments[el.moment].ce.toLowerCase() : 'sans heure';
+    return `<div class="flou-puce${o.fait ? ' faite' : ''}${el.type === 'evenement' ? ' ev' : ''}" style="--c:${l.couleur}${style}">
+      <button type="button" class="fp-ouvrir" data-ouvrir="${o.cle}" aria-label="${esc(description(o))}" data-focus="o${o.cle}"><i aria-hidden="true">${el.type === 'evenement' ? l.icone : ''}</i><b>${esc(el.titre)}</b><small>${[tache ? duree(el.fin - el.debut) : '', quand].filter(Boolean).join(' · ')}</small></button>
+      ${tache ? rondCoche(o.cle, o.fait, `${el.titre} : ${o.fait ? 'faite' : 'à faire'}`, 'data-cocher') : ''}</div>`;
   }
 
   // ---------- Paysage : le calendrier seul, en plein écran (la vue en cours, en grand) ----------
@@ -219,9 +272,9 @@
   // Téléphone couché, vue Jour : toute la journée tient à l'écran, sans défiler.
   // De 7 h à 23 h, élargi si une plage commence plus tôt ou finit plus tard ; la hauteur d'une heure s'y ajuste.
   const joursPaysage = () => S.vueCal === 'semaine' ? Array.from({ length: 7 }, (_, i) => decaler(lundiDe(U.date), i)) : [U.date];
-  function reglerHeure(ajuste) {
+  function reglerHeure(ajuste, zoom) {
     PLAGE.ajuste = ajuste;
-    if (!ajuste) { H = CONFIG.heure; HMIN = 44; }
+    if (!ajuste) { H = zoom || CONFIG.heure; HMIN = 44; }
     else {
       const jours = joursPaysage();
       const l = [].concat(...jours.map(k => duJour(k).filter(o => !o.el.flou).map(o => o.el)));
@@ -230,7 +283,7 @@
       PLAGE.b = Math.max(23, ...l.map(e => Math.ceil(e.fin / 60)));
       const dispo = PLAGE.dispo || (($('.app') || {}).clientHeight || window.innerHeight) - 66;
       H = Math.max(12, (dispo - 14) / (PLAGE.b - PLAGE.a));
-      HMIN = 14;
+      HMIN = paysage() ? 14 : 20;
     }
     document.documentElement.style.setProperty('--H', H + 'px');
   }
