@@ -10,8 +10,8 @@
     if (lookPose === p.id) return;
     lookPose = p.id;
     const st = document.documentElement.style;
-    st.setProperty('--accent', p.encre || '#1a1814');          // style Aube : l'accent est une encre profonde, posée sur l'ivoire
-    st.setProperty('--accent-texte', p.encre || '#1a1814');
+    st.setProperty('--accent', p.encre || '#16151c');          // style Aube : l'accent est une encre profonde, posée sur l'ivoire
+    st.setProperty('--accent-texte', p.encre || '#16151c');
     st.setProperty('--arc', p.arc);
   }
 
@@ -23,7 +23,7 @@
     const pc = suiv ? Math.max(2, Math.round((S.points - P.seuil) / (suiv.seuil - P.seuil) * 100)) : 100;
     $('#n-corps').innerHTML = `
       <section class="carte n-tete" aria-label="Niveau ${i + 1}, ${P.nom}. ${nombre(S.points)} points${suiv ? `, encore ${nombre(suiv.seuil - S.points)} avant ${suiv.nom}` : ''}">
-        <span class="n-embleme" style="--e:${P.encre || '#1a1814'}" aria-hidden="true">${embleme(P.id)}</span>
+        <span class="n-embleme" style="--e:${P.encre || '#16151c'}" aria-hidden="true">${embleme(P.id)}</span>
         <div aria-hidden="true"><small>Niveau ${i + 1}${i <= DERNIER ? ` sur ${CONFIG.paliers.length}` : ''}</small><b>${P.nom}</b>
           <span class="barre-obj"><i style="width:${pc}%"></i></span>
           <span class="note">${suiv ? `Encore ${nombre(suiv.seuil - S.points)} pts avant ${suiv.nom}` : 'Le sommet. Tu y es.'}</span></div>
@@ -34,7 +34,7 @@
         const ouvert = n <= S.niveauMax, mis = p.id === porte.id;
         return `<button type="button" class="carte n-ligne${ouvert ? '' : ' ferme'}${mis ? ' mis' : ''}" data-n-look="${p.id}" data-focus="nl${n}" aria-pressed="${mis}"${ouvert ? '' : ' aria-disabled="true"'}
           aria-label="Niveau ${n + 1}, ${p.nom}, look ${p.look}. ${ouvert ? (mis ? 'Porté' : 'Débloqué, toucher pour le porter') : `Verrouillé, à ${nombre(p.seuil)} points`}">
-          <span class="n-embleme petit" style="--e:${p.encre || '#1a1814'}" aria-hidden="true">${embleme(p.id)}</span>
+          <span class="n-embleme petit" style="--e:${p.encre || '#16151c'}" aria-hidden="true">${embleme(p.id)}</span>
           <span class="quoi" aria-hidden="true"><b>${p.nom}</b><small>Niveau ${n + 1} · ${nombre(p.seuil)} pts</small></span>
           <span class="n-look" aria-hidden="true"><i style="background:${degrade(p)}"></i>${p.look}</span>
           <span class="n-etat" aria-hidden="true">${mis ? ICONE.coche : ouvert ? '' : '🔒'}</span></button>`; }).join('')}</div></div>

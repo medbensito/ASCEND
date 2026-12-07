@@ -1,7 +1,7 @@
 // ASCEND : service worker. Garde l'app disponible hors ligne et affiche les rappels.
 // Réseau d'abord : en ligne, on reçoit toujours la dernière version ; hors ligne, la copie en cache prend le relais.
 // À chaque nouvelle version de l'app, changer le nom du cache ci-dessous.
-const CACHE = 'ascend-40';
+const CACHE = 'ascend-41';
 const FICHIERS = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const FICHIERS = [
   './icones/favicon-32.png',
   './polices/instrument-serif.woff2',
   './polices/instrument-serif-italique.woff2',
-  './polices/inter.woff2'
+  './polices/inter.woff2',
+  './polices/bricolage-titre.woff2'
 ];
 
 self.addEventListener('install', e => {

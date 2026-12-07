@@ -2,11 +2,11 @@
   // Le panorama de l'accueil : la journée de 6 h à minuit. Chaque point gagné fait monter la crête après le moment où il l'a été ;
   // les pointillés montrent ce qu'il reste à gravir ; les drapeaux, les prochaines étapes ; le point blanc, c'est maintenant.
   // La lumière suit l'heure : aube, jour, crépuscule, nuit.
-  const LUMIERES = {
-    aube: { ciel: ['#e9a99c', '#f4cdbd', '#fae7d9'], astre: '#fff3dc', halo: '#ffb48c', loin: '#d4adb4', milieu: '#b28a9b', pres: ['#7b5c75', '#4f3b56'], texte: '#2a1d2b', texte2: '#4a3442', nom: 'aube' },
-    jour: { ciel: ['#84ace5', '#bdd5f1', '#efe9dd'], astre: '#fffbea', halo: '#ffe08f', loin: '#b3c2d8', milieu: '#8da1bc', pres: ['#5b6e8b', '#374761'], texte: '#13233d', texte2: '#22324b', nom: 'jour' },
-    crepuscule: { ciel: ['#3a3977', '#a7639a', '#f2a77c'], astre: '#ffe0b8', halo: '#ff8f5e', loin: '#7a5f90', milieu: '#56437a', pres: ['#3a2d57', '#231b3a'], texte: '#fff7ef', texte2: '#f6e0d4', nom: 'crépuscule' },
-    nuit: { ciel: ['#060a1b', '#121a3a', '#28315b'], astre: '#e8ecff', halo: '#8ea2ff', loin: '#222c53', milieu: '#182041', pres: ['#121a36', '#0a0f22'], texte: '#eef0ff', texte2: '#b3bbdd', nom: 'nuit' }
+  const LUMIERES = {      // Prisme (édition 41) : des ciels pastel, une terre lilas ; la nuit, un indigo profond
+    aube: { ciel: ['#ffcfc4', '#f7dcef', '#ece6fb'], astre: '#fff4e0', halo: '#ffb08a', loin: '#efd6ea', milieu: '#dfc3e6', pres: ['#c7a9e0', '#9f88d2'], texte: '#16151c', texte2: '#3d3a52', nom: 'aube' },
+    jour: { ciel: ['#b9d3ff', '#e8dcff', '#f1ecff'], astre: '#fffbe8', halo: '#ffd27a', loin: '#dadfff', milieu: '#c5c8f7', pres: ['#aaa8f3', '#7f7ce0'], texte: '#16151c', texte2: '#3d3a52', nom: 'jour' },
+    crepuscule: { ciel: ['#c9c3ff', '#ffd9d0', '#ffe9dc'], astre: '#fff0dc', halo: '#ff9d6b', loin: '#f2d2dc', milieu: '#ddb9da', pres: ['#bb9dd8', '#9073c6'], texte: '#16151c', texte2: '#3d3a52', nom: 'crépuscule' },
+    nuit: { ciel: ['#121634', '#2b2a66', '#56499a'], astre: '#eef0ff', halo: '#a99bff', loin: '#3c3a7c', milieu: '#2e2c69', pres: ['#272558', '#17163b'], texte: '#ffffff', texte2: '#d9d6ff', nom: 'nuit' }
   };
   const lumiereDe = m => m >= 330 && m < 510 ? 'aube' : m >= 510 && m < 1050 ? 'jour' : m >= 1050 && m < 1230 ? 'crepuscule' : 'nuit';
   const PX = h => 20 + (h - 6) / 18 * 350;                  // heure (en heures) → abscisse du panorama (largeur 390)
@@ -91,7 +91,7 @@
       <svg class="pano-svg" viewBox="0 0 390 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs><linearGradient id="pano-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.ciel[0]}"/><stop offset=".55" stop-color="${L.ciel[1]}"/><stop offset="1" stop-color="${L.ciel[2]}"/></linearGradient>
           <radialGradient id="pano-lueur"><stop offset="0" stop-color="${L.halo}" stop-opacity=".75"/><stop offset="1" stop-color="${L.halo}" stop-opacity="0"/></radialGradient>
-          <radialGradient id="pano-disque" cx=".4" cy=".38"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${L.astre}"/></radialGradient>
+          <radialGradient id="pano-disque" cx=".35" cy=".35">${nuit ? `<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${L.astre}"/>` : '<stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffad5a"/>'}</radialGradient>
           <linearGradient id="pano-brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.ciel[2]}" stop-opacity="0"/><stop offset="1" stop-color="${L.ciel[2]}" stop-opacity=".55"/></linearGradient>
           <linearGradient id="pano-terre" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="370"><stop offset="0" stop-color="${L.pres[0]}"/><stop offset="1" stop-color="${L.pres[1]}"/></linearGradient>
           <filter id="pano-flou" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
@@ -139,7 +139,7 @@
     const pts = (a, b) => { const r = []; for (let m = a; m < b; m += 6) r.push([xs(m), y(m)]); r.push([xs(b), y(b)]); return r; };
     return `<svg class="sentier" width="48" height="${24 * H}" viewBox="0 0 48 ${24 * H}" aria-hidden="true">
       ${passe > 0 ? `<path class="s-fait" d="${chemin(pts(0, passe))}"/>` : ''}${passe < 1440 ? `<path class="s-avenir" d="${chemin(pts(passe, 1440))}"/>` : ''}
-      ${mn >= 0 ? `<circle class="pano-pouls" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6" fill="#1a1814"/><circle class="grimpeur" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6"/>` : ''}</svg>`;
+      ${mn >= 0 ? `<circle class="pano-pouls" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6" fill="#16151c"/><circle class="grimpeur" cx="${xs(mn).toFixed(1)}" cy="${y(mn).toFixed(1)}" r="6"/>` : ''}</svg>`;
   }
   // Les courbes de niveau derrière la journée : la page devient une carte
   function courbesNiveau() {

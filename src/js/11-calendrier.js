@@ -42,7 +42,7 @@
             <button type="button" aria-pressed="${v === 'mois'}" data-vue-cal="mois" data-focus="vc-mois">Mois</button>
           </div>
         </div>
-        ${v === 'jour' ? `<div class="bande" data-balayage="jour" role="group" aria-label="La semaine : chaque jour est une montagne, plus haute quand il est chargé">${bandeSemaine(k)}</div>` : ''}
+        ${v === 'jour' ? `<div class="bande" data-balayage="jour" role="group" aria-label="La semaine : la barre de chaque jour est plus haute quand il est chargé">${bandeSemaine(k)}</div>` : ''}
       </header>
       ${v === 'mois' ? vueMois() : v === 'jour' ? vueJour() : vueSemaine()}`;
   }
@@ -177,11 +177,11 @@
     U.semBande = l;
     return Array.from({ length: 7 }, (_, i) => {
       const d = decaler(l, i), occs = duJour(d), n = occs.length, m = minutesPrevues(d), lourd = m > S.reglages.plafond;
-      const h = n ? Math.min(32, 6 + m / Math.max(60, S.reglages.plafond) * 24) : 3, pic = (34 - h).toFixed(1);
-      const mont = `M2 34Q11 ${(34 - h * .35).toFixed(1)} 16 ${(34 - h * .8).toFixed(1)}L20 ${pic}L25 ${(34 - h * .7).toFixed(1)}Q31 ${(34 - h * .3).toFixed(1)} 38 34Z`;
+      // Prisme : chaque jour est une barre aux couleurs douces, plus haute quand il est chargé ; le jour choisi est à l'encre, avec un soleil
+      const h = n ? Math.round(Math.min(46, 8 + m / Math.max(60, S.reglages.plafond) * 38)) : 6;
       return `<button type="button" class="jour-b${d === auj ? ' auj' : ''}${lourd ? ' lourd' : ''}" data-aller="${d}" aria-pressed="${d === k}" data-focus="j${d}"
         aria-label="${jourLong(d)}${d === auj ? ", aujourd'hui" : ''}${n ? ', ' + pluriel(n, 'élément') + (m ? ', ' + duree(m) + ' prévues' : '') : ''}${lourd ? ', journée chargée' : ''}">
-        <svg class="mont${neuve ? ' pousse' : ''}" viewBox="0 0 40 34" aria-hidden="true"><path d="${mont}" style="animation-delay:${(i * .05).toFixed(2)}s"/></svg><span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b></button>`;
+        <i class="barre${neuve ? ' pousse' : ''}" style="height:${h}px;--d:${i}" aria-hidden="true"></i><span aria-hidden="true">${JOURS_COURTS[i]}</span><b aria-hidden="true">${parse(d).getDate()}</b></button>`;
     }).join('');
   }
   function vueJour() {

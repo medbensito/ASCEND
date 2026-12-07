@@ -25,7 +25,7 @@
 
 /* Le point de la semaine */
 .asc-point { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; color: var(--encre);
-  background: color-mix(in srgb, var(--accent) 8%, #fbf9f4); border: 1px solid color-mix(in srgb, var(--accent) 30%, #ddd6c8); }
+  background: color-mix(in srgb, var(--accent) 8%, #ffffff); border: 1px solid color-mix(in srgb, var(--accent) 30%, #e4e2ee); }
 .asc-point .ic { font-size: 22px; }
 .asc-point > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .asc-point b { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.1; }
@@ -50,10 +50,10 @@
 .asc-cime .quoi b { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.1; }
 .asc-cime .quoi small { color: var(--doux); font-size: 13px; }
 .asc-etat { flex: none; font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: var(--carte-2); color: var(--doux); white-space: nowrap; }
-.asc-etat.ok { background: color-mix(in srgb, var(--vert) 12%, #fbf9f4); color: var(--vert); }
-.asc-etat.retard { background: color-mix(in srgb, var(--orange) 12%, #fbf9f4); color: var(--orange); }
+.asc-etat.ok { background: color-mix(in srgb, var(--vert) 12%, #ffffff); color: var(--vert); }
+.asc-etat.retard { background: color-mix(in srgb, var(--orange) 12%, #ffffff); color: var(--orange); }
 .asc-barre { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--carte-3); }
-.asc-barre i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--c) 88%, #1a1814); }
+.asc-barre i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--c) 88%, #16151c); }
 .asc-barre em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--encre); }
 .asc-cimes + .bouton { margin-top: 10px; }
 .asc-resume { display: flex; align-items: center; gap: 16px; }

@@ -149,9 +149,9 @@
       <div class="m-centre">
         <div class="m-tache"><b>${M && M.titre ? esc(M.titre) : 'Session libre'}</b><small>${c.icone} ${esc(c.nom)} · Pomodoro ${R.travail} / ${R.pause}</small></div>
         <div class="m-anneau" role="timer" aria-live="off" aria-label="${libelle} : ${mmss(reste)} restantes">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${phase === 'pause' ? '#2fd3c5' : '#e6e0d5'}"/><stop offset="1" stop-color="${phase === 'pause' ? '#57c3ff' : '#e8e2d8'}"/></linearGradient></defs>
-            <circle cx="80" cy="80" r="${r}" fill="none" stroke="rgba(26, 24, 20, .07)" stroke-width="8"/>
-            <circle data-arc cx="80" cy="80" r="${r}" fill="none" stroke="url(#gm)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(circ * (1 - reste / tot)).toFixed(1)} 999" style="filter:drop-shadow(0 0 8px rgba(26, 24, 20, .4))"/></svg>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${phase === 'pause' ? '#2fd3c5' : '#e6e4ef'}"/><stop offset="1" stop-color="${phase === 'pause' ? '#57c3ff' : '#e6e4ef'}"/></linearGradient></defs>
+            <circle cx="80" cy="80" r="${r}" fill="none" stroke="rgba(22, 21, 28, .07)" stroke-width="8"/>
+            <circle data-arc cx="80" cy="80" r="${r}" fill="none" stroke="url(#gm)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(circ * (1 - reste / tot)).toFixed(1)} 999" style="filter:drop-shadow(0 0 8px rgba(22, 21, 28, .4))"/></svg>
           <div class="temps" aria-hidden="true"><b data-temps>${mmss(reste)}</b><span>${libelle}</span></div>
         </div>
         ${M ? `<div class="m-cycles" role="img" aria-label="${pluriel(M.phase === 'travail' ? M.cycle - 1 : M.cycle, 'session terminée', 'sessions terminées')}">${Array.from({ length: Math.max(4, M.cycle) }, (_, i) => `<i class="${i < (M.phase === 'travail' ? M.cycle - 1 : M.cycle) ? 'fait' : ''}"></i>`).join('')}</div>` : ''}

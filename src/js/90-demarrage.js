@@ -13,6 +13,7 @@
     const f = focus || signatureFocus();
     const E = $('#ecran');
     appliquerLook();
+    document.documentElement.dataset.lum = lumiereDe(minNow());     // Prisme : le ciel en haut de chaque écran suit l'heure
     const ancien = $('#ecran .defile');
     if (ancien && !ancien.classList.contains('ajuste')) U.defile[ancien.dataset.defile] = ancien.scrollTop;
     if (U.recentrer) { U.defile = {}; U.recentrer = false; }
@@ -428,7 +429,7 @@
   if (pt) { const r = pt.getBoundingClientRect(); L0.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); L0.style.setProperty('--cy', (r.top + r.height / 2) + 'px'); }
   // La barre du haut suit le lancement : encre pendant la nuit, ivoire dès que le jour s'ouvre
   const teinte = $('meta[name="theme-color"]'), poser = c => { if (teinte) teinte.setAttribute('content', c); };
-  if (!calme) { poser('#1a1814'); setTimeout(() => poser('#f6f3ec'), 1350); }
+  if (!calme) { poser('#16151c'); setTimeout(() => poser('#f6f5f9'), 1350); }
   L0.classList.add('joue');
   const T = calme ? 400 : 2000;
   setTimeout(() => { L0.classList.add('parti'); document.documentElement.classList.add('entree'); }, T);

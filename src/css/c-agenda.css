@@ -37,17 +37,17 @@
 
 /* La journée devient une carte : courbes de niveau, un sentier, le grimpeur à maintenant, des replats où planifier */
 .grille .courbes { position: absolute; top: 0; left: -46px; width: calc(100% + 64px); height: calc(var(--H) * 24); pointer-events: none; }
-.grille .courbes path { fill: none; stroke: rgba(26, 24, 20, .075); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grille .courbes path { fill: none; stroke: rgba(22, 21, 28, .075); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sentier { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .sentier .s-fait { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sentier .s-avenir { fill: none; stroke: rgba(26, 24, 20, .5); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 6; }
+.sentier .s-avenir { fill: none; stroke: rgba(22, 21, 28, .5); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 6; }
 .sentier .grimpeur { fill: var(--carte); stroke: var(--encre); stroke-width: 2.5; }
-.fil-jour .maintenant { height: 0; background: none; border-top: 1px dashed rgba(26, 24, 20, .35); }
+.fil-jour .maintenant { height: 0; background: none; border-top: 1px dashed rgba(22, 21, 28, .35); }
 .fil-jour .maintenant::before { display: none; }
 .fil-jour .maintenant span { left: -46px; top: -10px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--encre); color: var(--fond); font: 500 10.5px/20px var(--mono); }
 .fil-jour .trou { left: 54px; right: 6px; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 0 10px; text-align: center; color: var(--encre);
-  border: 1px dashed rgba(26, 24, 20, .3); border-radius: 16px; background-color: rgba(246, 243, 236, .6);
-  background-image: repeating-linear-gradient(135deg, rgba(26, 24, 20, .07) 0 1px, transparent 1px 11px); animation: replat 9s linear infinite; }
+  border: 1px dashed rgba(22, 21, 28, .3); border-radius: 16px; background-color: rgba(246, 245, 249, .6);
+  background-image: repeating-linear-gradient(135deg, rgba(22, 21, 28, .07) 0 1px, transparent 1px 11px); animation: replat 9s linear infinite; }
 .fil-jour .trou b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 19px; line-height: 1.1; }
 .fil-jour .trou u { display: inline-flex; align-items: center; gap: 5px; font-family: var(--police); font-style: normal; font-size: 12.5px; font-weight: 650; text-decoration: none; color: var(--encre); }
 .fil-jour .trou u svg { width: 13px; height: 13px; }

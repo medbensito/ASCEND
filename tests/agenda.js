@@ -17,7 +17,7 @@ const heure = h => `${J}T${h}:00+01:00`;
   let p = await ouvrir(b, heure('14:20'), etat());
   verifier(await p.locator('.cal-entete.cal-ciel.lum-jour').count() === 1, 'Ciel du jour en tête de l\'Agenda');
   verifier(await p.locator('.cal-ciel .bande .jour-b').count() === 7, 'La semaine est dans le ciel (7 jours)');
-  verifier(await p.locator('.jour-b .mont').count() === 7, 'Chaque jour est une montagne');
+  verifier(await p.locator('.jour-b .barre').count() === 7, 'Chaque jour a sa barre');
   verifier(await p.locator('.jour-b.lourd').count() === 1 && /mercredi 9/i.test(await p.locator('.jour-b.lourd').getAttribute('aria-label')), 'Journée chargée (mercredi) en orange', await p.locator('.jour-b.lourd').count());
   verifier(/10 h prévues, journée chargée/.test(await p.locator('.jour-b.lourd').getAttribute('aria-label')), 'Charge lue par VoiceOver', await p.locator('.jour-b.lourd').getAttribute('aria-label'));
   verifier(await p.locator('.sentier .s-fait').count() === 1 && await p.locator('.sentier .s-avenir').count() === 1, 'Sentier : fait et à venir');
@@ -33,7 +33,7 @@ const heure = h => `${J}T${h}:00+01:00`;
   await toucher(p, '.jour-b >> nth=2');
   verifier(/^Mercredi/.test(await p.locator('#jour-nom').innerText()), 'Toucher mercredi ouvre mercredi', await p.locator('#jour-nom').innerText());
   verifier(await p.locator('.sentier .grimpeur').count() === 0 && await p.locator('.sentier .s-fait').count() === 0, 'Un autre jour à venir : tout le sentier en pointillés');
-  verifier(await p.locator('.jour-b[aria-pressed="true"] .mont').count() === 1, 'Mercredi est choisi');
+  verifier(await p.locator('.jour-b[aria-pressed="true"] .barre').count() === 1, 'Mercredi est choisi');
   // Replat : planifier ici ouvre une nouvelle tâche à cette heure
   await toucher(p, '.jour-b >> nth=0');
   await toucher(p, '.trou');

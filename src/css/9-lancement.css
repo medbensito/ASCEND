@@ -1,13 +1,13 @@
 /* ===== Édition 32 : lancement, de la nuit à l'aube ===== */
 .lancement { position: fixed; inset: 0; z-index: 60; display: block; overflow: hidden; pointer-events: none;
-  background: #1a1814; background-image: none; transition: opacity .6s ease .15s, visibility .75s; }
+  background: #16151c; background-image: none; transition: opacity .6s ease .15s, visibility .75s; }
 .lancement .scene, .lancement > .marque { display: none; }
 .l-nuit, .l-jour { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 10vh; }
-.l-nuit { background: #1a1814; color: #f6f3ec; }
+.l-nuit { background: #16151c; color: #f6f5f9; }
 /* Une lueur chaude naît au sommet, juste avant le jour */
 .l-nuit::before { content: ""; position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(circle at var(--cx, 50%) var(--cy, 40%), rgba(231, 194, 122, .38), rgba(231, 194, 122, .08) 22vmax, transparent 48vmax); }
-.l-jour { background: #f6f3ec; color: #1a1814; clip-path: circle(0 at var(--cx, 50%) var(--cy, 40%)); }
+.l-jour { background: #f6f5f9; color: #16151c; clip-path: circle(0 at var(--cx, 50%) var(--cy, 40%)); }
 .l-marque { position: relative; display: grid; justify-items: center; gap: 22px; text-align: center; }
 .l-marque svg { width: 76px; height: 76px; overflow: visible; }
 .l-marque b { font-size: 26px; font-weight: 300; letter-spacing: .62em; margin-right: -.62em; color: currentColor; }
@@ -53,4 +53,4 @@ html.entree .ecran > :nth-child(n+5) { animation-delay: .28s; }
 @media (orientation: landscape) and (max-height: 520px) { .l-marque { gap: 12px; } .l-marque svg { width: 52px; height: 52px; } .l-nuit, .l-jour { padding-bottom: 4vh; } }
 
 /* Édition 33 : derrière tout, l'ivoire (la barre du haut de l'iPhone s'y fond) */
-html { background: #f6f3ec; }
+html { background: #f6f5f9; }

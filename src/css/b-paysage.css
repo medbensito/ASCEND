@@ -55,7 +55,7 @@
 .carte.ligne.iti { display: grid; grid-template-columns: 46px 22px minmax(0, 1fr) auto; align-items: center; min-height: 52px; padding: 0; gap: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .iti-heure { padding-left: 4px; font-size: 12.5px; color: var(--doux); white-space: nowrap; }
 .iti-noeud { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; }
-.iti-noeud::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed rgba(26, 24, 20, .28); }
+.iti-noeud::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed rgba(22, 21, 28, .28); }
 .iti.premier .iti-noeud::before { top: 50%; }
 .iti.dernier .iti-noeud::before { bottom: 50%; }
 .iti.premier.dernier .iti-noeud::before { display: none; }
@@ -72,7 +72,7 @@
 /* Les habitudes du jour, en puces */
 .hab-puces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .hab-puce { height: 46px; min-width: 0; border-radius: 23px; border: 1px solid var(--trait); background: var(--carte); display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 14px; color: var(--encre); text-align: left; }
-.hab-puce .rond { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(26, 24, 20, .3); display: flex; align-items: center; justify-content: center; color: transparent; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
+.hab-puce .rond { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(22, 21, 28, .3); display: flex; align-items: center; justify-content: center; color: transparent; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
 .hab-puce .rond svg { width: 14px; height: 14px; }
 .hab-puce.faite .rond { background: var(--encre); border-color: var(--encre); color: var(--fond); }
 .hab-puce.faite .nom { color: var(--doux); }
@@ -81,5 +81,5 @@
 
 /* La barre du bas, posée en pilule */
 .onglets { margin: 0 max(12px, env(safe-area-inset-right)) calc(var(--bas-sur) + 8px) max(12px, env(safe-area-inset-left)); padding: 6px 6px !important; border-radius: 26px;
-  background: rgba(251, 249, 244, .92) !important; border: 1px solid var(--trait) !important; box-shadow: 0 10px 30px rgba(10, 15, 30, .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  background: rgba(255, 255, 255, .92) !important; border: 1px solid var(--trait) !important; box-shadow: 0 10px 30px rgba(10, 15, 30, .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .onglet-plus { width: 50px !important; height: 50px !important; }

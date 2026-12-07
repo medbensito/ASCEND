@@ -1,0 +1,145 @@
+/* ===== Édition 41 : « Prisme » partout — fond frais, verre, titres en Bricolage Grotesque, le prisme pour ce que l'app propose ===== */
+@font-face { font-family: "Bricolage Titre"; src: url("polices/bricolage-titre.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bricolage Titre"; src: url("polices/bricolage-titre.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+:root { --serif: "Bricolage Titre", "Inter", system-ui, sans-serif; --mono: "Inter", -apple-system, system-ui, sans-serif; --fond: #f6f5f9; --carte: #ffffff; --encre: #16151c; --texte: #16151c; --doux: #5d5b6b; --pale: #6e6c7c; --filet: rgba(22, 21, 28, .08); --trait: rgba(22, 21, 28, .1); --ivoire: #ffffff; font-synthesis: none; }
+.mono { font-variant-numeric: tabular-nums; }
+/* Généré : chaque titre à empattements devient du Bricolage Grotesque gras, un peu plus petit (plus large) */
+.tete h1 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 33px; }
+.salut h1 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 33px; }
+.section-tete h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 20px; }
+.cal-tete h2, .sem-nav h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 22px; }
+.carte.mini b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 24px; }
+.ligne .quoi b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.cadran-centre b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 41px; }
+.niveau b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 14px; }
+.mnt-ligne .quoi b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 22px; }
+.jour-b b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.jour-entete h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 24px; }
+.moment-g { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 17px; }
+.trou { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 15px; }
+.bloc .b-texte b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.anneau-cat b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 17px; }
+.sj-date b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 19px; }
+.sem-nom small { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 17px; }
+.ruban.vide { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 15px; }
+.f-haut h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 21px; }
+#fete h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; }
+#fete .fe-chiffres b { font-weight: 700; font-style: normal; letter-spacing: -.03em; }
+.cal-titre h1 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 34px; }
+.jour-liste-tete h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 19px; }
+dialog h3, .section-titre { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 19px; }
+.champ-nom input { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.champ-nom input::placeholder { font-weight: 700; font-style: normal; letter-spacing: -.03em; }
+.serie-carte b, .anneau .val b, .b-pts b, .r-solde b, .n-tete b, .mini b, .sem-haut b, .m-anneau .temps b, .temps b { font-weight: 700; font-style: normal; letter-spacing: -.03em; }
+.obj-carte .haut b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.obj-carte .pc { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 19px; }
+#profil .f-corps b[style*="font-size:18px"] { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 21px; }
+#m-titre, dialog.minuteur h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 21px; }
+.pf-item .tuile + span b, .pf-item b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.pay-barre h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 24px; }
+.sem7-tete span b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+html.paysage .ajuste .bloc .b-texte b, html.paysage .ajuste .bloc.court .b-texte b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 15px; }
+.case-m .n span { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 17px; }
+.asc-alt b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 41px; }
+.asc-vide h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 24px; }
+.asc-point b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.asc-vision q { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.asc-cime .quoi b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 18px; }
+.asc-resume b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 33px; }
+.asc-m-tete b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 24px; }
+.asc-cible input { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 21px; }
+.asc-pt-bloc b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 19px; }
+.pano-salut h1 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 31px; }
+.fil-jour .trou b { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: 17px; }
+#fete .som h2 { font-weight: 700; font-style: normal; letter-spacing: -.03em; font-size: clamp(33px, 10.6vw, 44px); }
+
+/* ----- Le fond : un ciel doux en haut de chaque écran, selon l'heure ----- */
+html, body { background: #f6f5f9; }
+.ecran { background: linear-gradient(180deg, var(--ciel-a) 0, var(--ciel-b) 150px, #f6f5f9 330px) no-repeat; background-attachment: local; }
+html { --ciel-a: #cfdcff; --ciel-b: #ebe4ff; }
+html[data-lum="aube"] { --ciel-a: #ffd8cf; --ciel-b: #f6e1f2; }
+html[data-lum="crepuscule"] { --ciel-a: #d5ceff; --ciel-b: #ffe0d8; }
+html[data-lum="nuit"] { --ciel-a: #d6d3f3; --ciel-b: #e6e3f7; }
+.ecran.plein, .ecran:has(> .pano), .ecran:has(> .cal-ciel) { background: #f6f5f9; }
+
+/* ----- Le verre : cartes claires, grands arrondis, ombre lilas ----- */
+.carte { background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .95); border-radius: 24px; box-shadow: 0 12px 32px rgba(70, 50, 140, .08); }
+.carte.vide { background: rgba(255, 255, 255, .45); border: 1.5px dashed rgba(123, 107, 255, .35); box-shadow: none; }
+.carte.mini { background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .95); border-radius: 22px; box-shadow: 0 12px 32px rgba(70, 50, 140, .08); }
+.groupe, .champ-nom { background: rgba(255, 255, 255, .85); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 8px 22px rgba(70, 50, 140, .06); border-radius: 20px; }
+.champ-nom:focus-within { border-color: #7b6bff; box-shadow: 0 0 0 4px rgba(123, 107, 255, .18); }
+:focus-visible { outline-color: #7b6bff; }
+
+/* ----- Onglets en pilule de verre, le choisi à l'encre ----- */
+.segments { background: rgba(255, 255, 255, .72); border: 1px solid rgba(255, 255, 255, .95); border-radius: 18px; padding: 4px; gap: 2px; box-shadow: 0 8px 22px rgba(70, 50, 140, .07); }
+.segments button, .segments label { border-radius: 14px; color: #4a475a; font-weight: 550; }
+.segments button[aria-pressed="true"], .segments button[aria-selected="true"], .segments label:has(input:checked) { background: #16151c; color: #fff; font-weight: 650; box-shadow: 0 6px 14px rgba(22, 21, 28, .18); text-decoration: none; }
+.cal-ciel .onglets-vue.segments { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .9); }
+.cal-ciel .onglets-vue.segments button { color: var(--ct); }
+.cal-ciel .onglets-vue.segments button[aria-pressed="true"] { background: #16151c; color: #fff; }
+
+/* ----- Les couleurs des catégories en dégradé lumineux ----- */
+.bloc .b-capsule, .mnt-capsule, .iti-noeud i { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c)); box-shadow: 0 8px 18px color-mix(in srgb, var(--c) 30%, transparent); }
+.mnt-capsule { border-radius: 20px; }
+.bloc.fait .b-capsule { background: color-mix(in srgb, var(--c) 22%, #fff); box-shadow: none; }
+.bloc.evenement .b-capsule, .mnt.evenement .mnt-capsule { background: rgba(255, 255, 255, .8); border: 1.5px dashed #9a97ab; box-shadow: none; }
+.iti.faite .iti-noeud i, .iti.evenement .iti-noeud i { background: #f6f5f9; box-shadow: 0 0 0 3px #f6f5f9; }
+.fil-jour .bloc:not(.brouillon) { background: rgba(255, 255, 255, .6); border-radius: 22px; }
+.mnt { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, #fff), rgba(255, 255, 255, .85) 65%) !important; border: 1px solid rgba(255, 255, 255, .95) !important; }
+
+/* ----- Les cases : un rond, coché en violet ----- */
+.rond-coche { border: 1.8px solid rgba(22, 21, 28, .35); background: rgba(255, 255, 255, .6); }
+.rond-coche[aria-checked="true"], .hab-puce.faite .rond { background: linear-gradient(145deg, #a99bff, #7b6bff); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(123, 107, 255, .35); }
+.hab-puce { background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 8px 20px rgba(70, 50, 140, .06); }
+
+/* ----- Boutons : la pilule d'encre ; le + en prisme ----- */
+.bouton { border-radius: 999px; }
+.onglets { background: rgba(255, 255, 255, .72) !important; border: 1px solid rgba(255, 255, 255, .95) !important; border-radius: 33px; box-shadow: 0 12px 32px rgba(70, 50, 140, .12); }
+.onglet[aria-current="page"] { background: none; color: #16151c; }
+.onglet[aria-current="page"] svg { filter: none; }
+.onglet-plus { background: conic-gradient(from 200deg, #ff6b8b, #ffb547, #5ee0c0, #7b6bff, #ff6b8b) !important; color: #fff !important; box-shadow: 0 8px 20px rgba(123, 107, 255, .35) !important; }
+.onglet-plus svg { filter: drop-shadow(0 1px 2px rgba(22, 21, 28, .25)); }
+
+/* ----- L'accueil : le panorama aux couleurs Prisme ----- */
+.pano-verre { background: rgba(255, 255, 255, .55) !important; border-color: rgba(255, 255, 255, .9) !important; }
+.lum-nuit .pano-verre { background: rgba(255, 255, 255, .16) !important; border-color: rgba(255, 255, 255, .35) !important; }
+.pano-salut h1 { font-size: 34px; }
+.pano-salut p { font-family: var(--police); font-weight: 600; letter-spacing: .02em; }
+.acc-feuille { background: #f6f5f9; border-radius: 30px 30px 0 0; box-shadow: 0 -12px 30px rgba(70, 50, 140, .12); }
+.carte.ligne.iti { background: none; border: 0; box-shadow: none; }
+.iti-heure { font-family: var(--police); font-weight: 550; font-variant-numeric: tabular-nums; }
+
+/* ----- L'Agenda : la semaine en barres, les replats en pointillés lilas ----- */
+.cal-ciel .jour-b .barre { display: block; width: 30px; max-width: 100%; border-radius: 10px; background: linear-gradient(180deg, #d9cfff, #ffd3b6); }
+.cal-ciel .jour-b:nth-child(3n+2) .barre { background: linear-gradient(180deg, #c9e8ff, #d9cfff); }
+.cal-ciel .jour-b:nth-child(3n) .barre { background: linear-gradient(180deg, #ffb3c4, #ffd3b6); }
+.cal-ciel .jour-b.lourd .barre { background: linear-gradient(180deg, #ff9d6b, #ffcf8a); }
+.cal-ciel .jour-b[aria-pressed="true"] .barre { position: relative; background: #16151c; box-shadow: 0 10px 20px rgba(22, 21, 28, .25); }
+.cal-ciel .jour-b[aria-pressed="true"] .barre::after { content: ""; position: absolute; left: 50%; top: -9px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe8, #ffc463); }
+.cal-ciel .jour-b .barre.pousse { transform-origin: bottom; animation: mont-pousse .8s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--d) * 50ms); }
+.cal-ciel .jour-b { justify-content: end; height: 88px; }
+.cal-ciel .jour-b span { font-family: var(--police); font-weight: 600; }
+.cal-ciel .jour-b[aria-pressed="true"] b { background: #fff; color: #16151c; }
+.grille .courbes path { stroke: rgba(123, 107, 255, .1); }
+.fil-jour .trou { border: 1.5px dashed rgba(123, 107, 255, .45); background-color: rgba(255, 255, 255, .45); background-image: none; color: #4b3cc4; animation: none; }
+.fil-jour .trou u svg { width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%; color: #fff; background: conic-gradient(from 200deg, #ff6b8b, #ffb547, #5ee0c0, #7b6bff, #ff6b8b); }
+.fil-jour .trou u { color: #4b3cc4; }
+.fil-jour .maintenant span { background: #16151c; color: #fff; font-family: var(--police); font-weight: 600; }
+.sentier .s-fait { stroke: #16151c; }
+.sentier .s-avenir { stroke: rgba(123, 107, 255, .6); }
+.sentier .grimpeur { fill: #fff; stroke: #16151c; }
+
+/* ----- Les feuilles : le même fond frais ----- */
+dialog.feuille, dialog.feuille::backdrop { }
+dialog.feuille { background: #f6f5f9; }
+.t-apercu { border-radius: 22px; }
+.nl-puce { background: rgba(255, 255, 255, .85); border-color: rgba(255, 255, 255, .95); box-shadow: 0 6px 14px rgba(70, 50, 140, .06); }
+.nl-aide, .etiquette { font-family: var(--police) !important; letter-spacing: .02em; }
+
+/* ----- Réglages après coup ----- */
+.cal-ciel .jour-b, .cal-ciel .jour-b[aria-pressed="true"] { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 92px; padding: 0; }
+.cal-titre h1 { font-size: 30px; }
+@media (max-width: 359px) { .cal-titre h1 { font-size: 26px; } }
+.sem-nom small { white-space: nowrap; font-size: 15px; }
+.ruban.vide { font-family: var(--police); font-weight: 500; font-size: 14px; }
+.rond-coche { border-color: rgba(22, 21, 28, .45); }

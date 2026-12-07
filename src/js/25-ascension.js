@@ -200,7 +200,7 @@
     return `<button type="button" class="carte asc-mesure" data-action="mesures" data-focus="asc-ms" style="--c:${PILIERS.forme.couleur}"
         aria-label="Séances de sport : ${ici} cette semaine${obj ? `, objectif ${obj}` : ''}, ${String(moy).replace('.', ',')} par semaine en moyenne sur les 7 semaines d'avant. Régler">
       <span class="asc-m-tete" aria-hidden="true"><span class="tuile" style="--c:${PILIERS.forme.couleur}">${PILIERS.forme.icone}</span><span><small>Séances de sport</small><b>${ici}<span> cette semaine${obj ? ` · objectif ${obj}` : ''}</span></b></span></span>
-      ${dessinBarres(vals, obj, 'color-mix(in srgb, ' + PILIERS.forme.couleur + ' 88%, #1a1814)', [[0, 'il y a 7 sem.'], [7, 'cette sem.']])}
+      ${dessinBarres(vals, obj, 'color-mix(in srgb, ' + PILIERS.forme.couleur + ' 88%, #16151c)', [[0, 'il y a 7 sem.'], [7, 'cette sem.']])}
       <span class="note" aria-hidden="true">Moyenne : ${String(moy).replace('.', ',')} par semaine · comptées depuis tes tâches et habitudes ${esc(ASC().catsForme.map(id => cat(id).nom).join(', '))}</span>
     </button>`;
   }
@@ -214,7 +214,7 @@
     return `<button type="button" class="carte asc-mesure" data-action="mesures" data-focus="asc-mr" style="--c:${PILIERS.argent.couleur}"
         aria-label="Revenus : ${esc(montant(vals[5]))} en ${mois[5].toLocaleDateString('fr-FR', { month: 'long' })}${cibleMois ? `, objectif ${esc(montant(Math.round(cibleMois)))} par mois` : ''}. Régler">
       <span class="asc-m-tete" aria-hidden="true"><span class="tuile" style="--c:${PILIERS.argent.couleur}">${PILIERS.argent.icone}</span><span><small>Revenus</small><b>${esc(montant(vals[5]))}<span> en ${mois[5].toLocaleDateString('fr-FR', { month: 'long' })}${cibleMois ? ` · objectif ${esc(montant(Math.round(cibleMois)))}/mois` : ''}</span></b></span></span>
-      ${dessinBarres(vals, cibleMois, 'color-mix(in srgb, ' + PILIERS.argent.couleur + ' 88%, #1a1814)', [[0, nomM(mois[0])], [5, nomM(mois[5])]])}
+      ${dessinBarres(vals, cibleMois, 'color-mix(in srgb, ' + PILIERS.argent.couleur + ' 88%, #16151c)', [[0, nomM(mois[0])], [5, nomM(mois[5])]])}
       <span class="note" aria-hidden="true">${saisies ? 'Entrés chaque semaine au point du dimanche' : 'Tu les entres au point de la semaine, le dimanche'}</span>
     </button>`;
   }

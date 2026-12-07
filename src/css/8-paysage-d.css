@@ -33,9 +33,9 @@
 .sem7-tete span.auj b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .sem7-tete span.charge b { color: var(--orange); }
 .sem7-tete span.choisi { background: var(--encre); }
-.sem7-tete span.choisi small, .sem7-tete span.choisi i { color: rgba(246, 243, 236, .72); }
+.sem7-tete span.choisi small, .sem7-tete span.choisi i { color: rgba(246, 245, 249, .72); }
 .sem7-tete span.choisi b { color: var(--ivoire); text-decoration: none; }
-.sem7 .colonne.auj { background: rgba(26, 24, 20, .03); }
+.sem7 .colonne.auj { background: rgba(22, 21, 28, .03); }
 
 /* Grille couchée : la capsule comme debout, le titre à empattements sur la même ligne que l'heure */
 .ajuste .bloc { background: none; border: 0; border-radius: 0; }
@@ -69,7 +69,7 @@ html.paysage .sem7 .bloc .b-texte b, html.paysage .sem7 .bloc.court .b-texte b, 
 .pay-mois .jsem { font-size: 10px; letter-spacing: .14em; font-weight: 600; color: var(--doux); padding: 4px 0 4px; border-bottom: 1px solid var(--trait); }
 .case-m { gap: 1px; padding: 3px 6px 4px; border: 0; border-radius: 0; background: none; border-right: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
 .pay-mois .case-m:nth-of-type(7n) { border-right: 0; }
-.case-m.dehors { background: rgba(26, 24, 20, .025); }
+.case-m.dehors { background: rgba(22, 21, 28, .025); }
 .case-m.dehors .n span { color: var(--pale); }
 .case-m.auj { border-color: var(--trait); }
 .case-m .n { align-items: center; line-height: 1; min-height: 22px; }
@@ -85,5 +85,5 @@ html.paysage .sem7 .bloc .b-texte b, html.paysage .sem7 .bloc.court .b-texte b, 
 .case-m .chip.fait i { opacity: .45; }
 
 /* Le logo (icône F · Le sommet) : à l'ivoire sur le lancement, à l'encre sur le verrou */
-.lancement .marque svg { color: #f6f3ec; }
+.lancement .marque svg { color: #f6f5f9; }
 .vr-logo { color: var(--encre); }
