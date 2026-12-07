@@ -14,9 +14,15 @@ const jour = (base, n) => { const d = new Date(base + 'T12:00:00'); d.setDate(d.
 
 // Ouvre l'app à une date donnée (heure de Paris) avec un état de départ
 async function ouvrir(b, iso, etat, opts = {}) {
-  const ctx = await b.newContext({ ...devices['iPhone 13'], ...(opts.vue ? { viewport: opts.vue } : {}), timezoneId: 'Europe/Paris', locale: 'fr-FR', serviceWorkers: 'block' });
+  const ctx = await b.newContext({ ...devices['iPhone 13'], ...(opts.vue ? { viewport: opts.vue } : {}), ...(opts.ecran ? { screen: opts.ecran } : {}), timezoneId: 'Europe/Paris', locale: 'fr-FR', serviceWorkers: 'block' });
   await ctx.route('**/rappels.json', r => r.fulfill({ contentType: 'application/json', body: '{ "url": null }' }));
   const p = await ctx.newPage();
+  // Les bords d'un vrai iPhone (encoche, barre d'accueil) et le mode « app de l'écran d'accueil »
+  if (opts.bords || opts.app) {
+    const s = await ctx.newCDPSession(p);
+    if (opts.bords) await s.send('Emulation.setSafeAreaInsetsOverride', { insets: Object.assign({ top: 0, bottom: 0, left: 0, right: 0 }, opts.bords) });
+  }
+  if (opts.app) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); window.__app = true; });
   p.errs = [];
   p.on('pageerror', e => p.errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });

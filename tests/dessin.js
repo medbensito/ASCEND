@@ -39,7 +39,7 @@ async function pincer(p, s, mCentre, d0, d1) {
   await p.locator('#bulle-texte').pressSequentially('Lire 45 min', { delay: 10 }); await p.clock.runFor(50);
   verifier(/Lecture/.test(await p.locator('.bp-cat').innerText()) && /16:30 – 17:15/.test(await p.locator('.bulle-puces').innerText()), 'Écris comme tu parles : Lecture, 45 min', await p.locator('.bulle-puces').innerText());
   verifier(/0 pt aujourd'hui/.test(await p.locator('.bulle-puces').innerText()), 'Ajoutée le jour même : 0 pt, dit franchement');
-  verifier(Math.abs((await boite(p, '.bloc.brouillon.trace')).height - 45 / 60 * await hauteurH(p)) < 2, 'Le tracé suit la durée écrite');
+  verifier(Math.abs((await boite(p, '.bloc.brouillon.trace')).height - Math.max(20, 45 / 60 * await hauteurH(p))) < 2, 'Le tracé suit la durée écrite');
   await p.screenshot({ path: OUT + 'bulle.png' });
   await p.keyboard.press('Enter'); await p.clock.runFor(400);
   let e = (await etatApp(p)).elements.find(x => x.titre === 'Lire');

@@ -44,7 +44,8 @@
     const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
     const app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     return `Écran ${screen.width}×${screen.height} · page ${innerWidth}×${innerHeight}` + (v ? ` · visible ${Math.round(v.height)} (+${Math.round(v.offsetTop)})` : '') +
-      ` · dvh ${dvh} · lvh ${lvh} · bords ${haut}/${bas} · ${app ? 'app' : 'navigateur'}` + (ios ? ` · iOS ${ios}` : '');
+      ` · dvh ${dvh} · lvh ${lvh} · bords ${haut}/${bas} · ${app ? 'app' : 'navigateur'}` + (ios ? ` · iOS ${ios}` : '') +
+      (document.documentElement.classList.contains('ecran-court') ? ` · bas raccourci de ${cadrer.etat.manque}` : '');
   }
   PD.addEventListener('change', e => {
     const t = e.target;

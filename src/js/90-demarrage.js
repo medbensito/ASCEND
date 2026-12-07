@@ -47,6 +47,8 @@
     }
     if (U.repere) { const r = $('#ecran .repere'); if (r && !PLAGE.ajuste) r.scrollIntoView({ block: 'center' }); U.repere = null; }
     if (jourDebout) { majZoomRepere(); placerBulle(); }
+    teinterHaut();
+    document.documentElement.classList.toggle('defile-haut', E.scrollTop > 40);
     if (f) { const c = document.querySelector(`#ecran [data-focus="${CSS.escape(f)}"], #onglets [data-focus="${CSS.escape(f)}"]`); if (c) c.focus({ preventScroll: true }); }
   }
   function changerOnglet(id) {
@@ -461,6 +463,55 @@
   // les feuilles s'y calent (au-dessus du clavier), l'app aussi dès qu'aucun champ n'est en cours de saisie.
   const VV = window.visualViewport;
   const RACINE = document.documentElement;
+  // ---------- Le cadre de l'iPhone (édition 46) ----------
+  // Les vrais bords (encoche, barre d'accueil), mesurés par une sonde
+  function bordsReels() {
+    const sonde = document.createElement('div');
+    sonde.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+    document.body.appendChild(sonde);
+    const cs = getComputedStyle(sonde), r = { haut: Math.round(parseFloat(cs.paddingTop)) || 0, bas: Math.round(parseFloat(cs.paddingBottom)) || 0 };
+    sonde.remove();
+    return r;
+  }
+  const enApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // iOS 27 dessine l'app de l'écran d'accueil sous la barre d'état mais arrête la page une barre d'état trop tôt en bas
+  // (WebKit 313800) : la bande perdue cache déjà la barre d'accueil, la barre d'onglets descend d'autant.
+  function cadrer() {
+    const st = RACINE.style, app = enApp();
+    RACINE.classList.toggle('app-ecran', app);
+    st.removeProperty('--bas-sur');
+    const b = bordsReels(), debout = innerHeight > innerWidth, manque = Math.round(screen.height - innerHeight);
+    const court = app && debout && b.haut > 0 && manque > 10 && manque < 120;
+    RACINE.classList.toggle('ecran-court', court);
+    if (court) st.setProperty('--bas-sur', Math.max(0, b.bas - manque) + 'px');
+    cadrer.etat = { ...b, manque: court ? manque : 0 };
+  }
+  // La couleur du haut de l'écran : la bande de la barre d'état et la couleur du thème la prennent
+  function teinterHaut() {
+    const L = LUMIERES[lumiereDe(minNow())];
+    const peint = !paysage() && (U.onglet === 'accueil' || (U.onglet === 'calendrier' && S.vueCal !== 'jour'));
+    let hc = peint ? L.ciel[0] : null;
+    // L'accueil : le ciel du panorama est un dégradé ; la bande prend la couleur qu'il a juste sous elle
+    const svg = !paysage() && U.onglet === 'accueil' && $('#ecran .pano-svg');
+    if (svg) {
+      const r = svg.getBoundingClientRect(), b = bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
+      hc = t < .55 ? melange(L.ciel[0], L.ciel[1], t / .55) : melange(L.ciel[1], L.ciel[2], (t - .55) / .45);
+    }
+    if (hc) document.documentElement.style.setProperty('--haut-couleur', hc); else document.documentElement.style.removeProperty('--haut-couleur');
+    const c = hc || getComputedStyle(document.documentElement).getPropertyValue('--ciel-a').trim() || '#f6f5f9';
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m && m.content !== c) m.content = c;
+  }
+  // Entre deux couleurs (#rrggbb), à la proportion t
+  function melange(a, b, t) {
+    const x = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = x(a), B = x(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+  // Le contenu passe sous la barre d'état : un léger fondu, comme dans les apps d'iOS
+  ECRAN.addEventListener('scroll', e => { if (e.target === ECRAN) RACINE.classList.toggle('defile-haut', ECRAN.scrollTop > 40); }, { passive: true });
+  cadrer();
+  window.addEventListener('resize', cadrer);
+  window.addEventListener('orientationchange', () => setTimeout(cadrer, 300));
   const SAISIE = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select, [contenteditable="true"]';
   const enSaisie = () => { const a = document.activeElement; return !!a && a !== document.body && a.matches(SAISIE); };
   function suivreVue() {
@@ -473,6 +524,7 @@
     st.setProperty('--vv-bas', bas + 'px');
     st.setProperty('--vv-h', h + 'px');
     RACINE.classList.toggle('clavier', bas > 120);
+    cadrer();
     if (!enSaisie()) { st.setProperty('--app-haut', haut + 'px'); st.setProperty('--app-bas', bas + 'px'); }
   }
   if (VV) {
@@ -528,7 +580,7 @@
   if (pt) { const r = pt.getBoundingClientRect(); L0.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); L0.style.setProperty('--cy', (r.top + r.height / 2) + 'px'); }
   // La barre du haut suit le lancement : encre pendant la nuit, ivoire dès que le jour s'ouvre
   const teinte = $('meta[name="theme-color"]'), poser = c => { if (teinte) teinte.setAttribute('content', c); };
-  if (!calme) { poser('#16151c'); setTimeout(() => poser('#f6f5f9'), 1350); }
+  if (!calme) { poser('#16151c'); setTimeout(teinterHaut, 1350); }   // puis la couleur du haut de l'écran (édition 46)
   L0.classList.add('joue');
   const T = calme ? 400 : 2000;
   setTimeout(() => { L0.classList.add('parti'); document.documentElement.classList.add('entree'); }, T);

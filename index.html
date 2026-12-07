@@ -2514,10 +2514,61 @@ button.bp-cat { min-height: 30px; }
 .zoom-ancre.actif .mini-carte { display: block; }
 .mini-carte i { position: absolute; left: 0; right: 0; border-radius: 2px; background: #7b6bff; }
 @media (prefers-reduced-motion: reduce) { .bulle { animation: none; } .zoom-repere { transition: none; } }
+/* ===== Édition 46 : un cadrage d'app native ===== */
+/* La barre d'onglets : une pilule de verre posée près du bas, comme sur iOS 26 et 27 ; le contenu défile dessous */
+:root { --onglets-h: 62px; --onglets-bas: max(10px, calc(var(--bas-sur) - 13px)); --onglets-zone: calc(var(--onglets-h) + var(--onglets-bas)); }
+html { background-color: #f6f5f9; }
+.app { display: block; }
+.app > .ecran { height: 100%; padding-bottom: calc(var(--onglets-zone) + 28px); }
+.app > .ecran.plein { padding-bottom: calc(var(--onglets-zone) + 8px); }
+.app > .ecran:has(> .pano) { padding-bottom: 0; }
+.acc-feuille { padding-bottom: calc(var(--onglets-zone) + 28px) !important; }
+.onglets { position: absolute; z-index: 20; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: var(--onglets-bas);
+  height: var(--onglets-h); margin: 0 !important; padding: 0 6px !important; align-items: center; box-sizing: border-box;
+  background: rgba(255, 255, 255, .74) !important; border: 1px solid rgba(255, 255, 255, .95) !important; border-radius: 31px;
+  box-shadow: 0 10px 30px rgba(70, 50, 140, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+.onglets .onglet { min-height: 50px; padding: 5px 2px 4px; gap: 2px; align-content: center; }
+.onglets .onglet-plus { width: 48px !important; height: 48px !important; }
+/* Le bas de l'écran s'efface doucement sous la pilule (l'effet de bord des listes d'iOS) */
+.app::after { content: ""; position: absolute; z-index: 19; left: 0; right: 0; bottom: 0; height: calc(var(--onglets-zone) + 18px); pointer-events: none;
+  background: linear-gradient(180deg, rgba(246, 245, 249, 0), rgba(246, 245, 249, .82) 55%, rgba(246, 245, 249, .94)); }
+html.paysage .app::after { display: none; }
+html.paysage .app > .ecran { padding-bottom: 0; }
+
+/* La barre d'état : une bande opaque de la couleur du haut de l'écran, sous l'heure et la batterie.
+   iOS 27 floute sinon le haut des apps de l'écran d'accueil ; il ne le fait pas s'il trouve là un bandeau fixe et opaque. */
+.barre-etat { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: var(--haut-sur); background: var(--haut-couleur, var(--ciel-a)); }
+.barre-etat::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
+  background: linear-gradient(180deg, var(--haut-couleur, var(--ciel-a)), transparent); opacity: 0; transition: opacity .2s; }
+/* Au repos, la bande prend la couleur du ciel (on ne la voit pas) ; dès qu'on défile, elle devient une matière claire et floutée, comme une barre d'iOS */
+.barre-etat { transition: background-color .25s; }
+html.defile-haut .barre-etat { background: rgba(246, 245, 249, .86); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+html.defile-haut .barre-etat::after { opacity: 1; background: linear-gradient(180deg, rgba(246, 245, 249, .86), rgba(246, 245, 249, 0)); }
+@media (prefers-reduced-motion: reduce) { .barre-etat, .barre-etat::after { transition: none; } }
+
+/* App de l'écran d'accueil : la page prend toute la hauteur de l'écran (iOS 27 la raccourcit sinon d'une barre d'état) */
+html.app-ecran, html.app-ecran body { min-height: 100lvh; }
+
+/* Le défaut d'iOS 27 (iPhone Air de Mehdi : page de 844 px sur un écran de 912) : la bande perdue en bas est peinte par l'iPhone
+   dans la couleur du fond de la page. La barre d'onglets s'y ancre, pleine largeur et de la même couleur : la barre et la bande
+   ne font qu'un, comme la barre d'onglets classique d'iOS, au lieu d'une pilule qui flotte au-dessus d'un vide. */
+html.ecran-court { --onglets-h: 56px; --onglets-bas: 0px; }
+html.ecran-court .onglets { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)) !important;
+  background: #f6f5f9 !important; border: 0 !important; border-top: 1px solid rgba(22, 21, 28, .09) !important; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; align-items: start; padding-top: 3px !important; }
+html.ecran-court .onglets .onglet { min-height: 48px; }
+html.ecran-court .onglets .onglet-plus { width: 46px !important; height: 46px !important; margin-top: 1px; }
+html.ecran-court .app::after { height: 28px; bottom: var(--onglets-h); background: linear-gradient(180deg, rgba(246, 245, 249, 0), rgba(246, 245, 249, .9)); }
+
+/* Sous la bande, le ciel commence à plat : aucune couture entre la bande et l'écran */
+.ecran { background-image: linear-gradient(180deg, var(--ciel-a) var(--haut-sur), var(--ciel-b) calc(var(--haut-sur) + 150px), #f6f5f9 calc(var(--haut-sur) + 330px)); }
+.cal-entete.cal-compact { background: linear-gradient(180deg, var(--ciel-a) var(--haut-sur), var(--ciel-b) 72%, rgba(246, 245, 249, 0)); }
 
 </style>
 </head>
 <body>
+<div class="barre-etat" id="barre-etat" aria-hidden="true"></div>
 <div class="app">
   <main class="ecran" id="ecran" tabindex="-1"></main>
   <nav class="onglets" id="onglets" aria-label="Sections"></nav>
@@ -2663,7 +2714,7 @@ button.bp-cat { min-height: 30px; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 45;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 46;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -5848,7 +5899,8 @@ button.bp-cat { min-height: 30px; }
     const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.');
     const app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     return `Écran ${screen.width}×${screen.height} · page ${innerWidth}×${innerHeight}` + (v ? ` · visible ${Math.round(v.height)} (+${Math.round(v.offsetTop)})` : '') +
-      ` · dvh ${dvh} · lvh ${lvh} · bords ${haut}/${bas} · ${app ? 'app' : 'navigateur'}` + (ios ? ` · iOS ${ios}` : '');
+      ` · dvh ${dvh} · lvh ${lvh} · bords ${haut}/${bas} · ${app ? 'app' : 'navigateur'}` + (ios ? ` · iOS ${ios}` : '') +
+      (document.documentElement.classList.contains('ecran-court') ? ` · bas raccourci de ${cadrer.etat.manque}` : '');
   }
   PD.addEventListener('change', e => {
     const t = e.target;
@@ -6779,7 +6831,7 @@ button.bp-cat { min-height: 30px; }
     const fM = x => 45 + 6 * Math.sin(x / 29 + 1.7) + 4 * Math.sin(x / 11) + 1.5 * Math.abs(Math.sin(x / 4.3 + 1));
     const lx = nom === 'nuit' ? 82 : Math.max(8, Math.min(92, (now - 330) / 900 * 84 + 8));
     const etoiles = nom === 'nuit' ? `<svg class="ciel-etoiles" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice">${Array.from({ length: 34 }, (_, i) => `<circle class="pano-scintille" cx="${(i * 89 + 13) % 390}" cy="${(i * 47 + 9) % 190}" r="${i % 4 ? .8 : 1.2}" fill="#eef0ff" style="animation-delay:${(i % 9) * .4}s"/>`).join('')}</svg>` : '';
-    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]}, ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
+    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]} var(--haut-sur), ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
       <span class="ciel-lueur" style="left:${lx.toFixed(1)}%;background:radial-gradient(closest-side, ${L.halo}, transparent)"></span>
       <svg class="ciel-monts" viewBox="0 0 390 64" preserveAspectRatio="none"><path d="${chemin(relief(fL, 0, 392))}L392 64L0 64Z" fill="${L.loin}"/><path d="${chemin(relief(fM, 0, 392))}L392 64L0 64Z" fill="${L.milieu}"/></svg></div>`;
   }
@@ -8280,6 +8332,8 @@ button.bp-cat { min-height: 30px; }
     }
     if (U.repere) { const r = $('#ecran .repere'); if (r && !PLAGE.ajuste) r.scrollIntoView({ block: 'center' }); U.repere = null; }
     if (jourDebout) { majZoomRepere(); placerBulle(); }
+    teinterHaut();
+    document.documentElement.classList.toggle('defile-haut', E.scrollTop > 40);
     if (f) { const c = document.querySelector(`#ecran [data-focus="${CSS.escape(f)}"], #onglets [data-focus="${CSS.escape(f)}"]`); if (c) c.focus({ preventScroll: true }); }
   }
   function changerOnglet(id) {
@@ -8694,6 +8748,55 @@ button.bp-cat { min-height: 30px; }
   // les feuilles s'y calent (au-dessus du clavier), l'app aussi dès qu'aucun champ n'est en cours de saisie.
   const VV = window.visualViewport;
   const RACINE = document.documentElement;
+  // ---------- Le cadre de l'iPhone (édition 46) ----------
+  // Les vrais bords (encoche, barre d'accueil), mesurés par une sonde
+  function bordsReels() {
+    const sonde = document.createElement('div');
+    sonde.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+    document.body.appendChild(sonde);
+    const cs = getComputedStyle(sonde), r = { haut: Math.round(parseFloat(cs.paddingTop)) || 0, bas: Math.round(parseFloat(cs.paddingBottom)) || 0 };
+    sonde.remove();
+    return r;
+  }
+  const enApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // iOS 27 dessine l'app de l'écran d'accueil sous la barre d'état mais arrête la page une barre d'état trop tôt en bas
+  // (WebKit 313800) : la bande perdue cache déjà la barre d'accueil, la barre d'onglets descend d'autant.
+  function cadrer() {
+    const st = RACINE.style, app = enApp();
+    RACINE.classList.toggle('app-ecran', app);
+    st.removeProperty('--bas-sur');
+    const b = bordsReels(), debout = innerHeight > innerWidth, manque = Math.round(screen.height - innerHeight);
+    const court = app && debout && b.haut > 0 && manque > 10 && manque < 120;
+    RACINE.classList.toggle('ecran-court', court);
+    if (court) st.setProperty('--bas-sur', Math.max(0, b.bas - manque) + 'px');
+    cadrer.etat = { ...b, manque: court ? manque : 0 };
+  }
+  // La couleur du haut de l'écran : la bande de la barre d'état et la couleur du thème la prennent
+  function teinterHaut() {
+    const L = LUMIERES[lumiereDe(minNow())];
+    const peint = !paysage() && (U.onglet === 'accueil' || (U.onglet === 'calendrier' && S.vueCal !== 'jour'));
+    let hc = peint ? L.ciel[0] : null;
+    // L'accueil : le ciel du panorama est un dégradé ; la bande prend la couleur qu'il a juste sous elle
+    const svg = !paysage() && U.onglet === 'accueil' && $('#ecran .pano-svg');
+    if (svg) {
+      const r = svg.getBoundingClientRect(), b = bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
+      hc = t < .55 ? melange(L.ciel[0], L.ciel[1], t / .55) : melange(L.ciel[1], L.ciel[2], (t - .55) / .45);
+    }
+    if (hc) document.documentElement.style.setProperty('--haut-couleur', hc); else document.documentElement.style.removeProperty('--haut-couleur');
+    const c = hc || getComputedStyle(document.documentElement).getPropertyValue('--ciel-a').trim() || '#f6f5f9';
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m && m.content !== c) m.content = c;
+  }
+  // Entre deux couleurs (#rrggbb), à la proportion t
+  function melange(a, b, t) {
+    const x = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = x(a), B = x(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+  // Le contenu passe sous la barre d'état : un léger fondu, comme dans les apps d'iOS
+  ECRAN.addEventListener('scroll', e => { if (e.target === ECRAN) RACINE.classList.toggle('defile-haut', ECRAN.scrollTop > 40); }, { passive: true });
+  cadrer();
+  window.addEventListener('resize', cadrer);
+  window.addEventListener('orientationchange', () => setTimeout(cadrer, 300));
   const SAISIE = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select, [contenteditable="true"]';
   const enSaisie = () => { const a = document.activeElement; return !!a && a !== document.body && a.matches(SAISIE); };
   function suivreVue() {
@@ -8706,6 +8809,7 @@ button.bp-cat { min-height: 30px; }
     st.setProperty('--vv-bas', bas + 'px');
     st.setProperty('--vv-h', h + 'px');
     RACINE.classList.toggle('clavier', bas > 120);
+    cadrer();
     if (!enSaisie()) { st.setProperty('--app-haut', haut + 'px'); st.setProperty('--app-bas', bas + 'px'); }
   }
   if (VV) {
@@ -8761,7 +8865,7 @@ button.bp-cat { min-height: 30px; }
   if (pt) { const r = pt.getBoundingClientRect(); L0.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); L0.style.setProperty('--cy', (r.top + r.height / 2) + 'px'); }
   // La barre du haut suit le lancement : encre pendant la nuit, ivoire dès que le jour s'ouvre
   const teinte = $('meta[name="theme-color"]'), poser = c => { if (teinte) teinte.setAttribute('content', c); };
-  if (!calme) { poser('#16151c'); setTimeout(() => poser('#f6f5f9'), 1350); }
+  if (!calme) { poser('#16151c'); setTimeout(teinterHaut, 1350); }   // puis la couleur du haut de l'écran (édition 46)
   L0.classList.add('joue');
   const T = calme ? 400 : 2000;
   setTimeout(() => { L0.classList.add('parti'); document.documentElement.classList.add('entree'); }, T);

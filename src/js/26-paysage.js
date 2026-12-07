@@ -130,7 +130,7 @@
     const fM = x => 45 + 6 * Math.sin(x / 29 + 1.7) + 4 * Math.sin(x / 11) + 1.5 * Math.abs(Math.sin(x / 4.3 + 1));
     const lx = nom === 'nuit' ? 82 : Math.max(8, Math.min(92, (now - 330) / 900 * 84 + 8));
     const etoiles = nom === 'nuit' ? `<svg class="ciel-etoiles" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice">${Array.from({ length: 34 }, (_, i) => `<circle class="pano-scintille" cx="${(i * 89 + 13) % 390}" cy="${(i * 47 + 9) % 190}" r="${i % 4 ? .8 : 1.2}" fill="#eef0ff" style="animation-delay:${(i % 9) * .4}s"/>`).join('')}</svg>` : '';
-    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]}, ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
+    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]} var(--haut-sur), ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
       <span class="ciel-lueur" style="left:${lx.toFixed(1)}%;background:radial-gradient(closest-side, ${L.halo}, transparent)"></span>
       <svg class="ciel-monts" viewBox="0 0 390 64" preserveAspectRatio="none"><path d="${chemin(relief(fL, 0, 392))}L392 64L0 64Z" fill="${L.loin}"/><path d="${chemin(relief(fM, 0, 392))}L392 64L0 64Z" fill="${L.milieu}"/></svg></div>`;
   }
