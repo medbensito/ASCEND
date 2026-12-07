@@ -2462,6 +2462,59 @@ dialog.feuille { background: #f6f5f9; }
 .defile .grille.compacte .colonnes .bloc .poignee.bas { bottom: -11px; }
 .defile .grille.compacte .colonnes .bloc .bord { left: 0; right: 0; width: auto; height: 6px; }
 
+/* ===== Édition 45 : pincer, dessiner la durée, la bulle ===== */
+/* Le tracé : pointillés violets, la pastille prisme, l'heure et la durée */
+.colonnes .bloc.brouillon.trace, .defile .grille.compacte .colonnes .bloc.brouillon.trace { --c: #7b6bff; box-sizing: border-box; border-radius: 12px; border: 2px dashed #7b6bff; background: rgba(255, 255, 255, .88);
+  box-shadow: 0 0 0 4px rgba(123, 107, 255, .15), 0 12px 28px rgba(123, 107, 255, .22); overflow: visible; z-index: 5; opacity: 1; }
+.colonnes .bloc.brouillon.trace .b-capsule { display: none; }
+.colonnes .bloc.brouillon.trace .b-texte, .defile .grille.compacte .colonnes .bloc.brouillon.trace .b-texte { left: 10px; right: 10px; top: 0; bottom: 0; height: auto; padding: 0; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+.colonnes .bloc.brouillon.trace .b-texte small, .defile .grille.compacte .colonnes .bloc.brouillon.trace .b-texte small { order: 0; flex: 0 1 auto; min-width: 0; font-size: 12.5px; font-weight: 650; color: #4b3cc4;
+  text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.colonnes .bloc.brouillon.trace.court .b-texte small { font-size: 11.5px; }
+.prisme-point { flex: none; width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from 200deg, #ff6b8b, #ffb547, #5ee0c0, #7b6bff, #ff6b8b); }
+.colonnes .bloc.brouillon.trace.court .prisme-point { width: 12px; height: 12px; }
+.colonnes .bloc.brouillon.trace .b-ouvrir { position: absolute; inset: 0; width: 100%; border: 0; background: none; padding: 0; border-radius: 12px; }
+.defile .grille .colonnes .bloc.brouillon.trace .poignee { left: auto; right: 14px; width: 44px; margin-left: 0; height: 22px; }
+.colonnes .bloc.brouillon.trace .poignee::after { background: #7b6bff; box-shadow: 0 0 0 2px #fff; }
+.defile .grille .colonnes .bloc.brouillon.trace .poignee.haut { top: -12px; }
+.defile .grille .colonnes .bloc.brouillon.trace .poignee.bas { bottom: -12px; }
+.trace-etiquette { position: absolute; left: 50%; transform: translateX(-30%); z-index: 9; height: 28px; padding: 0 12px; border-radius: 14px; background: #16151c; color: #fff; display: flex; align-items: center;
+  font-size: 13px; font-weight: 650; white-space: nowrap; box-shadow: 0 8px 18px rgba(22, 21, 28, .25); pointer-events: none; font-variant-numeric: tabular-nums; }
+.trace-etiquette:empty { display: none; }
+
+/* La bulle, posée sous le tracé */
+.bulle { position: absolute; left: -40px; right: 0; z-index: 10; box-sizing: border-box; border-radius: 24px; padding: 12px; background: rgba(255, 255, 255, .94); border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 18px 40px rgba(70, 50, 140, .22); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); animation: bulle-entre .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes bulle-entre { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+.bulle-form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.bulle-champ { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 16px; background: #fff; border: 1.5px solid #7b6bff; box-shadow: 0 0 0 4px rgba(123, 107, 255, .15); }
+.bulle-champ input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0; font: 600 17px/1 var(--police); color: #16151c; }
+.bulle-champ input::placeholder { color: #8e8c9c; font-weight: 500; }
+.bulle-champ input:not(:placeholder-shown) + small { display: none; }
+.bulle-champ small { flex: none; font-size: 10.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: #67657a; }
+.bulle-puces { display: flex; gap: 5px; flex-wrap: wrap; }
+.bulle .bp { height: 30px; padding: 0 9px; border-radius: 15px; background: rgba(22, 21, 28, .06); display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #16151c;
+  border: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bulle .bp-cat { background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in srgb, var(--c) 45%, #16151c); font-weight: 650; }
+.bulle .bp-cat i { font-style: normal; }
+button.bp-cat { min-height: 30px; }
+.bulle-erreur { margin: -4px 0 0; font-size: 12.5px; font-weight: 600; color: #b2264b; }
+.bulle-erreur:empty { display: none; }
+.bulle-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bulle-bas .lien { min-height: 44px; padding: 0 4px; font-size: 13.5px; font-weight: 650; color: #4b3cc4; }
+.bulle-poser { flex: none; width: auto; height: 44px; min-height: 44px; padding: 0 22px; border-radius: 22px; background: #16151c; color: #fff; font-size: 14.5px; font-weight: 650; border: 0; }
+
+/* Le zoom : un repère « ×2,4 · 8 h 30 – 14 h 30 » qui passe, et la mini-carte de la journée à droite */
+.zoom-ancre { position: sticky; top: 0; height: 0; z-index: 8; pointer-events: none; }
+.zoom-repere { position: absolute; right: 2px; top: 8px; height: 28px; padding: 0 10px; border-radius: 14px; display: flex; align-items: center; font-size: 11.5px; font-weight: 600; color: #4a475a;
+  background: rgba(255, 255, 255, .9); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 6px 16px rgba(70, 50, 140, .12); white-space: nowrap; font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; }
+.zoom-repere.voir { opacity: 1; transform: none; }
+.mini-carte { position: absolute; right: -13px; top: 10px; width: 4px; height: calc(var(--vue-h, 400px) - 20px); border-radius: 2px; background: rgba(22, 21, 28, .07); display: none; }
+.zoom-ancre.actif .mini-carte { display: block; }
+.mini-carte i { position: absolute; left: 0; right: 0; border-radius: 2px; background: #7b6bff; }
+@media (prefers-reduced-motion: reduce) { .bulle { animation: none; } .zoom-repere { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -2610,7 +2663,7 @@ dialog.feuille { background: #f6f5f9; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 44;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 45;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -2624,6 +2677,7 @@ dialog.feuille { background: #f6f5f9; }
     duree: 60,             // durée proposée pour une nouvelle plage
     ouverture: 7,          // heure en haut de la grille à l'ouverture
     appuiLong: 450,        // ms : appui long sur l'écran tactile
+    appuiDessin: 300,      // ms : appui sur un creux de la vue Jour avant de dessiner la durée (édition 45)
     points: { libre: 30, sansecran: 40, evenement: 0, libresParJour: 2, libreMin: 30, bonusObjectif: 5, bonusSemaine: .5 },
     validation: 3,         // jours pour dire si un moment sans écran a été tenu
     rappels: { horizon: 14, heureSauvegarde: 19 * 60 },
@@ -2646,7 +2700,9 @@ dialog.feuille { background: #f6f5f9; }
   };
   let H = CONFIG.heure;                    // px par heure ; téléphone couché, la vue Jour l'ajuste pour montrer toute la journée
   let HMIN = 44;                           // hauteur minimale d'un bloc
-  const PLAGE = { a: 0, b: 24, dispo: 0, ajuste: false };
+  const PLAGE = { a: 0, b: 24, dispo: 0, ajuste: false, Hfit: 0 };
+  const RICHE = 52;                        // vue Jour : à partir de 52 px par heure, les blocs détaillés et les replats reviennent
+  const ZOOM_PX = 96;                      // pincer jusqu'à 96 px par heure (au moins ×3)
   const PALETTE = ['#ff4d6d', '#ffb547', '#7b6cff', '#d78bff', '#ff5e7a', '#4f8bff', '#3ee08f', '#2fd3c5', '#57c3ff', '#ff8a3d', '#f5d547', '#9aa3d9'];
   const NOMS_COULEURS = { '#ff4d6d': 'Rouge', '#ffb547': 'Orange', '#7b6cff': 'Violet', '#d78bff': 'Mauve', '#ff5e7a': 'Rose', '#4f8bff': 'Bleu', '#3ee08f': 'Vert', '#2fd3c5': 'Turquoise', '#57c3ff': 'Ciel', '#ff8a3d': 'Mandarine', '#f5d547': 'Jaune', '#9aa3d9': 'Gris' };
   const ICONES_CAT = ['🏋️', '💼', '📘', '👥', '❤️', '⭐', '🧘', '🏃', '🚴', '⚽', '🎯', '🧠', '💡', '📝', '🎨', '🎵', '🍎', '💰', '🏠', '✈️', '🌱', '🛠️', '📷', '🎮'];
@@ -3716,7 +3772,7 @@ dialog.feuille { background: #f6f5f9; }
   function bloc(g) {
     const o = g.o, el = o.el, l = look(el);
     const haut = el.debut / 60 * H, vrai = (el.fin - el.debut) / 60 * H, hauteur = Math.max(vrai, HMIN);
-    const court = hauteur < 58, grand = hauteur >= 92, ligne = PLAGE.ajuste && hauteur < 36;
+    const court = hauteur < 58, grand = hauteur >= 92, ligne = H < RICHE && hauteur < 36;
     const choisi = U.selection === o.cle;
     const etat = el.type === 'libre' ? etatLibre(o) : el.type === 'sansecran' ? etatSansEcran(o) : null;
     const p = S.payes[o.cle], e = S.enCours && S.enCours.cle === o.cle && !o.fait;
@@ -3736,7 +3792,12 @@ dialog.feuille { background: #f6f5f9; }
     </div>`;
   }
   function blocBrouillon(b) {
-    const hauteur = Math.max((b.fin - b.debut) / 60 * H, HMIN);
+    const hauteur = Math.max((b.fin - b.debut) / 60 * H, HMIN), trace = !paysage() && S.vueCal === 'jour';
+    if (trace) return `<div class="bloc brouillon trace${hauteur < 42 ? ' court' : ''}" data-brouillon="1" style="top:${b.debut / 60 * H}px;height:${hauteur}px;left:2px;width:calc(100% - 4px)">
+      <button type="button" class="b-ouvrir" data-action="remplir" aria-label="Nouvelle plage de ${hhmm(b.debut)} à ${finTexte(b.fin)} : écrire son nom" data-focus="brouillon"></button>
+      <span class="b-texte" aria-hidden="true"><i class="prisme-point"></i><small>${hhmm(b.debut)} – ${finTexte(b.fin)} · ${duree(b.fin - b.debut)}</small></span>
+      <span class="poignee haut" data-bord="haut" aria-hidden="true"></span><span class="poignee bas" data-bord="bas" aria-hidden="true"></span>
+    </div>`;
     return `<div class="bloc brouillon${hauteur < 42 ? ' court' : ''}" data-brouillon="1" style="top:${b.debut / 60 * H}px;height:${hauteur}px;left:2px;width:calc(100% - 4px)">
       <button type="button" class="b-ouvrir" data-action="remplir" aria-label="Nouvelle plage de ${hhmm(b.debut)} à ${finTexte(b.fin)} : toucher pour la remplir" data-focus="brouillon"></button>
       <span class="b-capsule" aria-hidden="true"></span><span class="b-texte" aria-hidden="true"><small>${hhmm(b.debut)} – ${finTexte(b.fin)}</small><b>Nouvelle</b></span>
@@ -3757,7 +3818,7 @@ dialog.feuille { background: #f6f5f9; }
   }
   function grille(jours) {
     const auj = aujourdhui(), mn = jours.includes(auj) ? minNow() : -99;
-    const debout = jours.length === 1 && !paysage(), compacte = debout && PLAGE.ajuste, k1 = jours[0];
+    const debout = jours.length === 1 && !paysage(), compacte = debout && H < RICHE, k1 = jours[0];
     let h = '';
     for (let i = 1; i < 24; i++) h += `${Math.abs(i * 60 - mn) < (compacte ? 22 : 14) ? '' : `<div class="heure" style="top:${i * H}px">${compacte ? String(i).padStart(2, '0') : hhmm(i * 60)}</div>`}<div class="trait-h" style="top:${i * H}px"></div>`;
     const cols = jours.map(k => {
@@ -3770,11 +3831,13 @@ dialog.feuille { background: #f6f5f9; }
       return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${bandes}${trous}${blocs}${br}</div>`;
     }).join('');
     const ligne = mn < 0 ? '' : `<div class="maintenant" style="top:${mn / 60 * H}px"><span>${hhmm(mn)}</span></div>`;
-    return `<div class="grille${debout ? ' fil-jour jour-debout' : ''}${compacte ? ' compacte' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
+    const bulle = debout && U.brouillon && U.brouillon.bulle && U.brouillon.k === k1 ? vueBulle(U.brouillon) : '';
+    return `<div class="grille${debout ? ' fil-jour jour-debout' : ''}${compacte ? ' compacte' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}${bulle}</div><div class="bas-espace"></div>`;
   }
   // Matin, après-midi, soir : des bandes douces ; une tâche « ce matin » flotte dans le plus grand creux de sa bande
   function bandesMoments(k, occ = []) {
     const fixes = duJour(k).filter(o => !o.el.flou && !S.partis[o.cle]).map(o => [o.el.debut, Math.max(o.el.fin, o.el.debut + Math.ceil(HMIN / H * 60))]);
+    if (U.brouillon && U.brouillon.k === k) fixes.push([U.brouillon.debut, U.brouillon.fin]);
     return Object.keys(CONFIG.moments).map(id => {
       const M = CONFIG.moments[id], a = Math.max(M.a, PLAGE.ajuste ? PLAGE.a * 60 : 0), b = Math.min(M.b, PLAGE.ajuste ? PLAGE.b * 60 : 1440);
       if (b - a < 60) return '';
@@ -3829,9 +3892,9 @@ dialog.feuille { background: #f6f5f9; }
       <div class="jour-puces" role="group" aria-label="Dans la journée et affichage">
         <div class="jp-liste">${hauts.map(o => pucePlate(o)).join('')}</div>
         <button type="button" class="loupe-jour" data-action="chercher" aria-label="Chercher" aria-keyshortcuts="/" data-focus="chercher">${ICONE.loupe}</button>
-        <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${!!U.zoomJour}" data-focus="zoom-jour">${U.zoomJour ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
+        <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${zoome()}" data-focus="zoom-jour">${zoome() ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
       </div>
-      <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour">${grille([k])}</div>
+      <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour"><div class="zoom-ancre" aria-hidden="true"><span class="zoom-repere"></span><span class="mini-carte"><i></i></span></div>${grille([k])}</div>
       <button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche" data-focus="fab">${ICONE.plus}</button>
     </div>`;
   }
@@ -3870,9 +3933,10 @@ dialog.feuille { background: #f6f5f9; }
   // Téléphone couché, vue Jour : toute la journée tient à l'écran, sans défiler.
   // De 7 h à 23 h, élargi si une plage commence plus tôt ou finit plus tard ; la hauteur d'une heure s'y ajuste.
   const joursPaysage = () => S.vueCal === 'semaine' ? Array.from({ length: 7 }, (_, i) => decaler(lundiDe(U.date), i)) : [U.date];
-  function reglerHeure(ajuste, zoom) {
-    PLAGE.ajuste = ajuste;
-    if (!ajuste) { H = zoom || CONFIG.heure; HMIN = 44; }
+  // facteur (vue Jour debout) : 1 = la journée entière sur l'écran ; au-delà, étirée par le pincement (édition 45)
+  function reglerHeure(ajuste, facteur = 1) {
+    PLAGE.ajuste = ajuste && facteur <= 1.001;
+    if (!ajuste) { H = CONFIG.heure; HMIN = 44; }
     else {
       const jours = joursPaysage();
       const l = [].concat(...jours.map(k => duJour(k).filter(o => !o.el.flou).map(o => o.el)));
@@ -3880,8 +3944,9 @@ dialog.feuille { background: #f6f5f9; }
       PLAGE.a = Math.min(7, ...l.map(e => Math.floor(e.debut / 60)));
       PLAGE.b = Math.max(23, ...l.map(e => Math.ceil(e.fin / 60)));
       const dispo = PLAGE.dispo || (($('.app') || {}).clientHeight || window.innerHeight) - 66;
-      H = Math.max(12, (dispo - 14) / (PLAGE.b - PLAGE.a));
-      HMIN = paysage() ? 14 : 20;
+      PLAGE.Hfit = Math.max(12, (dispo - 14) / (PLAGE.b - PLAGE.a));
+      H = PLAGE.Hfit * facteur;
+      HMIN = paysage() ? 14 : H < RICHE ? 20 : 44;
     }
     document.documentElement.style.setProperty('--H', H + 'px');
   }
@@ -5410,7 +5475,7 @@ dialog.feuille { background: #f6f5f9; }
       dire({ tache: 'Tâche supprimée.', evenement: 'Événement supprimé.', libre: 'Temps pour moi supprimé.', sansecran: 'Moment sans écran supprimé.' }[o.el.type]);
     }
   });
-  TD.addEventListener('close', () => { U.edition = null; if (U.brouillon) { U.brouillon = null; render(); } });
+  TD.addEventListener('close', () => { U.edition = null; if (U.brouillon && U.brouillon.bulle) return render('bulle'); if (U.brouillon) { U.brouillon = null; render(); } });   // « Plus d'options » annulé : on retrouve la bulle
 
   // ---------- Choisir une catégorie ----------
   const CC = $('#choix-cat');
@@ -7322,6 +7387,140 @@ dialog.feuille { background: #f6f5f9; }
     });
     return { props: P.map(x => ({ k: x.k, debut: x.debut, fin: x.fin, cat: x.b.cat, titre: x.b.titre })), chevauchements: chev, auDessus: dessus };
   };
+  // ===== Édition 45 : pincer pour zoomer, dessiner la durée, la bulle d'ajout (vue Jour debout) =====
+
+  // ---------- Le zoom ----------
+  const zoomMax = () => Math.max(3, ZOOM_PX / (PLAGE.Hfit || 24));
+  const zoome = () => (U.zoom || 1) > 1.001;
+  const heureZoom = m => { m = Math.max(0, Math.min(1440, Math.round(m / 5) * 5)); const h = Math.floor(m / 60), mn = m % 60; return mn ? `${h} h ${String(mn).padStart(2, '0')}` : `${h} h`; };
+  // Le repère « ×2,4 · 8 h 30 – 14 h 30 » et la mini-carte de la journée (la part visible, en violet)
+  function majZoomRepere(montrer) {
+    const d = $('#ecran .cal-jour .defile');
+    if (!d) return;
+    const ancre = d.querySelector('.zoom-ancre'), cols = d.querySelector('.colonnes');
+    if (!ancre || !cols) return;
+    const z = H / (PLAGE.Hfit || H), c0 = cols.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop;
+    const m1 = (d.scrollTop - c0) / H * 60, m2 = (d.scrollTop + d.clientHeight - c0) / H * 60;
+    ancre.style.setProperty('--vue-h', d.clientHeight + 'px');
+    ancre.classList.toggle('actif', z > 1.001);
+    const rep = ancre.querySelector('.zoom-repere');
+    rep.textContent = `×${virgule(z)} · ${heureZoom(m1)} – ${heureZoom(m2)}`;
+    const a = PLAGE.a * 60, b = PLAGE.b * 60, i = ancre.querySelector('.mini-carte i');
+    i.style.top = Math.max(0, (m1 - a) / (b - a) * 100) + '%';
+    i.style.height = Math.max(4, Math.min(100, (Math.min(m2, b) - Math.max(m1, a)) / (b - a) * 100)) + '%';
+    if (montrer && z > 1.001) {
+      rep.classList.add('voir');
+      clearTimeout(majZoomRepere.t);
+      majZoomRepere.t = setTimeout(() => rep.classList.remove('voir'), 1400);
+    }
+  }
+  // Pendant le pincement : on étire la grille en place, sans la redessiner (le doigt garde la main)
+  function etirer(pz, z) {
+    const H1 = PLAGE.Hfit * z, r = H1 / pz.H0;
+    document.documentElement.style.setProperty('--H', H1 + 'px');
+    pz.els.forEach(x => {
+      x.el.style.top = (x.top * r).toFixed(1) + 'px';
+      if (x.bloc) x.el.style.height = Math.max(x.vrai * r, 20).toFixed(1) + 'px';
+      else if (x.bande) x.el.style.height = (x.h * r).toFixed(1) + 'px';
+    });
+    pz.d.classList.toggle('ajuste', z <= 1.001);
+    pz.d.scrollTop = pz.min / 60 * H1 + pz.c0 - pz.y;
+    const H0 = H; H = H1; majZoomRepere(true); H = H0;
+  }
+
+  // ---------- La bulle ----------
+  const defautBulle = () => (catsActives().find(c => c.id === 'autre') || catsActives()[0] || S.categories[0]).id;
+  function ouvrirBulle(k, debut, fin) {
+    U.brouillon = { k, debut, fin, bulle: true };
+    U.bulleTexte = ''; U.bulleCat = null; U.selection = null;
+    render('bulle');
+  }
+  // Ce que la bulle va poser : le nom, le type et la catégorie compris dans la phrase ; une durée écrite (« 1h15 ») allonge le tracé
+  function plageBulle(b = U.brouillon) {
+    const txt = (U.bulleTexte || '').trim(), r = txt ? comprendre(txt, aujourdhui()) : { titre: '', morceaux: [] };
+    const type = r.type || 'tache';
+    const fin = r.duree ? Math.min(b.debut + r.duree, 1440) : b.fin;
+    return { r, txt, type, c: cat(U.bulleCat || r.cat || defautBulle()), debut: b.debut, fin, k: b.k };
+  }
+  function pucesBulle(p) {
+    const quoi = p.type === 'tache'
+      ? `<button type="button" class="bp bp-cat" data-bulle-cat style="--c:${p.c.couleur}" aria-label="Catégorie : ${esc(p.c.nom)}. Toucher pour changer" data-focus="bulle-cat"><i aria-hidden="true">${p.c.icone}</i>${esc(p.c.nom)}</button>`
+      : `<span class="bp bp-cat" style="--c:${JOMO[p.type].couleur}"><i aria-hidden="true">${JOMO[p.type].icone}</i>${JOMO[p.type].nom}</span>`;
+    const pts = p.type === 'tache' ? (p.k > aujourdhui() ? `+${p.c.points} pts` : "0 pt aujourd'hui")
+      : p.type === 'libre' ? `+${CONFIG.points.libre} si rien n'empiète` : p.type === 'sansecran' ? `+${CONFIG.points.sansecran} si tenu` : 'Sans points';
+    return `${quoi}<span class="bp">${hhmm(p.debut)} – ${finTexte(p.fin)}</span><span class="bp">${pts}</span>`;
+  }
+  function vueBulle(b) {
+    const p = plageBulle(b);
+    return `<section class="bulle" role="dialog" aria-label="Nouvelle étape ${quandJour(b.k)}, de ${hhmm(p.debut)} à ${finTexte(p.fin)}" style="top:${(p.fin / 60 * H + 8).toFixed(1)}px">
+      <form class="bulle-form" data-bulle-form novalidate>
+        <label class="bulle-champ"><input id="bulle-texte" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" spellcheck="false" data-focus="bulle" value="${esc(U.bulleTexte || '')}" placeholder="Muscu, appel client, lire…" aria-label="Nom de la nouvelle étape, écris comme tu parles"><small aria-hidden="true">Écris comme tu parles</small></label>
+        <div class="bulle-puces" id="bulle-puces">${pucesBulle(p)}</div>
+        <p class="bulle-erreur" id="bulle-erreur" role="alert"></p>
+        <div class="bulle-bas"><button type="button" class="lien fort" data-bulle-plus data-focus="bulle-plus">Plus d'options</button><button type="submit" class="bouton bulle-poser" data-focus="bulle-poser">Poser</button></div>
+      </form></section>`;
+  }
+  // Au fil de la frappe : les puces suivent, le tracé aussi si une durée est écrite
+  function majBulle(v) {
+    U.bulleTexte = v;
+    const b = U.brouillon;
+    if (!b) return;
+    const p = plageBulle(b), el = $('#bulle-puces'), err = $('#bulle-erreur');
+    if (el) el.innerHTML = pucesBulle(p);
+    if (err) err.textContent = '';
+    const tr = $('#ecran .bloc.brouillon.trace');
+    if (tr) {
+      const h = Math.max((p.fin - p.debut) / 60 * H, HMIN);
+      tr.style.height = h + 'px';
+      tr.classList.toggle('court', h < 42);
+      const s = tr.querySelector('.b-texte small');
+      if (s) s.textContent = `${hhmm(p.debut)} – ${finTexte(p.fin)} · ${duree(p.fin - p.debut)}`;
+    }
+    placerBulle();
+  }
+  // Sous le tracé si elle y tient, sinon au-dessus, sinon contre le bas de ce qu'on voit (le clavier compris)
+  function placerBulle() {
+    const bu = $('#ecran .bulle');
+    if (!bu) return;
+    const d = bu.closest('.defile'), tr = d && d.querySelector('.bloc.brouillon');
+    if (!tr) return;
+    const rd = d.getBoundingClientRect(), rt = tr.getBoundingClientRect(), rg = bu.parentElement.getBoundingClientRect(), h = bu.offsetHeight;
+    const vv = window.visualViewport, bas = Math.min(rd.bottom, vv ? vv.offsetTop + vv.height : innerHeight) - 6, haut = rd.top + 6;
+    let y = rt.bottom + 8;
+    if (y + h > bas) y = rt.top - 8 - h >= haut ? rt.top - 8 - h : Math.max(haut, bas - h);
+    bu.style.top = (y - rg.top).toFixed(1) + 'px';
+  }
+  async function poserBulle() {
+    const b = U.brouillon;
+    if (!b) return;
+    const p = plageBulle(b), titre = p.r.titre || p.txt || (p.type === 'libre' || p.type === 'sansecran' ? JOMO[p.type].nom : '');
+    if (!titre) {
+      const e = $('#bulle-erreur'), i = $('#bulle-texte');
+      if (e) e.textContent = p.type === 'evenement' ? "Donne un nom à l'événement." : 'Donne un nom à la tâche.';
+      if (i) i.focus();
+      return;
+    }
+    if (p.type === 'tache' && !(await accepterPlafond(p.k, null, p.debut, p.fin))) return;
+    const el = { id: uid(), type: p.type, titre, date: p.k, debut: p.debut, fin: p.fin, flou: false, moment: null, finLe: null, rep: null,
+      cat: p.type === 'tache' ? p.c.id : S.categories[0].id, objectif: null, exceptions: {}, faits: {}, creeLe: Date.now() };
+    S.elements.push(el);
+    const cle = el.id + '|' + el.date, n = trouver(cle);
+    const message = el.type === 'evenement' ? 'Événement ajouté.' : n && !prevue(n) ? (el.type === 'tache' ? 'Tâche ajoutée. Ajoutée le jour même : pas de points cette fois.' : 'Ajouté. Déjà commencé : pas de points cette fois.')
+      : { tache: 'Tâche ajoutée.', libre: 'Temps pour moi protégé. 🌿', sansecran: 'Moment sans écran prévu. 📵' }[el.type];
+    sauver();
+    U.brouillon = null; U.bulleTexte = ''; U.bulleCat = null; U.selection = null;
+    if (zoome()) U.repere = cle;
+    U.garderDefilement = true;
+    render('o' + cle);
+    dire(message);
+    feliciter();
+  }
+  function plusBulle() {
+    const b = U.brouillon;
+    if (!b) return;
+    const p = plageBulle(b);
+    ouvrirTache(null, { type: p.type, titre: p.r.titre || p.txt, date: p.k, debut: p.debut, fin: p.fin, cat: p.c.id });
+  }
   // ---------- Rappels (notifications) ----------
   // ASCEND calcule ses rappels des 14 prochains jours et les confie au service (Worker Cloudflare de Guts, partagé),
   // qui les envoie à l'heure par Web Push. L'adresse du service est dans rappels.json.
@@ -8057,8 +8256,9 @@ dialog.feuille { background: #f6f5f9; }
     const plein = couche || (U.onglet === 'calendrier' && S.vueCal === 'jour');
     E.classList.toggle('plein', plein);
     const haut = E.scrollTop;
-    const jourDebout = !couche && U.onglet === 'calendrier' && S.vueCal === 'jour';   // édition 44 : la journée entière, ou zoomée
-    reglerHeure((couche && S.vueCal !== 'mois') || (jourDebout && !U.zoomJour), jourDebout && U.zoomJour ? 88 : 0);
+    const jourDebout = !couche && U.onglet === 'calendrier' && S.vueCal === 'jour';   // éditions 44-45 : la journée entière, étirée au pincement
+    if (!jourDebout) U.zoom = 1;
+    reglerHeure((couche && S.vueCal !== 'mois') || jourDebout, jourDebout ? Math.min(U.zoom || 1, zoomMax()) : 1);
     E.innerHTML = couche ? vuePaysage() : { accueil: vueAccueil, calendrier: vueCalendrier, objectifs: vueObjectifs, progression: vueProgression }[U.onglet]();
     if (U.garderDefilement) E.scrollTop = haut;
     U.garderDefilement = false;
@@ -8069,11 +8269,17 @@ dialog.feuille { background: #f6f5f9; }
       // La place réelle est connue une fois la vue posée : on s'y ajuste (une seule reprise)
       if (Math.abs(d.clientHeight - PLAGE.dispo) > 1) { PLAGE.dispo = d.clientHeight; return render(focus); }
       d.scrollTop = PLAGE.a * H - 8;
+    } else if (d && U.ancre) {
+      // Après un pincement : la même heure reste sous les doigts
+      const c = d.querySelector('.colonnes'), c0 = c ? c.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop : 0;
+      d.scrollTop = U.ancre.min / 60 * H + c0 - U.ancre.y;
+      U.ancre = null;
     } else if (d) {
       if (U.defile.jour != null) d.scrollTop = U.defile.jour;
       else d.scrollTop = Math.max(0, (U.date === aujourdhui() ? Math.min(Math.floor(minNow() / 60) * 60 - 60, 16 * 60) : CONFIG.ouverture * 60) / 60 * H);
     }
-    if (U.repere) { const r = $('#ecran .repere'); if (r) r.scrollIntoView({ block: 'center' }); U.repere = null; }
+    if (U.repere) { const r = $('#ecran .repere'); if (r && !PLAGE.ajuste) r.scrollIntoView({ block: 'center' }); U.repere = null; }
+    if (jourDebout) { majZoomRepere(); placerBulle(); }
     if (f) { const c = document.querySelector(`#ecran [data-focus="${CSS.escape(f)}"], #onglets [data-focus="${CSS.escape(f)}"]`); if (c) c.focus({ preventScroll: true }); }
   }
   function changerOnglet(id) {
@@ -8135,10 +8341,17 @@ dialog.feuille { background: #f6f5f9; }
       G.k = p.k;
       G.m0 = borne(Math.floor(p.min / CONFIG.pas) * CONFIG.pas, 0, 1440 - CONFIG.pas);
       G.vue = document.createElement('div');
-      G.vue.className = 'bloc brouillon leve';
+      G.trace = !paysage() && S.vueCal === 'jour';
+      G.vue.className = 'bloc brouillon leve' + (G.trace ? ' trace' : '');
       G.vue.style.cssText = 'left:2px;width:calc(100% - 4px)';
-      G.vue.innerHTML = '<span class="b-texte"><b>Nouvelle</b><small></small></span>';
+      G.vue.innerHTML = G.trace ? '<span class="b-texte"><i class="prisme-point"></i><small></small></span>' : '<span class="b-texte"><b>Nouvelle</b><small></small></span>';
       p.col.appendChild(G.vue);
+      if (G.trace) {
+        G.etiq = document.createElement('span');
+        G.etiq.className = 'trace-etiquette';
+        G.etiq.setAttribute('aria-hidden', 'true');
+        G.cols.parentElement.appendChild(G.etiq);
+      }
       G.min0 = p.min; G.debut = G.m0; G.fin = Math.min(G.m0 + CONFIG.duree, 1440);
       majVueG();
       return;
@@ -8157,7 +8370,16 @@ dialog.feuille { background: #f6f5f9; }
     v.style.height = h + 'px';
     v.classList.toggle('court', h < 42);
     const s = v.querySelector('.b-texte small');
-    if (s) s.textContent = `${hhmm(G.debut)} – ${finTexte(G.fin)}`;
+    if (s) s.textContent = `${hhmm(G.debut)} – ${finTexte(G.fin)}${G.trace ? ' · ' + duree(G.fin - G.debut) : ''}`;
+    if (G.etiq) {
+      // L'étiquette suit le bord qui bouge, au-dessus du doigt
+      // Le doigt tient le bord qui bouge : l'étiquette se pose de l'autre côté du tracé, bien en vue
+      const bord = G.debut < G.m0 ? G.debut : G.fin;
+      G.etiq.textContent = `${hhmm(G.debut)} → ${finTexte(G.fin)} · ${duree(G.fin - G.debut)}`;
+      G.etiq.style.top = (bord === G.fin ? Math.max(0, G.debut / 60 * H - 36) : G.fin / 60 * H + 8) + 'px';
+      if (G.dernierBord !== bord && G.bouge && navigator.vibrate) { try { navigator.vibrate(3); } catch (e) { /* facultatif */ } }
+      G.dernierBord = bord;
+    }
   }
   function suivre(e, sansBord) {
     const p = sous(e);
@@ -8208,6 +8430,8 @@ dialog.feuille { background: #f6f5f9; }
     U.avaler = Date.now();
     if (g.mode === 'creer') {
       g.vue.remove();
+      if (g.etiq) g.etiq.remove();
+      if (g.trace) return ouvrirBulle(g.k, g.debut, g.fin);
       U.brouillon = { k: g.k, debut: g.debut, fin: g.fin };
       U.selection = null;
       ouvrirTache(null, { date: g.k, debut: g.debut, fin: g.fin });
@@ -8216,7 +8440,7 @@ dialog.feuille { background: #f6f5f9; }
     }
     const t = g.t;
     const change = g.debut !== t.debut || g.fin !== t.fin || g.k !== t.k;
-    if (t.brouillon) { U.brouillon = { k: g.k, debut: g.debut, fin: g.fin }; render(); return; }
+    if (t.brouillon) { U.brouillon = Object.assign({}, U.brouillon, { k: g.k, debut: g.debut, fin: g.fin }); render(U.brouillon.bulle ? 'bulle' : null); return; }
     if (!change) { if (g.tactile) U.selection = t.o.cle; render(); return; }
     if (t.o.el.type === 'tache' && !(await accepterPlafond(g.k, t.o.cle, g.debut, g.fin))) { render(); return; }
     let portee = 'une';
@@ -8229,8 +8453,8 @@ dialog.feuille { background: #f6f5f9; }
   }
   const ECRAN = $('#ecran');
   ECRAN.addEventListener('pointerdown', e => {
-    if (G || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest('.rond-coche, .trou')) return;
+    if (G || PZ || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('.rond-coche, .trou, .bulle')) return;
     const tactile = e.pointerType !== 'mouse';
     const cols = e.target.closest('.colonnes');
     if (!cols) {
@@ -8243,7 +8467,7 @@ dialog.feuille { background: #f6f5f9; }
     G = { id: e.pointerId, cols, depart: e, x0: e.clientX, y0: e.clientY, tactile, blocEl, mode: 'attente' };
     G.direct = !!(blocEl && (blocEl.classList.contains('choisi') || blocEl.dataset.brouillon));
     if (poignee && blocEl && (poignee.classList.contains('poignee') || !tactile)) { G.bord = poignee.dataset.bord; demarrerG('redim'); e.preventDefault(); return; }
-    if (tactile && !G.direct) G.minuteur = setTimeout(() => { if (G && G.mode === 'attente') demarrerG(blocEl ? 'deplacer' : 'creer'); }, CONFIG.appuiLong);
+    if (tactile && !G.direct) G.minuteur = setTimeout(() => { if (G && G.mode === 'attente') demarrerG(blocEl ? 'deplacer' : 'creer'); }, blocEl ? CONFIG.appuiLong : CONFIG.appuiDessin);
   });
   window.addEventListener('pointermove', e => {
     if (!G || e.pointerId !== G.id) return;
@@ -8268,10 +8492,70 @@ dialog.feuille { background: #f6f5f9; }
     if (!G || e.pointerId !== G.id) return;
     clearTimeout(G.minuteur);
     const etait = actifG();
-    if (G.mode === 'creer' && G.vue) G.vue.remove();
+    if (G.mode === 'creer' && G.vue) { G.vue.remove(); if (G.etiq) G.etiq.remove(); }
     G = null;
     if (etait) render();
   });
+  // ---------- Pincer pour zoomer (vue Jour debout, édition 45) ----------
+  // Deux doigts sur la journée : elle s'étire (de toute la journée jusqu'à ×3 et plus), l'heure sous les doigts reste en place.
+  let PZ = null;
+  const ecart2 = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  function debutPince(d, yClient, z0) {
+    const r = d.getBoundingClientRect(), cols = d.querySelector('.colonnes'), y = yClient - r.top;
+    const c0 = cols.getBoundingClientRect().top - r.top + d.scrollTop;
+    const els = [...d.querySelectorAll('.grille [style*="top:"]')].map(el => ({ el, top: parseFloat(el.style.top) || 0, h: parseFloat(el.style.height) || 0,
+      vrai: el.classList.contains('bloc') ? (parseFloat(el.style.getPropertyValue('--vrai')) || (parseFloat(el.style.height) || 0)) : 0,
+      bloc: el.classList.contains('bloc'), bande: el.classList.contains('bande-moment') }));
+    return { d, z0, z: z0, H0: H, y, c0, min: (d.scrollTop + y - c0) / H * 60, els };
+  }
+  function finPince() {
+    const p = PZ;
+    PZ = null;
+    if (!p) return;
+    cancelAnimationFrame(p.raf);
+    U.zoom = p.z < 1.08 ? 1 : Math.min(p.z, zoomMax());
+    U.ancre = U.zoom > 1 ? { min: p.min, y: p.y } : null;
+    U.defile = {};
+    U.avaler = Date.now();
+    U.garderDefilement = true;
+    render();
+    majZoomRepere(true);
+  }
+  const jourDeboutOuvert = () => !paysage() && U.onglet === 'calendrier' && S.vueCal === 'jour';
+  ECRAN.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || !jourDeboutOuvert()) return;
+    const d = e.target.closest('.cal-jour .defile');
+    if (!d) return;
+    if (G) { clearTimeout(G.minuteur); if (G.mode === 'creer' && G.vue) { G.vue.remove(); if (G.etiq) G.etiq.remove(); } G = null; }
+    PZ = debutPince(d, (e.touches[0].clientY + e.touches[1].clientY) / 2, Math.min(U.zoom || 1, zoomMax()));
+    PZ.e0 = ecart2(e.touches);
+  }, { passive: true });
+  ECRAN.addEventListener('touchmove', e => {
+    if (!PZ || e.touches.length < 2) return;
+    e.preventDefault();
+    PZ.z = borne(PZ.z0 * ecart2(e.touches) / PZ.e0, 1, zoomMax());
+    if (!PZ.raf) PZ.raf = requestAnimationFrame(() => { if (!PZ) return; PZ.raf = 0; etirer(PZ, PZ.z); });
+  }, { passive: false });
+  ECRAN.addEventListener('touchend', e => { if (PZ && e.touches.length < 2) finPince(); });
+  ECRAN.addEventListener('touchcancel', () => { if (PZ) finPince(); });
+  // Ordinateur : pincer sur le pavé tactile (Ctrl + molette)
+  ECRAN.addEventListener('wheel', e => {
+    if (!e.ctrlKey || !jourDeboutOuvert()) return;
+    const d = e.target.closest('.cal-jour .defile');
+    if (!d) return;
+    e.preventDefault();
+    const z0 = Math.min(U.zoom || 1, zoomMax()), z = borne(z0 * Math.exp(-e.deltaY / 120), 1, zoomMax());
+    if (Math.abs(z - z0) < .001) return;
+    PZ = debutPince(d, e.clientY, z0);
+    PZ.z = z;
+    finPince();
+  }, { passive: false });
+  // Le repère du zoom et la mini-carte suivent le défilement
+  ECRAN.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.cal-jour .defile') && zoome()) majZoomRepere(true); }, true);
+  // La bulle : la frappe, « Poser »
+  ECRAN.addEventListener('input', e => { if (e.target.id === 'bulle-texte') majBulle(e.target.value); });
+  ECRAN.addEventListener('submit', e => { if (e.target.matches('[data-bulle-form]')) { e.preventDefault(); poserBulle(); } });
+
   document.addEventListener('pointerdown', () => { U.avaler = 0; }, true);
   document.addEventListener('keydown', () => { U.avaler = 0; }, true);
   document.addEventListener('touchmove', e => { if (actifG()) e.preventDefault(); }, { passive: false });
@@ -8285,6 +8569,8 @@ dialog.feuille { background: #f6f5f9; }
     if (!b) return;
     const d = b.dataset;
     if (d.onglet) return changerOnglet(d.onglet);
+    if (d.bulleCat != null) return ouvrirChoixCat(plageBulle().c.id, id => { U.bulleCat = id; majBulle(U.bulleTexte || ''); const c = $('[data-bulle-cat]'); if (c) c.focus(); });
+    if (d.bullePlus != null) return plusBulle();
     if (d.cocher) return cocher(d.cocher);
     if (d.habitude) { U.garderDefilement = true; return cocherHabitude(d.habitude); }
     if (d.priorite) return cocherPriorite(d.priorite);
@@ -8309,14 +8595,19 @@ dialog.feuille { background: #f6f5f9; }
     if (d.aller) return allerA(d.aller);
     if (d.choisir) { U.date = d.choisir; U.garderDefilement = true; return render(); }
     if (d.ouvrirJour) return allerA(d.ouvrirJour, 'jour');
-    if (d.planifier) { const [k, debut] = d.planifier.split('|'); return ouvrirTache(null, { date: k, debut: +debut, fin: Math.min(+debut + CONFIG.duree, 1440) }); }
+    if (d.planifier) {
+      const [k, debut, fin] = d.planifier.split('|').map((x, i) => i ? +x : x), f = Math.min(debut + CONFIG.duree, fin || 1440, 1440);
+      if (!paysage() && S.vueCal === 'jour' && U.onglet === 'calendrier') return ouvrirBulle(k, debut, f);    // vue Jour : la bulle, sur place
+      return ouvrirTache(null, { date: k, debut, fin: Math.min(debut + CONFIG.duree, 1440) });
+    }
     if (clicSemaine(d)) return;
     if (clicAscension(d)) return;
     if (d.caser) return ouvrirCaser(d.caser);
     const a = d.action;
+    if (a === 'remplir' && U.brouillon && U.brouillon.bulle) { const i = $('#bulle-texte'); if (i) i.focus(); return; }
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
     if (a === 'recaser') return ouvrirRecaser();
-    if (a === 'zoom-jour') { U.zoomJour = !U.zoomJour; U.defile = {}; return render('zoom-jour'); }
+    if (a === 'zoom-jour') { U.zoom = zoome() ? 1 : Math.min(zoomMax(), 88 / (PLAGE.Hfit || 24)); U.defile = {}; U.ancre = null; render('zoom-jour'); return majZoomRepere(true); }
     if (a === 'planifier') return ouvrirPlanifier();
     if (a === 'derape-plus-tard') return derapePlusTard();
     if (a === 'ajouter') {
@@ -8353,6 +8644,7 @@ dialog.feuille { background: #f6f5f9; }
       if (U.selection || U.brouillon) { U.selection = null; U.brouillon = null; return render(); }
       const r = b.getBoundingClientRect();
       const m = borne(Math.floor((e.clientY - r.top) / H * 60 / 30) * 30, 0, 1440 - CONFIG.duree);
+      if (!paysage() && S.vueCal === 'jour') return ouvrirBulle(b.dataset.jour, m, m + CONFIG.duree);
       U.brouillon = { k: b.dataset.jour, debut: m, fin: m + CONFIG.duree };
       return render();
     }
@@ -8373,7 +8665,7 @@ dialog.feuille { background: #f6f5f9; }
   // ---------- Le temps passe ----------
   function rafraichir() {
     crediter();
-    const libre = !G && !document.querySelector('dialog[open]');
+    const libre = !G && !PZ && !document.querySelector('dialog[open]') && !(U.brouillon && U.brouillon.bulle);
     if (libre) { U.garderDefilement = true; render(); accueillir(); }
   }
   setInterval(rafraichir, 60000);
@@ -8423,6 +8715,7 @@ dialog.feuille { background: #f6f5f9; }
       // Le clavier sort : le champ en cours reste en vue dans sa feuille
       const a = document.activeElement;
       if (enSaisie() && a.closest('dialog')) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest' }));
+      requestAnimationFrame(placerBulle);
     });
     suivreVue();
   }

@@ -306,7 +306,7 @@
       dire({ tache: 'Tâche supprimée.', evenement: 'Événement supprimé.', libre: 'Temps pour moi supprimé.', sansecran: 'Moment sans écran supprimé.' }[o.el.type]);
     }
   });
-  TD.addEventListener('close', () => { U.edition = null; if (U.brouillon) { U.brouillon = null; render(); } });
+  TD.addEventListener('close', () => { U.edition = null; if (U.brouillon && U.brouillon.bulle) return render('bulle'); if (U.brouillon) { U.brouillon = null; render(); } });   // « Plus d'options » annulé : on retrouve la bulle
 
   // ---------- Choisir une catégorie ----------
   const CC = $('#choix-cat');

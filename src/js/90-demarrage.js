@@ -23,8 +23,9 @@
     const plein = couche || (U.onglet === 'calendrier' && S.vueCal === 'jour');
     E.classList.toggle('plein', plein);
     const haut = E.scrollTop;
-    const jourDebout = !couche && U.onglet === 'calendrier' && S.vueCal === 'jour';   // édition 44 : la journée entière, ou zoomée
-    reglerHeure((couche && S.vueCal !== 'mois') || (jourDebout && !U.zoomJour), jourDebout && U.zoomJour ? 88 : 0);
+    const jourDebout = !couche && U.onglet === 'calendrier' && S.vueCal === 'jour';   // éditions 44-45 : la journée entière, étirée au pincement
+    if (!jourDebout) U.zoom = 1;
+    reglerHeure((couche && S.vueCal !== 'mois') || jourDebout, jourDebout ? Math.min(U.zoom || 1, zoomMax()) : 1);
     E.innerHTML = couche ? vuePaysage() : { accueil: vueAccueil, calendrier: vueCalendrier, objectifs: vueObjectifs, progression: vueProgression }[U.onglet]();
     if (U.garderDefilement) E.scrollTop = haut;
     U.garderDefilement = false;
@@ -35,11 +36,17 @@
       // La place réelle est connue une fois la vue posée : on s'y ajuste (une seule reprise)
       if (Math.abs(d.clientHeight - PLAGE.dispo) > 1) { PLAGE.dispo = d.clientHeight; return render(focus); }
       d.scrollTop = PLAGE.a * H - 8;
+    } else if (d && U.ancre) {
+      // Après un pincement : la même heure reste sous les doigts
+      const c = d.querySelector('.colonnes'), c0 = c ? c.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop : 0;
+      d.scrollTop = U.ancre.min / 60 * H + c0 - U.ancre.y;
+      U.ancre = null;
     } else if (d) {
       if (U.defile.jour != null) d.scrollTop = U.defile.jour;
       else d.scrollTop = Math.max(0, (U.date === aujourdhui() ? Math.min(Math.floor(minNow() / 60) * 60 - 60, 16 * 60) : CONFIG.ouverture * 60) / 60 * H);
     }
-    if (U.repere) { const r = $('#ecran .repere'); if (r) r.scrollIntoView({ block: 'center' }); U.repere = null; }
+    if (U.repere) { const r = $('#ecran .repere'); if (r && !PLAGE.ajuste) r.scrollIntoView({ block: 'center' }); U.repere = null; }
+    if (jourDebout) { majZoomRepere(); placerBulle(); }
     if (f) { const c = document.querySelector(`#ecran [data-focus="${CSS.escape(f)}"], #onglets [data-focus="${CSS.escape(f)}"]`); if (c) c.focus({ preventScroll: true }); }
   }
   function changerOnglet(id) {
@@ -101,10 +108,17 @@
       G.k = p.k;
       G.m0 = borne(Math.floor(p.min / CONFIG.pas) * CONFIG.pas, 0, 1440 - CONFIG.pas);
       G.vue = document.createElement('div');
-      G.vue.className = 'bloc brouillon leve';
+      G.trace = !paysage() && S.vueCal === 'jour';
+      G.vue.className = 'bloc brouillon leve' + (G.trace ? ' trace' : '');
       G.vue.style.cssText = 'left:2px;width:calc(100% - 4px)';
-      G.vue.innerHTML = '<span class="b-texte"><b>Nouvelle</b><small></small></span>';
+      G.vue.innerHTML = G.trace ? '<span class="b-texte"><i class="prisme-point"></i><small></small></span>' : '<span class="b-texte"><b>Nouvelle</b><small></small></span>';
       p.col.appendChild(G.vue);
+      if (G.trace) {
+        G.etiq = document.createElement('span');
+        G.etiq.className = 'trace-etiquette';
+        G.etiq.setAttribute('aria-hidden', 'true');
+        G.cols.parentElement.appendChild(G.etiq);
+      }
       G.min0 = p.min; G.debut = G.m0; G.fin = Math.min(G.m0 + CONFIG.duree, 1440);
       majVueG();
       return;
@@ -123,7 +137,16 @@
     v.style.height = h + 'px';
     v.classList.toggle('court', h < 42);
     const s = v.querySelector('.b-texte small');
-    if (s) s.textContent = `${hhmm(G.debut)} – ${finTexte(G.fin)}`;
+    if (s) s.textContent = `${hhmm(G.debut)} – ${finTexte(G.fin)}${G.trace ? ' · ' + duree(G.fin - G.debut) : ''}`;
+    if (G.etiq) {
+      // L'étiquette suit le bord qui bouge, au-dessus du doigt
+      // Le doigt tient le bord qui bouge : l'étiquette se pose de l'autre côté du tracé, bien en vue
+      const bord = G.debut < G.m0 ? G.debut : G.fin;
+      G.etiq.textContent = `${hhmm(G.debut)} → ${finTexte(G.fin)} · ${duree(G.fin - G.debut)}`;
+      G.etiq.style.top = (bord === G.fin ? Math.max(0, G.debut / 60 * H - 36) : G.fin / 60 * H + 8) + 'px';
+      if (G.dernierBord !== bord && G.bouge && navigator.vibrate) { try { navigator.vibrate(3); } catch (e) { /* facultatif */ } }
+      G.dernierBord = bord;
+    }
   }
   function suivre(e, sansBord) {
     const p = sous(e);
@@ -174,6 +197,8 @@
     U.avaler = Date.now();
     if (g.mode === 'creer') {
       g.vue.remove();
+      if (g.etiq) g.etiq.remove();
+      if (g.trace) return ouvrirBulle(g.k, g.debut, g.fin);
       U.brouillon = { k: g.k, debut: g.debut, fin: g.fin };
       U.selection = null;
       ouvrirTache(null, { date: g.k, debut: g.debut, fin: g.fin });
@@ -182,7 +207,7 @@
     }
     const t = g.t;
     const change = g.debut !== t.debut || g.fin !== t.fin || g.k !== t.k;
-    if (t.brouillon) { U.brouillon = { k: g.k, debut: g.debut, fin: g.fin }; render(); return; }
+    if (t.brouillon) { U.brouillon = Object.assign({}, U.brouillon, { k: g.k, debut: g.debut, fin: g.fin }); render(U.brouillon.bulle ? 'bulle' : null); return; }
     if (!change) { if (g.tactile) U.selection = t.o.cle; render(); return; }
     if (t.o.el.type === 'tache' && !(await accepterPlafond(g.k, t.o.cle, g.debut, g.fin))) { render(); return; }
     let portee = 'une';
@@ -195,8 +220,8 @@
   }
   const ECRAN = $('#ecran');
   ECRAN.addEventListener('pointerdown', e => {
-    if (G || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest('.rond-coche, .trou')) return;
+    if (G || PZ || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('.rond-coche, .trou, .bulle')) return;
     const tactile = e.pointerType !== 'mouse';
     const cols = e.target.closest('.colonnes');
     if (!cols) {
@@ -209,7 +234,7 @@
     G = { id: e.pointerId, cols, depart: e, x0: e.clientX, y0: e.clientY, tactile, blocEl, mode: 'attente' };
     G.direct = !!(blocEl && (blocEl.classList.contains('choisi') || blocEl.dataset.brouillon));
     if (poignee && blocEl && (poignee.classList.contains('poignee') || !tactile)) { G.bord = poignee.dataset.bord; demarrerG('redim'); e.preventDefault(); return; }
-    if (tactile && !G.direct) G.minuteur = setTimeout(() => { if (G && G.mode === 'attente') demarrerG(blocEl ? 'deplacer' : 'creer'); }, CONFIG.appuiLong);
+    if (tactile && !G.direct) G.minuteur = setTimeout(() => { if (G && G.mode === 'attente') demarrerG(blocEl ? 'deplacer' : 'creer'); }, blocEl ? CONFIG.appuiLong : CONFIG.appuiDessin);
   });
   window.addEventListener('pointermove', e => {
     if (!G || e.pointerId !== G.id) return;
@@ -234,10 +259,70 @@
     if (!G || e.pointerId !== G.id) return;
     clearTimeout(G.minuteur);
     const etait = actifG();
-    if (G.mode === 'creer' && G.vue) G.vue.remove();
+    if (G.mode === 'creer' && G.vue) { G.vue.remove(); if (G.etiq) G.etiq.remove(); }
     G = null;
     if (etait) render();
   });
+  // ---------- Pincer pour zoomer (vue Jour debout, édition 45) ----------
+  // Deux doigts sur la journée : elle s'étire (de toute la journée jusqu'à ×3 et plus), l'heure sous les doigts reste en place.
+  let PZ = null;
+  const ecart2 = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  function debutPince(d, yClient, z0) {
+    const r = d.getBoundingClientRect(), cols = d.querySelector('.colonnes'), y = yClient - r.top;
+    const c0 = cols.getBoundingClientRect().top - r.top + d.scrollTop;
+    const els = [...d.querySelectorAll('.grille [style*="top:"]')].map(el => ({ el, top: parseFloat(el.style.top) || 0, h: parseFloat(el.style.height) || 0,
+      vrai: el.classList.contains('bloc') ? (parseFloat(el.style.getPropertyValue('--vrai')) || (parseFloat(el.style.height) || 0)) : 0,
+      bloc: el.classList.contains('bloc'), bande: el.classList.contains('bande-moment') }));
+    return { d, z0, z: z0, H0: H, y, c0, min: (d.scrollTop + y - c0) / H * 60, els };
+  }
+  function finPince() {
+    const p = PZ;
+    PZ = null;
+    if (!p) return;
+    cancelAnimationFrame(p.raf);
+    U.zoom = p.z < 1.08 ? 1 : Math.min(p.z, zoomMax());
+    U.ancre = U.zoom > 1 ? { min: p.min, y: p.y } : null;
+    U.defile = {};
+    U.avaler = Date.now();
+    U.garderDefilement = true;
+    render();
+    majZoomRepere(true);
+  }
+  const jourDeboutOuvert = () => !paysage() && U.onglet === 'calendrier' && S.vueCal === 'jour';
+  ECRAN.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || !jourDeboutOuvert()) return;
+    const d = e.target.closest('.cal-jour .defile');
+    if (!d) return;
+    if (G) { clearTimeout(G.minuteur); if (G.mode === 'creer' && G.vue) { G.vue.remove(); if (G.etiq) G.etiq.remove(); } G = null; }
+    PZ = debutPince(d, (e.touches[0].clientY + e.touches[1].clientY) / 2, Math.min(U.zoom || 1, zoomMax()));
+    PZ.e0 = ecart2(e.touches);
+  }, { passive: true });
+  ECRAN.addEventListener('touchmove', e => {
+    if (!PZ || e.touches.length < 2) return;
+    e.preventDefault();
+    PZ.z = borne(PZ.z0 * ecart2(e.touches) / PZ.e0, 1, zoomMax());
+    if (!PZ.raf) PZ.raf = requestAnimationFrame(() => { if (!PZ) return; PZ.raf = 0; etirer(PZ, PZ.z); });
+  }, { passive: false });
+  ECRAN.addEventListener('touchend', e => { if (PZ && e.touches.length < 2) finPince(); });
+  ECRAN.addEventListener('touchcancel', () => { if (PZ) finPince(); });
+  // Ordinateur : pincer sur le pavé tactile (Ctrl + molette)
+  ECRAN.addEventListener('wheel', e => {
+    if (!e.ctrlKey || !jourDeboutOuvert()) return;
+    const d = e.target.closest('.cal-jour .defile');
+    if (!d) return;
+    e.preventDefault();
+    const z0 = Math.min(U.zoom || 1, zoomMax()), z = borne(z0 * Math.exp(-e.deltaY / 120), 1, zoomMax());
+    if (Math.abs(z - z0) < .001) return;
+    PZ = debutPince(d, e.clientY, z0);
+    PZ.z = z;
+    finPince();
+  }, { passive: false });
+  // Le repère du zoom et la mini-carte suivent le défilement
+  ECRAN.addEventListener('scroll', e => { if (e.target.matches && e.target.matches('.cal-jour .defile') && zoome()) majZoomRepere(true); }, true);
+  // La bulle : la frappe, « Poser »
+  ECRAN.addEventListener('input', e => { if (e.target.id === 'bulle-texte') majBulle(e.target.value); });
+  ECRAN.addEventListener('submit', e => { if (e.target.matches('[data-bulle-form]')) { e.preventDefault(); poserBulle(); } });
+
   document.addEventListener('pointerdown', () => { U.avaler = 0; }, true);
   document.addEventListener('keydown', () => { U.avaler = 0; }, true);
   document.addEventListener('touchmove', e => { if (actifG()) e.preventDefault(); }, { passive: false });
@@ -251,6 +336,8 @@
     if (!b) return;
     const d = b.dataset;
     if (d.onglet) return changerOnglet(d.onglet);
+    if (d.bulleCat != null) return ouvrirChoixCat(plageBulle().c.id, id => { U.bulleCat = id; majBulle(U.bulleTexte || ''); const c = $('[data-bulle-cat]'); if (c) c.focus(); });
+    if (d.bullePlus != null) return plusBulle();
     if (d.cocher) return cocher(d.cocher);
     if (d.habitude) { U.garderDefilement = true; return cocherHabitude(d.habitude); }
     if (d.priorite) return cocherPriorite(d.priorite);
@@ -275,14 +362,19 @@
     if (d.aller) return allerA(d.aller);
     if (d.choisir) { U.date = d.choisir; U.garderDefilement = true; return render(); }
     if (d.ouvrirJour) return allerA(d.ouvrirJour, 'jour');
-    if (d.planifier) { const [k, debut] = d.planifier.split('|'); return ouvrirTache(null, { date: k, debut: +debut, fin: Math.min(+debut + CONFIG.duree, 1440) }); }
+    if (d.planifier) {
+      const [k, debut, fin] = d.planifier.split('|').map((x, i) => i ? +x : x), f = Math.min(debut + CONFIG.duree, fin || 1440, 1440);
+      if (!paysage() && S.vueCal === 'jour' && U.onglet === 'calendrier') return ouvrirBulle(k, debut, f);    // vue Jour : la bulle, sur place
+      return ouvrirTache(null, { date: k, debut, fin: Math.min(debut + CONFIG.duree, 1440) });
+    }
     if (clicSemaine(d)) return;
     if (clicAscension(d)) return;
     if (d.caser) return ouvrirCaser(d.caser);
     const a = d.action;
+    if (a === 'remplir' && U.brouillon && U.brouillon.bulle) { const i = $('#bulle-texte'); if (i) i.focus(); return; }
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
     if (a === 'recaser') return ouvrirRecaser();
-    if (a === 'zoom-jour') { U.zoomJour = !U.zoomJour; U.defile = {}; return render('zoom-jour'); }
+    if (a === 'zoom-jour') { U.zoom = zoome() ? 1 : Math.min(zoomMax(), 88 / (PLAGE.Hfit || 24)); U.defile = {}; U.ancre = null; render('zoom-jour'); return majZoomRepere(true); }
     if (a === 'planifier') return ouvrirPlanifier();
     if (a === 'derape-plus-tard') return derapePlusTard();
     if (a === 'ajouter') {
@@ -319,6 +411,7 @@
       if (U.selection || U.brouillon) { U.selection = null; U.brouillon = null; return render(); }
       const r = b.getBoundingClientRect();
       const m = borne(Math.floor((e.clientY - r.top) / H * 60 / 30) * 30, 0, 1440 - CONFIG.duree);
+      if (!paysage() && S.vueCal === 'jour') return ouvrirBulle(b.dataset.jour, m, m + CONFIG.duree);
       U.brouillon = { k: b.dataset.jour, debut: m, fin: m + CONFIG.duree };
       return render();
     }
@@ -339,7 +432,7 @@
   // ---------- Le temps passe ----------
   function rafraichir() {
     crediter();
-    const libre = !G && !document.querySelector('dialog[open]');
+    const libre = !G && !PZ && !document.querySelector('dialog[open]') && !(U.brouillon && U.brouillon.bulle);
     if (libre) { U.garderDefilement = true; render(); accueillir(); }
   }
   setInterval(rafraichir, 60000);
@@ -389,6 +482,7 @@
       // Le clavier sort : le champ en cours reste en vue dans sa feuille
       const a = document.activeElement;
       if (enSaisie() && a.closest('dialog')) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest' }));
+      requestAnimationFrame(placerBulle);
     });
     suivreVue();
   }

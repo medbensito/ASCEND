@@ -119,7 +119,7 @@
   function bloc(g) {
     const o = g.o, el = o.el, l = look(el);
     const haut = el.debut / 60 * H, vrai = (el.fin - el.debut) / 60 * H, hauteur = Math.max(vrai, HMIN);
-    const court = hauteur < 58, grand = hauteur >= 92, ligne = PLAGE.ajuste && hauteur < 36;
+    const court = hauteur < 58, grand = hauteur >= 92, ligne = H < RICHE && hauteur < 36;
     const choisi = U.selection === o.cle;
     const etat = el.type === 'libre' ? etatLibre(o) : el.type === 'sansecran' ? etatSansEcran(o) : null;
     const p = S.payes[o.cle], e = S.enCours && S.enCours.cle === o.cle && !o.fait;
@@ -139,7 +139,12 @@
     </div>`;
   }
   function blocBrouillon(b) {
-    const hauteur = Math.max((b.fin - b.debut) / 60 * H, HMIN);
+    const hauteur = Math.max((b.fin - b.debut) / 60 * H, HMIN), trace = !paysage() && S.vueCal === 'jour';
+    if (trace) return `<div class="bloc brouillon trace${hauteur < 42 ? ' court' : ''}" data-brouillon="1" style="top:${b.debut / 60 * H}px;height:${hauteur}px;left:2px;width:calc(100% - 4px)">
+      <button type="button" class="b-ouvrir" data-action="remplir" aria-label="Nouvelle plage de ${hhmm(b.debut)} à ${finTexte(b.fin)} : écrire son nom" data-focus="brouillon"></button>
+      <span class="b-texte" aria-hidden="true"><i class="prisme-point"></i><small>${hhmm(b.debut)} – ${finTexte(b.fin)} · ${duree(b.fin - b.debut)}</small></span>
+      <span class="poignee haut" data-bord="haut" aria-hidden="true"></span><span class="poignee bas" data-bord="bas" aria-hidden="true"></span>
+    </div>`;
     return `<div class="bloc brouillon${hauteur < 42 ? ' court' : ''}" data-brouillon="1" style="top:${b.debut / 60 * H}px;height:${hauteur}px;left:2px;width:calc(100% - 4px)">
       <button type="button" class="b-ouvrir" data-action="remplir" aria-label="Nouvelle plage de ${hhmm(b.debut)} à ${finTexte(b.fin)} : toucher pour la remplir" data-focus="brouillon"></button>
       <span class="b-capsule" aria-hidden="true"></span><span class="b-texte" aria-hidden="true"><small>${hhmm(b.debut)} – ${finTexte(b.fin)}</small><b>Nouvelle</b></span>
@@ -160,7 +165,7 @@
   }
   function grille(jours) {
     const auj = aujourdhui(), mn = jours.includes(auj) ? minNow() : -99;
-    const debout = jours.length === 1 && !paysage(), compacte = debout && PLAGE.ajuste, k1 = jours[0];
+    const debout = jours.length === 1 && !paysage(), compacte = debout && H < RICHE, k1 = jours[0];
     let h = '';
     for (let i = 1; i < 24; i++) h += `${Math.abs(i * 60 - mn) < (compacte ? 22 : 14) ? '' : `<div class="heure" style="top:${i * H}px">${compacte ? String(i).padStart(2, '0') : hhmm(i * 60)}</div>`}<div class="trait-h" style="top:${i * H}px"></div>`;
     const cols = jours.map(k => {
@@ -173,11 +178,13 @@
       return `<div class="colonne${k === auj ? ' auj' : ''}" data-jour="${k}">${bandes}${trous}${blocs}${br}</div>`;
     }).join('');
     const ligne = mn < 0 ? '' : `<div class="maintenant" style="top:${mn / 60 * H}px"><span>${hhmm(mn)}</span></div>`;
-    return `<div class="grille${debout ? ' fil-jour jour-debout' : ''}${compacte ? ' compacte' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}</div><div class="bas-espace"></div>`;
+    const bulle = debout && U.brouillon && U.brouillon.bulle && U.brouillon.k === k1 ? vueBulle(U.brouillon) : '';
+    return `<div class="grille${debout ? ' fil-jour jour-debout' : ''}${compacte ? ' compacte' : ''}">${h}<div class="colonnes" style="--n:${jours.length}" role="group" aria-label="Grille horaire : toucher un créneau vide pour y poser une plage">${cols}</div>${ligne}${bulle}</div><div class="bas-espace"></div>`;
   }
   // Matin, après-midi, soir : des bandes douces ; une tâche « ce matin » flotte dans le plus grand creux de sa bande
   function bandesMoments(k, occ = []) {
     const fixes = duJour(k).filter(o => !o.el.flou && !S.partis[o.cle]).map(o => [o.el.debut, Math.max(o.el.fin, o.el.debut + Math.ceil(HMIN / H * 60))]);
+    if (U.brouillon && U.brouillon.k === k) fixes.push([U.brouillon.debut, U.brouillon.fin]);
     return Object.keys(CONFIG.moments).map(id => {
       const M = CONFIG.moments[id], a = Math.max(M.a, PLAGE.ajuste ? PLAGE.a * 60 : 0), b = Math.min(M.b, PLAGE.ajuste ? PLAGE.b * 60 : 1440);
       if (b - a < 60) return '';
@@ -232,9 +239,9 @@
       <div class="jour-puces" role="group" aria-label="Dans la journée et affichage">
         <div class="jp-liste">${hauts.map(o => pucePlate(o)).join('')}</div>
         <button type="button" class="loupe-jour" data-action="chercher" aria-label="Chercher" aria-keyshortcuts="/" data-focus="chercher">${ICONE.loupe}</button>
-        <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${!!U.zoomJour}" data-focus="zoom-jour">${U.zoomJour ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
+        <button type="button" class="zoom-jour" data-action="zoom-jour" aria-pressed="${zoome()}" data-focus="zoom-jour">${zoome() ? ICONE.reduire + 'Journée' : ICONE.agrandir + 'Zoom'}</button>
       </div>
-      <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour">${grille([k])}</div>
+      <div class="defile${PLAGE.ajuste ? ' ajuste' : ''}" data-defile="jour"><div class="zoom-ancre" aria-hidden="true"><span class="zoom-repere"></span><span class="mini-carte"><i></i></span></div>${grille([k])}</div>
       <button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche" data-focus="fab">${ICONE.plus}</button>
     </div>`;
   }
@@ -273,9 +280,10 @@
   // Téléphone couché, vue Jour : toute la journée tient à l'écran, sans défiler.
   // De 7 h à 23 h, élargi si une plage commence plus tôt ou finit plus tard ; la hauteur d'une heure s'y ajuste.
   const joursPaysage = () => S.vueCal === 'semaine' ? Array.from({ length: 7 }, (_, i) => decaler(lundiDe(U.date), i)) : [U.date];
-  function reglerHeure(ajuste, zoom) {
-    PLAGE.ajuste = ajuste;
-    if (!ajuste) { H = zoom || CONFIG.heure; HMIN = 44; }
+  // facteur (vue Jour debout) : 1 = la journée entière sur l'écran ; au-delà, étirée par le pincement (édition 45)
+  function reglerHeure(ajuste, facteur = 1) {
+    PLAGE.ajuste = ajuste && facteur <= 1.001;
+    if (!ajuste) { H = CONFIG.heure; HMIN = 44; }
     else {
       const jours = joursPaysage();
       const l = [].concat(...jours.map(k => duJour(k).filter(o => !o.el.flou).map(o => o.el)));
@@ -283,8 +291,9 @@
       PLAGE.a = Math.min(7, ...l.map(e => Math.floor(e.debut / 60)));
       PLAGE.b = Math.max(23, ...l.map(e => Math.ceil(e.fin / 60)));
       const dispo = PLAGE.dispo || (($('.app') || {}).clientHeight || window.innerHeight) - 66;
-      H = Math.max(12, (dispo - 14) / (PLAGE.b - PLAGE.a));
-      HMIN = paysage() ? 14 : 20;
+      PLAGE.Hfit = Math.max(12, (dispo - 14) / (PLAGE.b - PLAGE.a));
+      H = PLAGE.Hfit * facteur;
+      HMIN = paysage() ? 14 : H < RICHE ? 20 : 44;
     }
     document.documentElement.style.setProperty('--H', H + 'px');
   }

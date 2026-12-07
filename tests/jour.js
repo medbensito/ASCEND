@@ -1,4 +1,4 @@
-// Édition 44 : la vue Jour refaite (la journée entière d'un coup d'œil, bandes, blocs lisibles, chevauchements, zoom)
+// Éditions 44-45 : la vue Jour refaite (la journée entière d'un coup d'œil, bandes, blocs lisibles, chevauchements, zoom)
 const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, jour } = require('./commun');
 const _t = RegExp.prototype.test; RegExp.prototype.test = function (x) { return _t.call(this, String(x).replace(/[  ]/g, ' ')); };
 const J = '2026-12-07', cree = new Date('2026-12-05T09:00:00+01:00').getTime();
@@ -78,7 +78,7 @@ const croise = (a, b) => a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1 &&
   verifier((await axe(p, '#ecran')).length === 0, 'Accessibilité (zoom)', await axe(p, '#ecran'));
   await p.screenshot({ path: OUT + 'jour-zoom.png' });
   await toucher(p, '.grille .trou');
-  verifier(await p.locator('dialog[open]').count() === 1, 'Planifier ici ouvre la feuille d\'une nouvelle tâche');
+  verifier(await p.locator('.bulle').count() === 1 && /19:15 – 20:15/.test(await p.locator('.bulle-puces').innerText()), 'Planifier ici ouvre la bulle, sur place (édition 45)', await p.locator('.bulle-puces').innerText().catch(() => ''));
   await p.keyboard.press('Escape'); await p.clock.runFor(400);
   await toucher(p, '.zoom-jour');
   verifier(await p.locator('.grille.compacte').count() === 1, 'Retour à la journée entière');
