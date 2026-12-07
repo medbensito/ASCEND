@@ -281,6 +281,7 @@
     const a = d.action;
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
     if (a === 'recaser') return ouvrirRecaser();
+    if (a === 'planifier') return ouvrirPlanifier();
     if (a === 'derape-plus-tard') return derapePlusTard();
     if (a === 'ajouter') {
       const auj = aujourdhui(), k = U.onglet === 'calendrier' ? U.date : auj;

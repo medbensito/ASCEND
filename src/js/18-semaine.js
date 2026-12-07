@@ -86,7 +86,9 @@
           <button type="button" class="lien fort" data-ouvrir-jour="${k}" data-focus="vj${k}">Voir la journée ${ICONE.fleche}</button></div>` : ''}
       </section>`;
     }
+    const cibles = joursCibles();
     return `
+      ${cibles.length && lundiDe(cibles[0]) === lundi ? cartePlanifier() : ''}
       ${bandeauSemaine(lundi)}
       <div class="sem-heures" aria-hidden="true"><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
       <div class="sem-jours">${jours}</div>
