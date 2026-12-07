@@ -128,13 +128,13 @@
     const possibles = restent.reduce((a, o) => a + (o.el.type === 'tache' ? (prevue(o) ? valeur(o.el) : 0) : o.el.type === 'libre' || o.el.type === 'sansecran' ? CONFIG.points[o.el.type] : 0), 0)
       + habs.filter(h => !h.faits[auj]).reduce((a, h) => a + ptsHabitude(h, auj), 0);
     const ordre = l => l.filter(o => !o.fait).concat(l.filter(o => o.fait));
-    const liste = ordre(occs);
+    const liste = ordre(occs), derape = derapage(), enRetard = !derape && retards(auj).aPlacer.length;
     return `
       ${panorama()}
       <div class="acc-feuille">
-        ${carteMaintenant()}
+        ${derape ? carteDerape(derape) : carteMaintenant()}
         <section aria-labelledby="auj-titre">
-          <div class="section-tete"><h2 id="auj-titre">Itinéraire</h2><span class="note mono">${possibles ? `+${nombre(possibles)} PTS POSSIBLES` : restent.length ? pluriel(restent.length, 'étape').toUpperCase() : occs.length || habs.length ? 'TOUT EST FAIT' : 'JOURNÉE LIBRE'}</span></div>
+          <div class="section-tete"><h2 id="auj-titre">Itinéraire</h2><span class="note mono">${possibles ? `+${nombre(possibles)} PTS POSSIBLES` : restent.length ? pluriel(restent.length, 'étape').toUpperCase() : occs.length || habs.length ? 'TOUT EST FAIT' : 'JOURNÉE LIBRE'}</span>${enRetard ? `<button type="button" class="lien fort iti-recaser" data-action="recaser" data-focus="iti-recaser">${ICONE.recaser}Recaser</button>` : ''}</div>
           <div class="lignes iti-liste">
             ${liste.map((o, i) => ligneEnsuite(o, i, liste.length)).join('')}
             ${!occs.length && !habs.length ? '<p class="carte vide">Rien de prévu aujourd\'hui. Pose une étape, une habitude… ou garde la journée pour toi.</p>' : ''}
@@ -153,9 +153,10 @@
     const el = o.el, l = look(el);
     const quand = el.type === 'evenement' && el.flou ? 'Journée' : el.flou ? (el.moment ? CONFIG.moments[el.moment].nom : 'Libre') : hhmm(el.debut);
     const pts = el.type === 'tache' ? (o.fait ? (S.payes[o.cle] && S.payes[o.cle].pts ? `+${S.payes[o.cle].pts}` : '') : prevue(o) ? `+${valeur(el)}` : '0 pt') : el.type === 'evenement' ? '' : `+${CONFIG.points[el.type]}`;
-    const details = [el.type === 'evenement' ? 'Événement' : l.nom, el.flou && !(el.type === 'evenement') ? duree(el.fin - el.debut) : !el.flou ? duree(el.fin - el.debut) : '', pts].filter(Boolean).join(' · ');
+    const retard = el.type === 'tache' && !o.fait && !el.flou && !S.partis[o.cle] && o.k === aujourdhui() && el.fin <= minNow();
+    const details = [retard ? `En retard de ${duree(minNow() - el.debut)}` : '', el.type === 'evenement' ? 'Événement' : l.nom, el.flou && !(el.type === 'evenement') ? duree(el.fin - el.debut) : !el.flou ? duree(el.fin - el.debut) : '', pts].filter(Boolean).join(' · ');
     const coche = el.type === 'tache' ? rondCoche(o.cle, o.fait, `${el.titre} : ${o.fait ? 'faite' : 'à faire'}`, 'data-cocher') : '<span class="sans-case" aria-hidden="true"></span>';
-    return `<div class="carte ligne iti ${el.type}${o.fait ? ' faite' : ''}${i === 0 ? ' premier' : ''}${i === (n || 1) - 1 ? ' dernier' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
+    return `<div class="carte ligne iti ${el.type}${o.fait ? ' faite' : ''}${retard ? ' retard' : ''}${i === 0 ? ' premier' : ''}${i === (n || 1) - 1 ? ' dernier' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
       <span class="iti-heure mono" aria-hidden="true">${quand}</span><span class="iti-noeud" aria-hidden="true"><i></i></span>
       <button type="button" class="ouvrir" data-ouvrir="${o.cle}" aria-label="${esc(description(o))}" data-focus="o${o.cle}">
         <span class="quoi" aria-hidden="true"><b>${esc(el.titre)}</b><small>${esc(details)}</small></span></button>${coche}</div>`;

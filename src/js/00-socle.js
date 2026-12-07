@@ -2,7 +2,7 @@
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 41;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 42;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -93,7 +93,7 @@
     minuteur: null,            // { phase: 'travail' | 'pause' | 'pret', fin, reste, cle, cat, titre, cycle, debut }
     reglages: { plafond: 9 * 60, travail: 25, pause: 5 },
     meilleureSerie: 0, meilleureSansEcran: 0,
-    priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
+    priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], derapeVu: null, recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
     enCours: null,                              // la tâche commencée (« Je commence ») : { cle, debut }
     look: null, niveauMax: 0, niveauFete: 0,   // look choisi (null = celui du niveau), plus haut niveau atteint, dernier niveau fêté
     onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'ascension', periode: 30,
@@ -162,6 +162,7 @@
     if (S.focus.length > 3000) S.focus = S.focus.slice(-3000);
     if (!S.depuis) S.depuis = aujourdhui();
     if (!['ascension', 'habitudes', 'long'].includes(S.vueObj)) S.vueObj = 'ascension';
+    if (!(estObjet(S.derapeVu) && S.derapeVu.jour === aujourdhui() && Array.isArray(S.derapeVu.cles))) S.derapeVu = null;
     nettoyerAscension();
   }
   let erreurStockage = false;

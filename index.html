@@ -2250,6 +2250,69 @@ dialog.feuille { background: #f6f5f9; }
 .sem-nom small { white-space: nowrap; font-size: 15px; }
 .ruban.vide { font-family: var(--police); font-weight: 500; font-size: 14px; }
 .rond-coche { border-color: rgba(22, 21, 28, .45); }
+/* ===== Édition 42 : Ma journée a dérapé, Recaser la suite ===== */
+.carte.derape { padding: 16px; display: flex; flex-direction: column; gap: 10px; border-radius: 28px; background: linear-gradient(140deg, rgba(255, 214, 160, .6), rgba(255, 255, 255, .8) 60%) !important; animation: dr-respire 3s ease-in-out 1s infinite; }
+@keyframes dr-respire { 0%, 100% { box-shadow: 0 12px 32px rgba(255, 125, 92, .16); } 50% { box-shadow: 0 16px 40px rgba(255, 125, 92, .34); } }
+.dr-haut { display: flex; align-items: center; gap: 14px; }
+.dr-ic { flex: none; width: 50px; height: 50px; border-radius: 17px; background: linear-gradient(145deg, #ffc56b, #ff7d5c); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 22px rgba(255, 125, 92, .35); }
+.dr-ic svg { width: 24px; height: 24px; }
+.dr-haut small { display: block; font-size: 12.5px; font-weight: 650; color: #a63f12; }
+.dr-haut h2 { margin: 0; font-family: var(--serif); font-size: 22px; letter-spacing: -.02em; }
+.carte.derape > p { margin: 0; font-size: 14px; line-height: 1.45; color: #4a475a; }
+.dr-boutons { display: flex; align-items: center; gap: 6px; }
+.dr-boutons .bouton { width: auto; min-height: 48px; padding: 0 18px 0 8px; gap: 10px; display: inline-flex; align-items: center; background: #16151c; color: #fff; }
+.prisme-rond { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 200deg, #ff6b8b, #ffb547, #5ee0c0, #7b6bff, #ff6b8b); color: #fff; }
+.prisme-rond svg { width: 16px; height: 16px; }
+.dr-boutons .lien { min-height: 48px; padding: 0 12px; }
+.iti-recaser { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-left: 8px; color: #a63f12; }
+.iti-recaser svg { width: 15px; height: 15px; }
+.acc-feuille .section-tete { align-items: center; }
+.iti.retard .quoi small { color: #a63f12; font-weight: 600; }
+.iti.retard .iti-noeud i { background: #ff7d5c; }
+.pano-retard { transform-box: fill-box; transform-origin: center; animation: pano-retard 1.6s ease-in-out infinite; }
+@keyframes pano-retard { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+
+/* La feuille */
+#recaser .f-corps { display: flex; flex-direction: column; gap: 12px; }
+.rc-sur { margin: 0; padding: 0 4px; font-size: 13.5px; font-weight: 550; color: #3d3a52; }
+.rc-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rc-modes button { min-height: 44px; font-size: 14px; }
+.rc-modes button[aria-checked="true"] { background: #16151c; color: #fff; font-weight: 650; }
+.rc-explique { margin: 0; padding: 0 4px; font-size: 13.5px; line-height: 1.4; color: #4a475a; }
+.rc-rail { position: relative; height: 128px; flex-shrink: 0; border-radius: 24px; overflow: hidden; background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 12px 32px rgba(70, 50, 140, .08); }
+.rc-rail svg { display: block; width: 100%; height: 120px; }
+.rc-puce { position: absolute; top: 10px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 11px; font-weight: 650; display: flex; align-items: center; }
+.rc-puce.retard { left: 10px; background: rgba(255, 125, 92, .14); color: #a63f12; }
+.rc-puce.destin { right: 10px; background: rgba(123, 107, 255, .14); color: #4b3cc4; }
+.rc-heures { position: absolute; left: 0; right: 0; bottom: 8px; height: 12px; }
+.rc-heures span { position: absolute; transform: translateX(-50%); font-size: 10.5px; font-weight: 550; color: #6e6c7c; }
+.rc-vole { stroke-dasharray: 400; animation: rc-vole 1s cubic-bezier(.4, 0, .2, 1) .15s both; }
+.rc-pose { transform-box: fill-box; transform-origin: center; animation: rc-pose .5s cubic-bezier(.2, 1.3, .3, 1) .6s both; }
+@keyframes rc-vole { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes rc-pose { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
+.rc-liste { padding: 2px 14px; }
+.rc-ligne { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(22, 21, 28, .07); transition: opacity .2s; }
+.rc-ligne:first-child { border-top: 0; }
+.rc-ligne.off { opacity: .45; }
+.rc-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 45%, #fff), var(--c)); }
+.rc-quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rc-l1 { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+.rc-l1 b { font-size: 14.5px; font-weight: 650; }
+.rc-l1 s { font-size: 12.5px; color: #6e6c7c; }
+.rc-l1 .rc-apres { font-family: var(--serif); font-size: 15px; color: #4b3cc4; }
+.rc-l1 .rc-apres.doux { color: #6e6c7c; }
+.rc-quoi small { font-size: 12.5px; color: #5d5b6b; }
+.rc-ligne .rond-coche { flex: none; }
+.rc-reste { margin: 0; padding: 10px 14px; border-radius: 16px; background: rgba(123, 107, 255, .1); font-size: 12.5px; line-height: 1.45; color: #3d3a52; }
+.rc-reste.alerte { background: rgba(255, 125, 92, .14); color: #7a2e0c; }
+#recaser .f-pied { display: flex; flex-direction: column; gap: 8px; }
+.rc-resume { margin: 0; text-align: center; font-size: 13px; color: #5d5b6b; }
+.rc-boutons { display: flex; gap: 10px; }
+.rc-boutons .bouton.secondaire { flex: none; width: auto; padding: 0 20px; }
+.rc-boutons .bouton:not(.secondaire) { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .carte.derape, .pano-retard, .rc-vole, .rc-pose { animation: none !important; } }
+.rc-boutons .bouton { white-space: nowrap; font-size: 15px; }
+.rc-boutons .bouton.secondaire { padding: 0 16px; }
 
 </style>
 </head>
@@ -2288,6 +2351,8 @@ dialog.feuille { background: #f6f5f9; }
   <p class="f-msg" role="status" aria-live="polite"></p>
   <div class="f-corps" id="n-corps"></div>
 </dialog>
+
+<dialog class="feuille haute page" id="recaser" aria-labelledby="rc-titre"></dialog>
 
 <dialog id="fete" aria-labelledby="fe-titre" aria-describedby="fe-texte"><div class="fe-corps" id="fe-corps"></div></dialog>
 
@@ -2395,7 +2460,7 @@ dialog.feuille { background: #f6f5f9; }
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 41;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 42;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -2486,7 +2551,7 @@ dialog.feuille { background: #f6f5f9; }
     minuteur: null,            // { phase: 'travail' | 'pause' | 'pret', fin, reste, cle, cat, titre, cycle, debut }
     reglages: { plafond: 9 * 60, travail: 25, pause: 5 },
     meilleureSerie: 0, meilleureSansEcran: 0,
-    priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
+    priorites: {}, bilanVu: null, partis: {}, difficiles: {}, vu: null, identites: [], aCaser: [], derapeVu: null, recompenses: [], achats: [], energie: {}, reflexions: {}, conseilsVus: {},
     enCours: null,                              // la tâche commencée (« Je commence ») : { cle, debut }
     look: null, niveauMax: 0, niveauFete: 0,   // look choisi (null = celui du niveau), plus haut niveau atteint, dernier niveau fêté
     onglet: 'accueil', vueCal: 'semaine', semaineVue: true, vueObj: 'ascension', periode: 30,
@@ -2555,6 +2620,7 @@ dialog.feuille { background: #f6f5f9; }
     if (S.focus.length > 3000) S.focus = S.focus.slice(-3000);
     if (!S.depuis) S.depuis = aujourdhui();
     if (!['ascension', 'habitudes', 'long'].includes(S.vueObj)) S.vueObj = 'ascension';
+    if (!(estObjet(S.derapeVu) && S.derapeVu.jour === aujourdhui() && Array.isArray(S.derapeVu.cles))) S.derapeVu = null;
     nettoyerAscension();
   }
   let erreurStockage = false;
@@ -3100,6 +3166,7 @@ dialog.feuille { background: #f6f5f9; }
     progression: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.3"/><rect x="10" y="8.5" width="4" height="11.5" rx="1.3"/><rect x="16" y="4" width="4" height="16" rx="1.3"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     coche: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3 3L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    recaser: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>',
     croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     effacer: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#0d0d0f" stroke-width="2.4" stroke-linecap="round"/></svg>',
     droite: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -3304,13 +3371,13 @@ dialog.feuille { background: #f6f5f9; }
     const possibles = restent.reduce((a, o) => a + (o.el.type === 'tache' ? (prevue(o) ? valeur(o.el) : 0) : o.el.type === 'libre' || o.el.type === 'sansecran' ? CONFIG.points[o.el.type] : 0), 0)
       + habs.filter(h => !h.faits[auj]).reduce((a, h) => a + ptsHabitude(h, auj), 0);
     const ordre = l => l.filter(o => !o.fait).concat(l.filter(o => o.fait));
-    const liste = ordre(occs);
+    const liste = ordre(occs), derape = derapage(), enRetard = !derape && retards(auj).aPlacer.length;
     return `
       ${panorama()}
       <div class="acc-feuille">
-        ${carteMaintenant()}
+        ${derape ? carteDerape(derape) : carteMaintenant()}
         <section aria-labelledby="auj-titre">
-          <div class="section-tete"><h2 id="auj-titre">Itinéraire</h2><span class="note mono">${possibles ? `+${nombre(possibles)} PTS POSSIBLES` : restent.length ? pluriel(restent.length, 'étape').toUpperCase() : occs.length || habs.length ? 'TOUT EST FAIT' : 'JOURNÉE LIBRE'}</span></div>
+          <div class="section-tete"><h2 id="auj-titre">Itinéraire</h2><span class="note mono">${possibles ? `+${nombre(possibles)} PTS POSSIBLES` : restent.length ? pluriel(restent.length, 'étape').toUpperCase() : occs.length || habs.length ? 'TOUT EST FAIT' : 'JOURNÉE LIBRE'}</span>${enRetard ? `<button type="button" class="lien fort iti-recaser" data-action="recaser" data-focus="iti-recaser">${ICONE.recaser}Recaser</button>` : ''}</div>
           <div class="lignes iti-liste">
             ${liste.map((o, i) => ligneEnsuite(o, i, liste.length)).join('')}
             ${!occs.length && !habs.length ? '<p class="carte vide">Rien de prévu aujourd\'hui. Pose une étape, une habitude… ou garde la journée pour toi.</p>' : ''}
@@ -3329,9 +3396,10 @@ dialog.feuille { background: #f6f5f9; }
     const el = o.el, l = look(el);
     const quand = el.type === 'evenement' && el.flou ? 'Journée' : el.flou ? (el.moment ? CONFIG.moments[el.moment].nom : 'Libre') : hhmm(el.debut);
     const pts = el.type === 'tache' ? (o.fait ? (S.payes[o.cle] && S.payes[o.cle].pts ? `+${S.payes[o.cle].pts}` : '') : prevue(o) ? `+${valeur(el)}` : '0 pt') : el.type === 'evenement' ? '' : `+${CONFIG.points[el.type]}`;
-    const details = [el.type === 'evenement' ? 'Événement' : l.nom, el.flou && !(el.type === 'evenement') ? duree(el.fin - el.debut) : !el.flou ? duree(el.fin - el.debut) : '', pts].filter(Boolean).join(' · ');
+    const retard = el.type === 'tache' && !o.fait && !el.flou && !S.partis[o.cle] && o.k === aujourdhui() && el.fin <= minNow();
+    const details = [retard ? `En retard de ${duree(minNow() - el.debut)}` : '', el.type === 'evenement' ? 'Événement' : l.nom, el.flou && !(el.type === 'evenement') ? duree(el.fin - el.debut) : !el.flou ? duree(el.fin - el.debut) : '', pts].filter(Boolean).join(' · ');
     const coche = el.type === 'tache' ? rondCoche(o.cle, o.fait, `${el.titre} : ${o.fait ? 'faite' : 'à faire'}`, 'data-cocher') : '<span class="sans-case" aria-hidden="true"></span>';
-    return `<div class="carte ligne iti ${el.type}${o.fait ? ' faite' : ''}${i === 0 ? ' premier' : ''}${i === (n || 1) - 1 ? ' dernier' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
+    return `<div class="carte ligne iti ${el.type}${o.fait ? ' faite' : ''}${retard ? ' retard' : ''}${i === 0 ? ' premier' : ''}${i === (n || 1) - 1 ? ' dernier' : ''}${U.repere === o.cle ? ' repere' : ''}" style="--c:${l.couleur}"${el.type === 'tache' ? ` data-glisse="${o.cle}"` : ''}>
       <span class="iti-heure mono" aria-hidden="true">${quand}</span><span class="iti-noeud" aria-hidden="true"><i></i></span>
       <button type="button" class="ouvrir" data-ouvrir="${o.cle}" aria-label="${esc(description(o))}" data-focus="o${o.cle}">
         <span class="quoi" aria-hidden="true"><b>${esc(el.titre)}</b><small>${esc(details)}</small></span></button>${coche}</div>`;
@@ -6377,7 +6445,8 @@ dialog.feuille { background: #f6f5f9; }
       const pose = U.panoVu ? '' : ` style="animation-delay:${(.9 + i * .07).toFixed(2)}s"`;
       if (el.type === 'evenement') return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" fill="${L.pres[0]}" stroke="#e6e9f2" stroke-width="2" stroke-dasharray="2 2.5"${pose}/>`;
       if (o.fait || (el.type !== 'tache' && el.fin <= now && S.payes[o.cle])) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.5" fill="#ffffff" stroke="${lk.couleur}" stroke-width="2"${pose}/>`;
-      if (el.fin <= now) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${L.pres[1]}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"${pose}/>`;   // passée sans être faite
+      if (el.fin <= now && el.type === 'tache' && !S.partis[o.cle]) return `<g class="pano-pose"${pose}><circle class="pano-retard" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4.5" fill="#ff7d5c" stroke="#ffffff" stroke-width="2"/></g>`;   // en retard : orange, il bat
+      if (el.fin <= now) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${L.pres[1]}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"${pose}/>`;   // passée, laissée partir
       return `<g class="pano-pose"${pose}><path d="M${x.toFixed(1)} ${yy.toFixed(1)}V${(yy - 20).toFixed(1)}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${(yy - 20).toFixed(1)}l11 3.5l-11 3.5Z" fill="${lk.couleur}"/><circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${lk.couleur}" stroke="#ffffff" stroke-width="2"/></g>`;
     }).join('');
     const prochain = reperes.find(o => !o.fait && o.el.debut > now && (o.el.type === 'tache' || o.el.type === 'evenement') && PX(o.el.debut / 60) < 372);
@@ -6598,6 +6667,225 @@ dialog.feuille { background: #f6f5f9; }
     </svg>${etiquette}`;
   }
   window.__comprendre = comprendre;          // pour les tests automatiques
+  // ---------- Ma journée a dérapé (édition 42) ----------
+  // Une étape à heure fixe est passée sans être faite, ou l'étape commencée déborde : l'accueil le dit,
+  // et « Recaser la suite » propose trois façons (au mieux, tout décaler, alléger). Rien ne bouge sans validation ;
+  // les rendez-vous et les moments pour soi ne bougent jamais ; chaque changement se décoche.
+  const FIN_TACHES = 23 * 60;                                   // on ne place pas de tâche au-delà de 23 h
+  const RCS = { mode: 'mieux', plan: null, decoches: {} };
+  const etET = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
+  const quart = m => Math.ceil(m / 15) * 15;
+
+  function retards(k = aujourdhui(), now = minNow()) {
+    const e = enCours();
+    const occs = duJour(k).filter(o => o.el.type === 'tache' && !o.el.flou && !o.fait && !S.partis[o.cle] && !(e && e.o.cle === o.cle));
+    const passes = occs.filter(o => o.el.fin <= now);
+    const deborde = e && !e.o.el.flou && now > e.o.el.fin + 20 ? e.o : null;
+    const bouscules = deborde ? occs.filter(o => o.el.fin > now && o.el.debut < now + 15) : [];
+    return { passes, deborde, bouscules, aPlacer: passes.concat(bouscules).sort((a, b) => a.el.debut - b.el.debut) };
+  }
+  // Ce qui déclenche la carte de l'accueil (sauf si « Plus tard » a déjà été touché pour ces étapes)
+  function derapage() {
+    const k = aujourdhui(), r = retards(k);
+    if (!r.aPlacer.length) return null;
+    const vu = S.derapeVu && S.derapeVu.jour === k ? S.derapeVu.cles : [];
+    return r.aPlacer.every(o => vu.includes(o.cle)) ? null : r;
+  }
+  function carteDerape(r) {
+    const now = minNow(), n = r.aPlacer.length, noms = r.passes.map(o => o.el.titre);
+    const texte = r.passes.length ? `${etET(noms.map(t => `« ${t} »`))} ${r.passes.length > 1 ? 'sont passées' : 'est passée'}. Je peux recaser la suite sans toucher à tes rendez-vous.`
+      : `« ${r.deborde.el.titre} » déborde : la suite est bousculée. Je peux la recaser sans toucher à tes rendez-vous.`;
+    return `<section class="carte derape" aria-labelledby="dr-titre">
+      <div class="dr-haut"><span class="dr-ic" aria-hidden="true">${ICONE.recaser}</span>
+        <span><small>${hhmm(now)} · ${r.passes.length ? pluriel(r.passes.length, 'étape') + ' en retard' : 'ça déborde'}</small><h2 id="dr-titre">Ta journée a dérapé</h2></span></div>
+      <p>${esc(texte)}</p>
+      <div class="dr-boutons"><button type="button" class="bouton" data-action="recaser" data-focus="recaser"><span class="prisme-rond" aria-hidden="true">${ICONE.recaser}</span>Recaser la suite</button>
+        <button type="button" class="lien fort" data-action="derape-plus-tard" data-focus="plus-tard">Plus tard</button></div></section>`;
+  }
+  function derapePlusTard() {
+    const k = aujourdhui(), r = retards(k);
+    S.derapeVu = { jour: k, cles: r.aPlacer.map(o => o.cle) };
+    sauver(); U.garderDefilement = true; render();
+    dire('D\'accord. Le bouton « Recaser » reste dans ton itinéraire.');
+  }
+
+  // ----- Les créneaux -----
+  const chevauche = (a, b, l) => l.some(([x, y]) => a < y && b > x);
+  function premierLibre(d, depuis, jusqua, occupes) {
+    for (let t = quart(depuis); t + d <= jusqua; t += 15) {
+      const gene = occupes.find(([x, y]) => t < y && t + d > x);
+      if (!gene) return t;
+      t = quart(gene[1]) - 15;
+    }
+    return null;
+  }
+  // Ce qui occupe une journée et ne bouge pas : rendez-vous, moments pour soi, étapes à heure fixe (sauf celles qu'on déplace)
+  function occupesDu(k, sauf) {
+    return duJour(k).filter(o => !o.el.flou && !sauf.includes(o.cle) && !S.partis[o.cle] && !(o.el.type === 'tache' && o.fait)).map(o => [o.el.debut, o.el.fin]);
+  }
+  // Demain : à la même heure si c'est libre, sinon le premier créneau libre entre 8 h et 22 h, sans dépasser le plafond
+  function placeDemain(o, d, ajouts) {
+    const k = decaler(aujourdhui(), 1), occ = occupesDu(k, []).concat(ajouts[k] || []);
+    const charge = minutesPrevues(k) + (ajouts[k] || []).reduce((t, [a, b]) => t + b - a, 0);
+    if (charge + d > S.reglages.plafond) return null;
+    const meme = !chevauche(o.el.debut, o.el.debut + d, occ) && o.el.debut >= 7 * 60 && o.el.debut + d <= 22 * 60 ? o.el.debut : null;
+    const t = meme != null ? meme : premierLibre(d, 8 * 60, 22 * 60, occ);
+    if (t == null) return null;
+    (ajouts[k] = ajouts[k] || []).push([t, t + d]);
+    return { k, debut: t, fin: t + d };
+  }
+
+  // ----- Les trois façons -----
+  function planRecaser(mode) {
+    const k = aujourdhui(), now = minNow(), r = retards(k, now), e = enCours();
+    const depart = quart(now + 10), aBouger = r.aPlacer.map(o => o.cle);
+    const occupes = occupesDu(k, aBouger.concat(e ? [e.o.cle] : []));
+    if (e) occupes.push([e.o.el.debut, Math.max(e.o.el.fin, now + 15)]);
+    const changes = [], ajouts = {};
+    const dePlace = o => o.el.fin - o.el.debut;
+    const versDemainOuCaser = (o, pourquoiDemain) => {
+      const p = placeDemain(o, dePlace(o), ajouts);
+      if (p) changes.push({ o, genre: 'demain', k: p.k, debut: p.debut, fin: p.fin, pourquoi: pourquoiDemain });
+      else changes.push({ o, genre: 'caser', pourquoi: 'Ni aujourd\'hui ni demain : je la mets à caser' });
+    };
+    let alerte = null;
+    if (mode === 'mieux') {
+      r.aPlacer.forEach((o, i) => {
+        const d = dePlace(o), t = premierLibre(d, depart, FIN_TACHES, occupes);
+        if (t != null) { occupes.push([t, t + d]); changes.push({ o, genre: 'deplacer', k, debut: t, fin: t + d, pourquoi: i && changes.some(c => c.genre === 'deplacer') ? 'Le créneau libre suivant' : 'Le premier créneau libre' }); }
+        else versDemainOuCaser(o, `Plus de place pour ${duree(d)} d'affilée aujourd'hui`);
+      });
+    } else if (mode === 'decaler') {
+      const fixes = duJour(k).filter(o => !o.el.flou && !S.partis[o.cle] && (o.el.type !== 'tache' || (!o.fait && o.el.debut < now && o.el.fin > now && !aBouger.includes(o.cle)))).map(o => [o.el.debut, o.el.fin]);
+      if (e) fixes.push([e.o.el.debut, Math.max(e.o.el.fin, now + 15)]);
+      const suite = duJour(k).filter(o => o.el.type === 'tache' && !o.el.flou && !o.fait && !S.partis[o.cle] && !(e && e.o.cle === o.cle) && !aBouger.includes(o.cle) && o.el.debut >= now);
+      let curseur = depart, bloc = null, pire = null;
+      r.aPlacer.concat(suite).forEach(o => {
+        const d = dePlace(o);
+        let t = Math.max(curseur, aBouger.includes(o.cle) ? depart : o.el.debut);
+        for (let g = 0; g < 20; g++) { const gene = fixes.find(([x, y]) => t < y && t + d > x); if (!gene) break; t = gene[1]; }
+        if (t + d > 24 * 60) { versDemainOuCaser(o, 'Ne tient plus aujourd\'hui'); return; }
+        if (t !== o.el.debut) changes.push({ o, genre: 'deplacer', k, debut: t, fin: t + d, pourquoi: changes.length ? 'Juste après' : 'Dans l\'ordre prévu' });
+        // Les enchaînements sans pause
+        if (bloc && t - bloc[1] < 15) bloc[1] = t + d; else bloc = [t, t + d];
+        if (!pire || bloc[1] - bloc[0] > pire[1] - pire[0]) pire = bloc.slice();
+        curseur = t + d;
+      });
+      if (pire && pire[1] - pire[0] >= 3 * 60) alerte = `Attention : pas une minute de pause de ${hhmm(pire[0])} à ${finTexte(pire[1])}. « Au mieux » t'en laisse.`;
+    } else {
+      r.aPlacer.forEach(o => {
+        const d = dePlace(o), t = d <= 60 ? premierLibre(d, depart, FIN_TACHES, occupes) : null;
+        if (t != null) { occupes.push([t, t + d]); changes.push({ o, genre: 'deplacer', k, debut: t, fin: t + d, pourquoi: 'Le premier créneau libre' }); }
+        else changes.push({ o, genre: 'caser', pourquoi: 'Je te la reproposerai en planifiant ta semaine' });
+      });
+      const reste = duJour(k).filter(o => o.el.type === 'tache' && !o.el.flou && !o.fait && !S.partis[o.cle] && !aBouger.includes(o.cle) && o.el.debut >= now && !(e && e.o.cle === o.cle));
+      const charge = reste.reduce((t, o) => t + dePlace(o), 0) + changes.filter(c => c.genre === 'deplacer').reduce((t, c) => t + c.fin - c.debut, 0);
+      if (reste.length && charge > 2 * 60) {
+        const moins = reste.slice().sort((a, b) => valeur(a.el) - valeur(b.el) || dePlace(b) - dePlace(a))[0];
+        changes.push({ o: moins, genre: 'partir', pourquoi: 'Tu finis plus tôt ce soir, sans regret' });
+      }
+    }
+    // Ce qui ne bouge pas, et le bilan de la suite
+    const bouge = changes.map(c => c.o.cle);
+    const gardes = duJour(k).filter(o => !o.el.flou && o.el.debut >= now && !bouge.includes(o.cle) && !S.partis[o.cle] && !(o.el.type === 'tache' && o.fait));
+    const suiteFinale = gardes.filter(o => o.el.type !== 'evenement').map(o => [o.el.debut, o.el.fin]).concat(changes.filter(c => c.genre === 'deplacer').map(c => [c.debut, c.fin]));
+    const finJour = suiteFinale.concat(gardes.map(o => [o.el.debut, o.el.fin])).reduce((m, [, b]) => Math.max(m, b), now);
+    const prevu = gardes.filter(o => o.el.type === 'tache').reduce((t, o) => t + dePlace(o), 0) + changes.filter(c => c.genre === 'deplacer').reduce((t, c) => t + c.fin - c.debut, 0);
+    return { mode, changes, gardes, alerte, finJour, prevu, k };
+  }
+
+  // ----- La feuille « Recaser la suite » -----
+  const RCD = $('#recaser');
+  function ouvrirRecaser() {
+    RCS.mode = 'mieux'; RCS.decoches = {};
+    renderRecaser();
+    RCD.showModal();
+    const b = RCD.querySelector('[data-rc-mode][aria-checked="true"]'); if (b) b.focus();
+  }
+  const heureCourte = m => `${Math.floor(m / 60) % 24} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
+  function texteApres(c) {
+    if (c.genre === 'deplacer') return heureCourte(c.debut);
+    if (c.genre === 'demain') return 'Demain ' + heureCourte(c.debut);
+    return c.genre === 'caser' ? 'À caser' : 'Laisser partir';
+  }
+  function rail(P) {
+    const now = minNow(), a = Math.max(6 * 60, Math.floor(now / 60) * 60 - 60), X = m => 12 + (Math.max(a, Math.min(1440, m)) - a) / (1440 - a) * 334;
+    const pill = (d, f, c, cls = '') => `<rect class="${cls}" x="${X(d).toFixed(1)}" y="66" width="${Math.max(10, X(f) - X(d)).toFixed(1)}" height="26" rx="13" fill="${c}"/>`;
+    const actifs = P.changes.filter((c, i) => !RCS.decoches[i]);
+    const bouges = actifs.map(c => c.o.cle);
+    const gardes = duJour(P.k).filter(o => !o.el.flou && o.el.fin > a && !S.partis[o.cle] && !bouges.includes(o.cle) && !(o.el.type === 'tache' && o.fait) && !(o.el.type === 'tache' && o.el.fin <= now));
+    let svg = `<rect x="10" y="62" width="338" height="34" rx="17" fill="#16151c" fill-opacity=".05"/>`;
+    svg += `<path d="M${X(now).toFixed(1)} 36V104" stroke="#16151c" stroke-opacity=".5" stroke-dasharray="2 3"/>`;
+    gardes.forEach(o => { svg += o.el.type === 'evenement' ? `<rect x="${X(o.el.debut).toFixed(1)}" y="66" width="${Math.max(10, X(o.el.fin) - X(o.el.debut)).toFixed(1)}" height="26" rx="13" fill="#fff" stroke="#9a97ab" stroke-width="1.3" stroke-dasharray="3 3"/>` : pill(o.el.debut, o.el.fin, look(o.el).couleur); });
+    let destin = '';
+    actifs.forEach((c, i) => {
+      const o = c.o, avant = o.el.debut >= a, x0 = avant ? (X(o.el.debut) + X(o.el.fin)) / 2 : 9 + i * 5;
+      svg += avant ? `<rect x="${X(o.el.debut).toFixed(1)}" y="68" width="${Math.max(10, X(o.el.fin) - X(o.el.debut)).toFixed(1)}" height="22" rx="11" fill="none" stroke="#ff7d5c" stroke-width="1.5" stroke-dasharray="3 3"/>` : `<rect x="2" y="68" width="14" height="22" rx="7" fill="none" stroke="#ff7d5c" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+      if (c.genre === 'partir') { svg += `<path d="M${(x0 - 5).toFixed(1)} 74l10 10M${(x0 + 5).toFixed(1)} 74l-10 10" stroke="#ff7d5c" stroke-width="1.6" stroke-linecap="round"/>`; return; }
+      if (c.genre === 'deplacer') {
+        const x1 = (X(c.debut) + X(c.fin)) / 2;
+        svg += pill(c.debut, c.fin, look(o.el).couleur, 'rc-pose');
+        svg += `<path class="rc-vole" d="M${x0.toFixed(1)} 64Q${((x0 + x1) / 2).toFixed(1)} ${Math.max(8, 40 - Math.abs(x1 - x0) / 6).toFixed(1)} ${x1.toFixed(1)} 64" fill="none" stroke="url(#rc-prisme)" stroke-width="2" stroke-linecap="round"/><circle class="rc-pose" cx="${x1.toFixed(1)}" cy="64" r="3.5" fill="#7b6bff"/>`;
+      } else {
+        svg += `<path class="rc-vole" d="M${x0.toFixed(1)} 64Q180 -6 346 36" fill="none" stroke="url(#rc-prisme)" stroke-width="2" stroke-linecap="round"/><circle class="rc-pose" cx="346" cy="36" r="3.5" fill="#7b6bff"/>`;
+        destin = texteApres(c);
+      }
+    });
+    const heures = []; for (let h = Math.ceil(a / 60); h <= 22; h += 2) heures.push(`<span style="left:${(X(h * 60) / 3.58).toFixed(1)}%">${h} h</span>`);
+    return `<div class="rc-rail" aria-hidden="true"><svg viewBox="0 0 358 120" preserveAspectRatio="none"><defs><linearGradient id="rc-prisme" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b8b"/><stop offset=".35" stop-color="#ffb547"/><stop offset=".65" stop-color="#5ee0c0"/><stop offset="1" stop-color="#7b6bff"/></linearGradient></defs>${svg}</svg>
+      <span class="rc-puce retard">En retard</span>${destin ? `<span class="rc-puce destin">${esc(destin)}</span>` : ''}<div class="rc-heures">${heures.join('')}</div></div>`;
+  }
+  const EXPLIQUE = {
+    mieux: 'Je replace ce qui est en retard dans tes créneaux libres, sans toucher à tes rendez-vous ni à ton plafond.',
+    decaler: 'Tout ce qui reste glisse dans l\'ordre prévu, à la suite. Les rendez-vous restent où ils sont.',
+    alleger: 'Je garde l\'essentiel et je te propose de lâcher le reste, sans regret : c\'est aussi ça, le JOMO.'
+  };
+  function renderRecaser(focus) {
+    const P = RCS.plan = planRecaser(RCS.mode), now = minNow();
+    const actifs = P.changes.filter((c, i) => !RCS.decoches[i]).length;
+    const noms = P.gardes.slice(0, 4).map(o => `${o.el.titre} ${heureCourte(o.el.debut)}`);
+    const reste = P.alerte || (noms.length ? `${etET(noms)} ${noms.length > 1 ? 'ne bougent pas' : 'ne bouge pas'}.` : 'Rien d\'autre n\'est prévu aujourd\'hui.');
+    RCD.innerHTML = `
+      <div class="f-haut"><button type="button" class="f-icone" data-fermer aria-label="Fermer">${ICONE.croix}</button><h2 id="rc-titre">Recaser la suite</h2><span></span></div>
+      <div class="f-corps">
+        <p class="rc-sur">${esc(cap(fmt(P.k, { weekday: 'short', day: 'numeric', month: 'short' })))} · il est ${hhmm(now)}</p>
+        <div class="segments rc-modes" role="radiogroup" aria-label="Comment recaser">
+          ${[['mieux', 'Au mieux'], ['decaler', 'Tout décaler'], ['alleger', 'Alléger']].map(([m, n]) => `<button type="button" role="radio" aria-checked="${RCS.mode === m}" data-rc-mode="${m}" data-focus="rcm${m}">${n}</button>`).join('')}
+        </div>
+        <p class="rc-explique">${EXPLIQUE[RCS.mode]}</p>
+        ${rail(P)}
+        ${P.changes.length ? `<div class="carte rc-liste" role="group" aria-label="Les changements proposés">${P.changes.map((c, i) => {
+          const on = !RCS.decoches[i], o = c.o;
+          return `<div class="rc-ligne${on ? '' : ' off'}" style="--c:${look(o.el).couleur}"><span class="rc-ic" aria-hidden="true">${esc(look(o.el).icone)}</span>
+            <span class="rc-quoi"><span class="rc-l1"><b>${esc(o.el.titre)}</b><s>${heureCourte(o.el.debut)}</s><b class="rc-apres${c.genre === 'caser' || c.genre === 'partir' ? ' doux' : ''}">→ ${esc(texteApres(c))}</b></span><small>${esc(c.pourquoi)}</small></span>
+            ${rondCoche('rc' + i, on, `${o.el.titre} : ${texteApres(c)}. ${on ? 'Retenu' : 'Écarté'}`, 'data-rc-coche')}</div>`; }).join('')}</div>`
+          : '<p class="carte vide">Rien à recaser de cette façon.</p>'}
+        <p class="rc-reste${P.alerte ? ' alerte' : ''}">${esc(reste)}</p>
+      </div>
+      <div class="f-pied"><p class="rc-resume">${pluriel(actifs, 'changement')} · fin à ${heureCourte(Math.min(P.finJour, 1440))} · ${duree(P.prevu)} encore prévues</p>
+        <div class="rc-boutons"><button type="button" class="bouton secondaire" data-fermer>Annuler</button><button type="button" class="bouton" data-rc="valider"${actifs ? '' : ' disabled'}>${actifs === 1 ? 'Valider le changement' : `Valider les ${actifs} changements`}</button></div></div>`;
+    if (focus) { const f = RCD.querySelector(`[data-focus="${focus}"], [data-rc-coche="${focus}"]`); if (f) f.focus(); }
+  }
+  RCD.addEventListener('click', e => {
+    const m = e.target.closest('[data-rc-mode]');
+    if (m) { RCS.mode = m.dataset.rcMode; RCS.decoches = {}; renderRecaser('rcm' + RCS.mode); return; }
+    const c = e.target.closest('[data-rc-coche]');
+    if (c) { const i = +c.dataset.rcCoche.slice(2); RCS.decoches[i] = !RCS.decoches[i]; renderRecaser(c.dataset.rcCoche); return; }
+    if (e.target.closest('[data-rc="valider"]')) validerRecaser();
+  });
+  function validerRecaser() {
+    const P = RCS.plan, faits = P.changes.filter((c, i) => !RCS.decoches[i]);
+    if (!faits.length) return;
+    faits.forEach(c => {
+      const o = trouver(c.o.cle); if (!o) return;
+      if (c.genre === 'deplacer' || c.genre === 'demain') appliquer(o, { date: c.k, debut: c.debut, fin: c.fin }, 'une');
+      else if (c.genre === 'caser') { S.aCaser.push({ id: uid(), titre: o.el.titre, cat: o.el.cat, duree: Math.min(Math.max(o.el.fin - o.el.debut, 15), 240) }); supprimerOcc(o, 'une'); }
+      else if (c.genre === 'partir') S.partis[o.cle] = aujourdhui();
+    });
+    S.derapeVu = null;
+    sauver(); RCD.close(); U.garderDefilement = true; render();
+    dire(`Journée recasée : ${pluriel(faits.length, 'changement')}. On repart d'ici.`);
+  }
   // ---------- Rappels (notifications) ----------
   // ASCEND calcule ses rappels des 14 prochains jours et les confie au service (Worker Cloudflare de Guts, partagé),
   // qui les envoie à l'heure par Web Push. L'adresse du service est dans rappels.json.
@@ -7590,6 +7878,8 @@ dialog.feuille { background: #f6f5f9; }
     if (d.caser) return ouvrirCaser(d.caser);
     const a = d.action;
     if (a === 'remplir' && U.brouillon) return ouvrirTache(null, { date: U.brouillon.k, debut: U.brouillon.debut, fin: U.brouillon.fin });
+    if (a === 'recaser') return ouvrirRecaser();
+    if (a === 'derape-plus-tard') return derapePlusTard();
     if (a === 'ajouter') {
       const auj = aujourdhui(), k = U.onglet === 'calendrier' ? U.date : auj;
       return ouvrirTache(null, { date: k < auj ? auj : k });

@@ -71,7 +71,8 @@
       const pose = U.panoVu ? '' : ` style="animation-delay:${(.9 + i * .07).toFixed(2)}s"`;
       if (el.type === 'evenement') return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" fill="${L.pres[0]}" stroke="#e6e9f2" stroke-width="2" stroke-dasharray="2 2.5"${pose}/>`;
       if (o.fait || (el.type !== 'tache' && el.fin <= now && S.payes[o.cle])) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.5" fill="#ffffff" stroke="${lk.couleur}" stroke-width="2"${pose}/>`;
-      if (el.fin <= now) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${L.pres[1]}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"${pose}/>`;   // passée sans être faite
+      if (el.fin <= now && el.type === 'tache' && !S.partis[o.cle]) return `<g class="pano-pose"${pose}><circle class="pano-retard" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4.5" fill="#ff7d5c" stroke="#ffffff" stroke-width="2"/></g>`;   // en retard : orange, il bat
+      if (el.fin <= now) return `<circle class="pano-pose" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${L.pres[1]}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"${pose}/>`;   // passée, laissée partir
       return `<g class="pano-pose"${pose}><path d="M${x.toFixed(1)} ${yy.toFixed(1)}V${(yy - 20).toFixed(1)}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${(yy - 20).toFixed(1)}l11 3.5l-11 3.5Z" fill="${lk.couleur}"/><circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${lk.couleur}" stroke="#ffffff" stroke-width="2"/></g>`;
     }).join('');
     const prochain = reperes.find(o => !o.fait && o.el.debut > now && (o.el.type === 'tache' || o.el.type === 'evenement') && PX(o.el.debut / 60) < 372);

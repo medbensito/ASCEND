@@ -79,7 +79,9 @@ async function cocher(p, cle) { await toucher(p, `[data-cocher="${cle}"]`); }
   await p.context().close();
   // Démarrer une tâche : carte « En cours » et segment ambre
   p = await ouvrir(b, heure('14:40'), etat());
-  verifier(await p.locator('[data-action="commencer"]').count() === 1, 'Carte Ensuite avec Je commence');
+  verifier(await p.locator('.carte.derape').count() === 1, '14 h 40 : Réveil et Deep work en retard, la carte « Ta journée a dérapé » passe devant');
+  await toucher(p, '[data-action="derape-plus-tard"]');
+  verifier(await p.locator('[data-action="commencer"]').count() === 1, 'Après « Plus tard » : carte Ensuite avec Je commence');
   await toucher(p, '[data-action="commencer"]');
   verifier(await p.locator('[data-action="terminer"]').count() === 1, 'En cours : bouton Terminé');
   verifier(await p.locator('.pano-segment[stroke="#ffb547"]').count() === 1, 'Segment ambre sur la crête');
