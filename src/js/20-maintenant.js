@@ -22,7 +22,7 @@
       <section class="carte-une" aria-labelledby="m-titre">
         <h1 id="m-titre"${long ? ' class="long"' : ''}>${esc(c.nom)}</h1>
         <p class="raison">${esc(raison(j, c))}</p>
-        <div class="pas"><span class="pas-tag">${mini ? 'Version mini' : 'Premier pas · 2 min'}</span><span class="pas-texte">${esc(mini ? c.mini : c.pas)}</span></div>
+        ${mini || c.pas ? `<div class="pas"><span class="pas-tag">${mini ? 'Version mini' : 'Premier pas · 2 min'}</span><span class="pas-texte">${esc(mini ? c.mini : c.pas)}</span></div>` : ''}
         <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets${c.duree && !mini ? `<span class="b-duree">${dureeTexte(c.duree)}</span>` : ''} ${ICONE.fleche}</button>
         <div class="sorties">
           <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur<small>plus petit</small></button>
@@ -124,7 +124,7 @@
   // Les champs d'une chose (le matin, ou en cours de journée)
   function champsChose() {
     return `<label class="champ">Une chose<input id="c-nom" maxlength="60" placeholder="Ex. : 1 h sur mon projet" autocomplete="off"></label>
-      <label class="champ">Son premier pas, 2 minutes<input id="c-pas" maxlength="140" placeholder="Ex. : ouvrir le document" autocomplete="off"></label>
+      <label class="champ">Son premier pas, si tu veux<input id="c-pas" maxlength="140" placeholder="Ex. : ouvrir le document (2 minutes)" autocomplete="off"></label>
       <div class="deux-champs"><label class="champ">Heure<input id="c-heure" type="time"></label>
         <label class="champ">Durée<select id="c-duree"><option value="">Aucune</option>${DUREES.map(m => `<option value="${m}">${dureeTexte(m)}</option>`).join('')}</select></label></div>
       <label class="champ">Version mini<input id="c-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"></label>`;
@@ -133,7 +133,6 @@
     const nom = $('#c-nom', r).value.trim(), pas = $('#c-pas', r).value.trim();
     const err = $('#f-erreur', r) || $('#m-erreur', r);
     if (!nom) { err.textContent = 'Donne un nom à cette chose.'; $('#c-nom', r).focus(); return null; }
-    if (!pas) { err.textContent = 'Écris son premier pas : ce que tu fais dans les 2 premières minutes.'; $('#c-pas', r).focus(); return null; }
     err.textContent = '';
     return { id: id(), nom, pas, heure: versMin($('#c-heure', r).value), duree: Number($('#c-duree', r).value) || null, mini: $('#c-mini', r).value.trim(), etat: null, reports: 0 };
   }
@@ -156,7 +155,7 @@
     MN.innerHTML = `<div class="p-cadre">
       <div class="p-haut"><button type="button" class="rond" data-m="arreter" aria-label="Arrêter et revenir">${ICONE.croix}</button><span>Concentration</span></div>
       <h2 class="p-titre" id="mn-titre">${esc(c.nom)}</h2>
-      <p class="mn-pas"><b>${mini ? 'Version mini' : 'Premier pas'}</b> · ${esc(mini ? c.mini : c.pas)}</p>
+      ${mini || c.pas ? `<p class="mn-pas"><b>${mini ? 'Version mini' : 'Premier pas'}</b> · ${esc(mini ? c.mini : c.pas)}</p>` : ''}
       <p class="mn-temps" id="mn-temps" role="timer" aria-label="${U.mnDuree ? 'Temps restant' : 'Temps écoulé'}">0:00</p>
       ${U.mnDuree ? `<p class="mn-duree" id="mn-duree">sur ${dureeTexte(c.duree)}</p>` : ''}
       <div class="p-bas">

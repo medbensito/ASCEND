@@ -3,7 +3,7 @@
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 8;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 9;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const DUREES = [10, 15, 20, 30, 45, 60, 90, 120, 180];   // la durée d'une chose, en minutes, si on veut un minuteur

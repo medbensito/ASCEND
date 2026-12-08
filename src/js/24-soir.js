@@ -19,7 +19,7 @@
       <p class="e-sous">${bilan}</p>
       ${j.choses.length ? `<ul class="s-liste">${[...f, ...restes].map(ligne).join('')}</ul>` : ''}
       <div class="demain">${d ? `<button type="button" class="demain-carte" data-a="demain"><h2>Demain, ${esc(d.nom.charAt(0).toLowerCase() + d.nom.slice(1))}${d.heure != null ? ` à ${hhmm(d.heure)}` : ''}</h2>
-          <p>Premier pas&nbsp;: ${esc(d.pas.charAt(0).toLowerCase() + d.pas.slice(1))}</p><span class="masque"> Modifier</span></button><div class="demain-pile" aria-hidden="true"></div>`
+          ${d.pas ? `<p>Premier pas&nbsp;: ${esc(d.pas.charAt(0).toLowerCase() + d.pas.slice(1))}</p>` : ''}<span class="masque"> Modifier</span></button><div class="demain-pile" aria-hidden="true"></div>`
         : `<button type="button" class="demain-vide" data-a="demain"><b>La première chose de demain</b><span>Choisis-la ce soir : demain matin, elle t'attendra.</span></button>`}</div>
       <label class="bascule-rang"><span>Ton téléphone dort hors de la chambre</span>
         <input class="bascule" type="checkbox" role="switch" data-a="telephone"${j.telephone ? ' checked' : ''}></label>
@@ -30,14 +30,13 @@
     feuille(`${enTeteFeuille('Demain, la première chose')}
       <p class="f-note">Une seule. Elle sera en tête de ta liste demain matin.</p>
       <label class="champ">La chose<input id="c-nom" maxlength="60" value="${esc(d.nom || '')}" placeholder="Ex. : sport" autocomplete="off"></label>
-      <label class="champ">Son premier pas, à préparer ce soir si possible<input id="c-pas" maxlength="140" value="${esc(d.pas || '')}" placeholder="Ex. : poser mes baskets devant la porte" autocomplete="off"></label>
+      <label class="champ">Son premier pas, si tu veux<input id="c-pas" maxlength="140" value="${esc(d.pas || '')}" placeholder="Ex. : poser mes baskets devant la porte" autocomplete="off"></label>
       <label class="champ">Heure<input id="c-heure" type="time" value="${versHeure(d.heure)}"></label>
       <p class="f-erreur" id="f-erreur" role="alert"></p>
       <div class="f-actions"><button type="submit" class="bouton majorelle">C'est noté</button></div>`, {
       valider: () => {
         const nom = $('#c-nom').value.trim(), pas = $('#c-pas').value.trim();
         if (!nom) { $('#f-erreur').textContent = 'Donne un nom à la première chose de demain.'; $('#c-nom').focus(); return; }
-        if (!pas) { $('#f-erreur').textContent = 'Écris son premier pas, en 2 minutes.'; $('#c-pas').focus(); return; }
         S.demain = { nom, pas, heure: versMin($('#c-heure').value), pour: decaler(aujourdhui(), 1) };
         sauver(); FE.close(); render();
       }

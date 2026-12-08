@@ -30,7 +30,8 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier((await p.textContent('.chose:nth-child(1) small')).startsWith('1 h'), `${t} la durée s'affiche au matin`, await p.textContent('.chose:nth-child(1) small'));
     await ajouter('Séance de sport', 'Mettre ma tenue', '18:30', '15 min de marche');
     await ajouter('Courses', 'Écrire la liste');
-    await ajouter('Lire 20 minutes', 'Prendre le livre');
+    await ajouter('Lire 20 minutes', '');   // sans premier pas : ça passe quand même
+    verifier(await p.locator('.chose').count() === 4 && !(await p.textContent('#m-erreur')), `${t} une chose sans premier pas s'ajoute`);
     await p.check('input[name="energie"][value="haute"]');
     verifier(await p.locator('.chose').count() === 4, `${t} quatre choses dans la liste`);
     // Glisser : « Lire 20 minutes » tout en haut, puis retour en bas au clavier
