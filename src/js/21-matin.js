@@ -11,17 +11,17 @@
       </li>`).join('');
     return `<div class="e-haut"><span class="note">${esc(cap(jourLong(aujourdhui())))}</span></div>
       <h1 class="e-titre">${salut}<br>Qu'est-ce qui compte aujourd'hui&nbsp;?</h1>
-      <p class="e-sous">Trois à cinq choses, la plus importante en premier. ARISE choisit l'ordre.</p>
+      <p class="e-sous">Trois à cinq choses. Mets la plus importante en premier : ARISE s'occupe du reste.</p>
       <fieldset class="groupe bloc"><legend>Ton énergie ce matin</legend>
-        <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${j.energie === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
+        <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${(j.energie || 'moyenne') === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
       </fieldset>
       ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses">${items}</ol></div>` : ''}
       ${plein ? '<p class="note bloc">Cinq au plus. Le reste attendra demain.</p>' : `<form class="ajout bloc" id="m-ajout" novalidate aria-label="Ajouter une chose">
         ${champsChose()}
         <p class="f-erreur" id="m-erreur" role="alert"></p>
         <button type="submit" class="bouton majorelle petit">Ajouter</button></form>`}
-      <div class="matin-bas">
-        ${n && n < 3 ? '<p class="note">Une ou deux choses, c\'est bien aussi.</p>' : ''}
+      <div class="matin-bas${n ? ' colle' : ''}">
+        ${n && n < 3 ? '<p class="note simple">Une ou deux choses, c\'est bien aussi.</p>' : ''}
         <button type="button" class="bouton majorelle" data-a="partir"${n ? '' : ' disabled'}>C'est parti ${ICONE.fleche}</button>
       </div>`;
   }

@@ -79,7 +79,7 @@ const luminance = rgb => { const [r, g, b] = rgb.match(/\d+/g).map(Number).map(v
   {
     const p = await ouvrir(b, '2026-12-09T10:00:00', etat('2026-12-09'));
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    await toucher(p, '.o-sos'); await toucher(p, '[data-s="quoi"][data-v="pmo"]'); await toucher(p, '[data-s="note"][data-v="6"]'); await toucher(p, '[data-s="vague"]');
+    await toucher(p, '.o-sos'); await toucher(p, '[data-s="quoi"][data-v="pmo"]');
     const anim = await p.evaluate(() => ({ eau: getComputedStyle(document.querySelector('.eau')).animationName, mot: getComputedStyle(document.querySelector('.souffle-mot .expire')).animationName }));
     verifier(anim.eau === 'none' && anim.mot === 'mot-b', 'animations réduites : eau fixe, mots qui alternent', anim);
     await p.emulateMedia({ reducedMotion: 'no-preference' });

@@ -24,6 +24,7 @@
     U.sombre = estSoir() || E.fond === 'encre';
     fond(E.fond, U.sombre);
     ECRAN.className = `ecran ${E.cls}${E.onglets ? '' : ' sans-onglets'}`;
+    document.documentElement.classList.toggle('sans-onglets', !E.onglets || nom === 'soir' || nom === 'nuit');
     ECRAN.innerHTML = E.html();
     ECRAN.dataset.ecran = nom;
     renderOnglets(nom, E);
@@ -43,9 +44,10 @@
     O.hidden = !E.onglets;
     if (!E.onglets) { O.innerHTML = ''; return; }
     const onglet = (id, nomO, icone) => `<button type="button" class="onglet" data-a="onglet" data-v="${id}"${(id === 'suivi') === (nom === 'suivi') ? ' aria-current="page"' : ''}>${icone}${nomO}</button>`;
-    O.innerHTML = `<div class="o-pilule">${onglet('maintenant', nom === 'matin' ? 'Aujourd\'hui' : 'Maintenant', ICONE.maintenant)}${onglet('suivi', 'Suivi', ICONE.suivi)}</div>${sos}`;
+    O.innerHTML = `<div class="o-pilule">${onglet('maintenant', 'Maintenant', ICONE.maintenant)}${onglet('suivi', 'Suivi', ICONE.suivi)}</div>${sos}`;
   }
   function allerA(nom) {
+    effacerToast();
     U.ecran = nom;
     render();
     window.scrollTo(0, 0);
@@ -77,14 +79,15 @@
         break;
       }
       case 'retirer': {
-        const j = nouveauJour();
+        const j = nouveauJour(), p = photo(), retiree = j.choses.find(x => x.id === b.dataset.id);
         j.choses = j.choses.filter(x => x.id !== b.dataset.id);
         sauver(); render(); const f = $('#c-nom'); if (f) f.focus();
+        if (retiree) dire(`« ${retiree.nom} » retirée.`, () => retablir(p, 'Remise dans la liste.'));
         break;
       }
       case 'partir': matinPartir(); break;
       case 'garder': if (c) { c.etat = c.etat === 'demain' ? null : 'demain'; sauver(); render(); const r = ECRAN.querySelector(`[data-a="garder"][data-id="${c.id}"]`); if (r) r.focus(); } break;
-      case 'laisser': if (c) { c.etat = 'parti'; sauver(); render(); dire(`« ${c.nom} » est parti. Ce n'est pas grave.`); } break;
+      case 'laisser': if (c) { const p = photo(); c.etat = 'parti'; sauver(); render(); dire(`« ${c.nom} » est parti. Ce n'est pas grave.`, () => retablir(p)); } break;
       case 'demain': feuilleDemain(); break;
       case 'bonne-nuit': {
         const j = nouveauJour(); j.bonneNuit = true; sauver(); U.ecran = null; render();

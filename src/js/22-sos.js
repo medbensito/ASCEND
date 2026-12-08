@@ -1,4 +1,5 @@
   // ---------- SOS : laisser passer la vague ----------
+  // Un toucher pour dire ce qui se passe, et la vague démarre. Pas de note à donner : rien à décider en pleine envie.
   const SD = $('#sos');
   const QUOI = {
     pmo: { nom: 'Une envie de PMO', court: 'Envie de PMO' },
@@ -7,22 +8,18 @@
     mal: { nom: 'Ça va mal', court: 'Ça va mal' }
   };
   function ouvrirSOS() {
-    U.sos = { etape: 'quoi', quoi: null, avant: null, apres: null, debut: null };
+    U.sos = { etape: 'quoi', quoi: null, fini: false, debut: null, plan: null };
     renderSOS();
     if (!SD.open) SD.showModal();
     const f = SD.querySelector('[data-s]'); if (f) f.focus();
   }
   // Le plan préparé à l'avance, selon ce qui se passe (la nuit : le téléphone sort de la chambre)
   function planSOS(quoi) {
-    if (estNuit()) return { texte: 'Pose le téléphone hors de la chambre.', suite: 'Puis reviens te coucher.' };
-    if (quoi === 'pmo') return { texte: S.plans.pmo, suite: 'C\'est ton plan.' };
-    if (quoi === 'deborde') return { texte: 'Une seule chose pour le reste de la journée.', suite: 'ARISE cache le reste.' };
-    if (quoi === 'ennui') { const l = S.plans.ennui; return { texte: l[Math.floor(Math.random() * l.length)] + '.', suite: 'Une idée de ta liste « quand je m\'ennuie ».' }; }
-    return { texte: S.plans.mal, suite: 'Ça passe aussi.' };
-  }
-  function echelle(nom, val) {
-    return `<div class="echelle" role="group" aria-label="${nom}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-s="note" data-v="${i + 1}" aria-pressed="${val === i + 1}">${i + 1}</button>`).join('')}</div>
-      <div class="echelle-bornes" aria-hidden="true"><span>1 · à peine</span><span>10 · très fort</span></div>`;
+    if (estNuit()) return 'Poser le téléphone hors de la chambre, puis revenir te coucher.';
+    if (quoi === 'pmo') return S.plans.pmo;
+    if (quoi === 'deborde') return 'Garder une seule chose pour le reste de la journée.';
+    if (quoi === 'ennui') { const l = S.plans.ennui; return l[Math.floor(Math.random() * l.length)] + '.'; }
+    return S.plans.mal;
   }
   function renderSOS() {
     const s = U.sos, fermer = `<button type="button" class="rond" data-s="fermer" aria-label="Fermer le SOS">${ICONE.croix}</button>`;
@@ -31,53 +28,49 @@
     if (s.etape === 'quoi') {
       h = `<div class="p-haut">${fermer}<span>SOS</span></div>
         <h2 class="p-titre" id="s-titre">Qu'est-ce qui se passe&nbsp;?</h2>
-        <p class="p-sous">Pas besoin d'expliquer. Choisis, on s'en occupe.</p>
-        <div class="choix-sos">${Object.entries(QUOI).map(([k, q]) => `<button type="button" data-s="quoi" data-v="${k}">${q.nom}${ICONE.chevron}</button>`).join('')}</div>`;
-    } else if (s.etape === 'avant') {
-      h = `<div class="p-haut">${fermer}<span>${QUOI[s.quoi].court}</span></div>
-        <h2 class="p-titre" id="s-titre">Ça monte à combien&nbsp;?</h2>
-        <p class="p-sous">De 1 à 10, là, maintenant.</p>
-        ${echelle('De 1 à 10', s.avant)}
-        <div class="p-bas"><button type="button" class="bouton citron" data-s="vague"${s.avant ? '' : ' disabled'}>Laisser passer la vague</button></div>`;
-    } else if (s.etape === 'vague') {
+        <p class="p-sous">Un toucher, et on respire ensemble.</p>
+        <div class="choix-sos">${Object.entries(QUOI).map(([k, q]) => `<button type="button" data-s="quoi" data-v="${k}">${q.nom}${ICONE.chevron}</button>`).join('')}</div>
+        <div class="p-bas"><button type="button" class="lien" data-s="gere">Ça passe déjà. Je gère, merci.</button></div>`;
+    } else {
       SD.classList.add('vague');
+      const issue = s.quoi === 'pmo'
+        ? `<button type="button" class="bouton citron" data-s="tenu">J'ai tenu</button><button type="button" class="lien" data-s="craque">J'ai craqué</button>`
+        : `<button type="button" class="bouton citron" data-s="tenu">${s.quoi === 'deborde' ? 'Garder une seule chose' : 'Ça va mieux'}</button><button type="button" class="lien" data-s="fermer">Fermer</button>`;
       h = `<div class="eau" aria-hidden="true"></div>
-        <div class="p-haut">${fermer}<span>${QUOI[s.quoi].court} · <b class="chiffres">${s.avant} sur 10</b></span></div>
+        <div class="p-haut">${fermer}<span>${QUOI[s.quoi].court}</span></div>
         <h2 class="p-titre" id="s-titre">Laisse passer<br>la vague.</h2>
-        <p class="p-sous">Une envie monte, culmine, puis redescend. Respire avec l'eau&nbsp;: elle monte, tu inspires.</p>
+        <p class="p-sous">Elle monte, puis elle redescend. Respire avec l'eau&nbsp;: elle monte, tu inspires.</p>
         <div class="souffle"><span class="souffle-mot" aria-hidden="true"><span class="inspire">Inspire</span><span class="expire">Expire</span></span>
-          <span class="reste" id="s-reste" role="timer" aria-label="Temps restant">${minSec(VAGUE)}</span></div>
-        <div class="p-bas"><p class="plan" id="s-fin" aria-live="polite"></p>
-          <button type="button" class="bouton citron" data-s="apres" id="s-suite">C'est passé</button></div>`;
-    } else if (s.etape === 'apres') {
-      const p = planSOS(s.quoi);
-      h = `<div class="p-haut">${fermer}<span>${QUOI[s.quoi].court} · avant <b class="chiffres">${s.avant} sur 10</b></span></div>
-        <h2 class="p-titre" id="s-titre">Et maintenant&nbsp;?</h2>
-        <p class="p-sous">De 1 à 10. Même si ça n'a pas bougé, tu as tenu 90 secondes.</p>
-        ${echelle('De 1 à 10, maintenant', s.apres)}
-        <div class="p-bas"><p class="plan">Ensuite&nbsp;: ${esc(p.texte)} <span>${esc(p.suite)}</span></p>
-          ${s.quoi === 'pmo' ? `<button type="button" class="bouton citron" data-s="tenu">J'ai tenu</button>
-            <button type="button" class="lien" data-s="craque">J'ai craqué</button>`
-            : `<button type="button" class="bouton citron" data-s="tenu">${s.quoi === 'deborde' ? 'Garder une seule chose' : 'Ça va mieux'}</button>
-            <button type="button" class="lien" data-s="fermer">Fermer</button>`}</div>`;
+          <span class="reste" id="s-reste" role="timer" aria-label="Temps restant">${s.fini ? 'Passée.' : minSec(VAGUE)}</span></div>
+        <div class="p-bas">
+          <div class="plan-sos"><p class="plan-tag">Après la vague, ton plan</p><p class="plan">${esc(s.plan)}</p></div>
+          ${s.fini ? issue : '<button type="button" class="lien" data-s="fin">C\'est déjà passé</button>'}
+        </div>`;
     }
     SD.innerHTML = `<div class="p-cadre">${h}</div>`;
-    if (s.etape === 'vague') lancerVague();
+    if (s.etape === 'vague' && !s.fini) lancerVague();
   }
   const minSec = s => `${Math.floor(s / 60)}:${deux(s % 60)}`;
   function lancerVague() {
     clearInterval(U.vague);
-    U.sos.debut = Date.now();
+    if (!U.sos.debut) U.sos.debut = Date.now();
     U.vague = setInterval(() => {
       const r = Math.max(0, VAGUE - Math.floor((Date.now() - U.sos.debut) / 1000)), el = $('#s-reste');
       if (!el) { clearInterval(U.vague); return; }
       el.textContent = minSec(r);
-      if (!r) { clearInterval(U.vague); $('#s-fin').textContent = 'La vague est passée.'; }
+      if (!r) finirVague();
     }, 500);
+  }
+  // Fin de la vague (à 90 s, ou quand Mehdi dit que c'est passé) : les boutons arrivent
+  function finirVague() {
+    clearInterval(U.vague);
+    U.sos.fini = true;
+    renderSOS();
+    const b = SD.querySelector('[data-s="tenu"]'); if (b) b.focus();
   }
   function noterSOS(issue) {
     const s = U.sos;
-    S.sos.push({ le: Date.now(), quoi: s.quoi, avant: s.avant, apres: s.apres, issue, nuit: estNuit() });
+    S.sos.push({ le: Date.now(), quoi: s.quoi, issue, nuit: estNuit() });
   }
   SD.addEventListener('click', e => {
     const b = e.target.closest('[data-s]');
@@ -87,16 +80,13 @@
       if (s.etape !== 'quoi') { noterSOS(null); sauver(); }
       SD.close(); return;
     }
-    if (a === 'quoi') { s.quoi = b.dataset.v; s.etape = 'avant'; renderSOS(); SD.querySelector('[data-s="note"]').focus(); return; }
-    if (a === 'note') {
-      const v = Number(b.dataset.v);
-      if (s.etape === 'avant') s.avant = v; else s.apres = v;
-      renderSOS();
-      const r = SD.querySelector(`[data-s="note"][data-v="${v}"]`); if (r) r.focus();
+    if (a === 'quoi') { s.quoi = b.dataset.v; s.plan = planSOS(s.quoi); s.etape = 'vague'; renderSOS(); const f = SD.querySelector('[data-s="fin"]'); if (f) f.focus(); return; }
+    if (a === 'gere') {
+      s.quoi = 'pmo'; noterSOS('tenu'); noterVictoire(); sauver(); SD.close();
+      dire(`Bien vu. Une victoire de plus : ça fait ${S.pmo.victoires}.`);
       return;
     }
-    if (a === 'vague') { s.etape = 'vague'; renderSOS(); $('#s-suite').focus(); return; }
-    if (a === 'apres') { clearInterval(U.vague); s.etape = 'apres'; renderSOS(); SD.querySelector('[data-s="note"]').focus(); return; }
+    if (a === 'fin') { finirVague(); return; }
     if (a === 'tenu') {
       noterSOS('tenu');
       if (s.quoi === 'pmo') noterVictoire();

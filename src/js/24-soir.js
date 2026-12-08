@@ -10,7 +10,7 @@
           <span class="quoi">${esc(c.nom)}<span class="masque"> : faite</span></span>${c.etat === 'mini' ? '<small>mini</small>' : ''}</li>`
       : `<li class="reste">${ICONE.reste}
           <span class="quoi">${esc(c.nom)}<span class="s-actions">
-          <button type="button" class="petit-blanc" data-a="garder" data-id="${c.id}" aria-pressed="${c.etat === 'demain'}" aria-label="${esc(c.nom)} : pour demain">${c.etat === 'demain' ? 'Pour demain' : 'Demain'}</button>
+          <button type="button" class="petit-blanc" data-a="garder" data-id="${c.id}" aria-pressed="${c.etat === 'demain'}" aria-label="${esc(c.nom)} : pour demain">${c.etat === 'demain' ? ICONE.coche : ''}Demain</button>
           <button type="button" class="petit-lien" data-a="laisser" data-id="${c.id}" aria-label="${esc(c.nom)} : laisser partir">Laisser partir</button></span></span></li>`;
     const d = S.demain && S.demain.pour === decaler(aujourdhui(), 1) ? S.demain : null;
     const salut = S.prenom ? `Bonsoir, ${esc(S.prenom)}.` : 'Bonsoir.';
