@@ -1,0 +1,159 @@
+// Une journée complète d'ARISE : le matin, Maintenant, le minuteur, SOS, un écart, le suivi, le soir, la nuit, le lendemain
+const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, chevauche } = require('./commun');
+
+(async () => {
+  const b = await chromium.launch();
+  for (const vue of [{ width: 420, height: 912 }, { width: 390, height: 844 }]) {
+    const t = `${vue.width}`;
+    const p = await ouvrir(b, '2026-12-09T07:40:00', null, { vue, bords: { top: 59, bottom: 34 } });
+    const capture = async nom => p.screenshot({ path: `${OUT}${t}-${nom}.png` });
+    const verifierEcran = async (nom, racine = '#ecran') => {
+      verifier((await deborde(p, racine)).length === 0, `${t} ${nom} : rien ne déborde`, await deborde(p, racine));
+      verifier((await axe(p)).length === 0, `${t} ${nom} : accessibilité`, await axe(p));
+    };
+
+    // Le matin : pas de liste, l'app la demande
+    verifier(await p.locator('#ecran[data-ecran="matin"]').count() === 1, `${t} le matin s'ouvre d'abord`);
+    verifier(await p.locator('[data-a="partir"]').isDisabled(), `${t} « C'est parti » attend une chose`);
+    await capture('1-matin-vide');
+    await verifierEcran('matin vide');
+    const ajouter = async (nom, pas, heure, mini) => {
+      await p.fill('#c-nom', nom); await p.fill('#c-pas', pas);
+      if (heure) await p.fill('#c-heure', heure);
+      if (mini) await p.fill('#c-mini', mini);
+      await toucher(p, '#m-ajout button[type="submit"]');
+    };
+    await toucher(p, '#m-ajout button[type="submit"]');
+    verifier((await p.textContent('#m-erreur')).includes('nom'), `${t} une chose sans nom est refusée`);
+    await ajouter('Une heure sur mon projet', 'Ouvrir le document et écrire trois lignes');
+    await ajouter('Séance de sport', 'Mettre ma tenue', '18:30', '15 min de marche');
+    await ajouter('Courses', 'Écrire la liste');
+    await ajouter('Lire 20 minutes', 'Prendre le livre');
+    await p.check('input[name="energie"][value="haute"]');
+    verifier(await p.locator('.chose').count() === 4, `${t} quatre choses dans la liste`);
+    await capture('2-matin-liste');
+    await verifierEcran('matin rempli');
+    await toucher(p, '[data-a="partir"]');
+
+    // Maintenant : la plus importante d'abord
+    verifier(await p.locator('#ecran[data-ecran="maintenant"]').count() === 1, `${t} Maintenant après le matin`);
+    verifier((await p.textContent('#m-titre')) === 'Une heure sur mon projet', `${t} la première chose en carte`, await p.textContent('#m-titre'));
+    verifier((await p.textContent('.m-haut')).includes('0 sur 4'), `${t} l'avancement`, await p.textContent('.m-haut'));
+    verifier(await p.locator('.pile-1').count() === 1 && await p.locator('.pile-2').count() === 1, `${t} la pile montre la suite`);
+    verifier(!(await chevauche(p, '.m-liens', '#onglets')), `${t} la pile ne passe pas sous la barre d'onglets`);
+    await capture('3-maintenant');
+    await verifierEcran('Maintenant');
+
+    // Trop dur : un plus petit pas
+    await toucher(p, '[data-a="trop-dur"]');
+    await toucher(p, '[data-f="idee"][data-i="3"]');
+    await toucher(p, '#f-cadre button[type="submit"]');
+    verifier((await p.textContent('.pas-texte')) === 'Ouvre-le, c\'est tout.', `${t} Trop dur change le premier pas`, await p.textContent('.pas-texte'));
+
+    // Plus tard : la suite
+    await toucher(p, '[data-a="plus-tard"]');
+    verifier((await p.textContent('#m-titre')) === 'Courses', `${t} Plus tard passe à la suite`, await p.textContent('#m-titre'));
+    // Pas d'énergie, sans version mini : on l'écrit
+    await toucher(p, '[data-a="energie"]');
+    await p.fill('#f-mini', 'Acheter le pain seulement');
+    await capture('4-feuille-mini');
+    await verifierEcran('feuille mini', '#feuille');
+    await toucher(p, '#f-cadre button[type="submit"]');
+    verifier((await p.textContent('.pas-tag')) === 'Version mini', `${t} la version mini s'affiche`);
+
+    // Je m'y mets : le minuteur, puis « Fait en mini »
+    await toucher(p, '[data-a="commencer"]');
+    verifier(await p.locator('#minuteur[open]').count() === 1, `${t} le minuteur s'ouvre`);
+    await p.clock.runFor(65000);
+    verifier((await p.textContent('#mn-temps')) === '1:05', `${t} le minuteur compte`, await p.textContent('#mn-temps'));
+    await capture('5-minuteur');
+    await toucher(p, '[data-m="fait"]');
+    let e = await etatApp(p);
+    verifier(e.jours['2026-12-09'].choses.find(c => c.nom === 'Courses').etat === 'mini', `${t} faite en version mini`);
+    verifier((await p.textContent('.m-haut')).includes('1 sur 4'), `${t} l'avancement suit`);
+
+    // La journée en feuille
+    await toucher(p, '[data-a="journee"]');
+    await capture('6-journee');
+    await verifierEcran('journée', '#feuille');
+    await toucher(p, '[data-f="fermer"]');
+
+    // SOS : une envie, la vague, j'ai tenu
+    await toucher(p, '.o-sos');
+    verifier(await p.locator('#sos[open]').count() === 1, `${t} SOS s'ouvre`);
+    await capture('7-sos-quoi');
+    await toucher(p, '[data-s="quoi"][data-v="pmo"]');
+    await toucher(p, '[data-s="note"][data-v="8"]');
+    await toucher(p, '[data-s="vague"]');
+    await p.clock.runFor(30000);
+    verifier((await p.textContent('#s-reste')) === '1:00', `${t} la vague compte à rebours`, await p.textContent('#s-reste'));
+    await capture('8-sos-vague');
+    await verifierEcran('SOS vague', '#sos');
+    await p.clock.runFor(61000);
+    verifier((await p.textContent('#s-fin')).includes('passée'), `${t} la vague passe`);
+    await toucher(p, '[data-s="apres"]');
+    await toucher(p, '[data-s="note"][data-v="3"]');
+    await capture('9-sos-apres');
+    await toucher(p, '[data-s="tenu"]');
+    e = await etatApp(p);
+    verifier(e.pmo.victoires === 1 && e.sos.length === 1 && e.sos[0].avant === 8 && e.sos[0].apres === 3, `${t} une victoire notée`, e.pmo);
+
+    // SOS : j'ai craqué, puis repartir
+    await toucher(p, '.o-sos');
+    await toucher(p, '[data-s="quoi"][data-v="pmo"]');
+    await toucher(p, '[data-s="note"][data-v="9"]');
+    await toucher(p, '[data-s="vague"]');
+    await toucher(p, '[data-s="apres"]');
+    await toucher(p, '[data-s="craque"]');
+    verifier(await p.locator('#ecran[data-ecran="ecart"]').count() === 1, `${t} après J'ai craqué, l'écart`);
+    await capture('10-ecart');
+    await verifierEcran('écart');
+    await toucher(p, '.puces label:has(input[value="ennui"])');
+    await toucher(p, '#ecart button[type="submit"]');
+    e = await etatApp(p);
+    verifier(e.pmo.ecarts.length === 1 && e.pmo.ecarts[0].avant === 'ennui' && e.pmo.victoires === 1, `${t} l'écart noté, les victoires restent`, e.pmo);
+
+    // Le suivi
+    await toucher(p, '[data-a="onglet"][data-v="suivi"]');
+    await capture('11-suivi');
+    await verifierEcran('suivi');
+    verifier((await p.textContent('.lignes')).includes('1'), `${t} une victoire au suivi`);
+    await toucher(p, '[data-a="r-prenom"]');
+    await p.fill('#r-v', 'Mehdi');
+    await toucher(p, '#f-cadre button[type="submit"]');
+    await toucher(p, '[data-a="onglet"][data-v="maintenant"]');
+
+    // Le soir
+    await p.clock.setSystemTime(new Date('2026-12-09T21:30:00'));
+    await p.clock.runFor(61000);
+    verifier(await p.locator('[data-a="soir"]').count() >= 1, `${t} le soir se propose à son heure`);
+    await toucher(p, '.m-soir');
+    verifier(await p.locator('#ecran[data-ecran="soir"]').count() === 1, `${t} l'écran du soir`);
+    await toucher(p, '[data-a="garder"]');
+    await toucher(p, '[data-a="demain"]');
+    await p.fill('#c-nom', 'Sport'); await p.fill('#c-pas', 'Poser mes baskets devant la porte'); await p.fill('#c-heure', '07:30');
+    await toucher(p, '#f-cadre button[type="submit"]');
+    await p.check('[data-a="telephone"]');
+    await capture('12-soir');
+    await verifierEcran('soir');
+    await toucher(p, '[data-a="bonne-nuit"]');
+    verifier(await p.locator('#ecran[data-ecran="nuit"]').count() === 1, `${t} après Bonne nuit, la nuit`);
+    verifier(await p.locator('#ecran .o-sos').count() === 1 && await p.locator('#onglets').isHidden(), `${t} la nuit : SOS et Bonne nuit seulement`);
+    await capture('13-nuit');
+    await verifierEcran('nuit');
+
+    // Le lendemain : la première chose de demain arrive en tête, avec ce qu'on a gardé
+    await p.clock.setSystemTime(new Date('2026-12-10T07:10:00'));
+    await p.reload(); await p.waitForTimeout(300);
+    verifier(await p.locator('#ecran[data-ecran="matin"]').count() === 1, `${t} un nouveau matin`);
+    const noms = await p.locator('.chose-quoi b').allTextContents();
+    verifier(noms[0] === 'Sport' && noms.length >= 2, `${t} Sport en tête, et ce qu'on a gardé`, noms);
+    verifier((await p.textContent('.e-titre')).includes('Mehdi'), `${t} bonjour Mehdi`);
+    await capture('14-lendemain');
+
+    verifier(p.errs.length === 0, `${t} aucune erreur`, p.errs);
+    await p.context().close();
+  }
+  await b.close();
+  process.exit(bilan() ? 1 : 0);
+})();
