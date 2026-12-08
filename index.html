@@ -2517,7 +2517,9 @@ button.bp-cat { min-height: 30px; }
 /* ===== Édition 46 : un cadrage d'app native ===== */
 /* La barre d'onglets : une pilule de verre posée près du bas, comme sur iOS 26 et 27 ; le contenu défile dessous */
 :root { --onglets-h: 62px; --onglets-bas: max(10px, calc(var(--bas-sur) - 13px)); --onglets-zone: calc(var(--onglets-h) + var(--onglets-bas)); }
-html { background-color: #f6f5f9; }
+html { background-color: var(--fond-page, #f6f5f9); }
+/* App de l'écran d'accueil : la bande du haut fait au moins 8 px, même si l'iPhone ne déclare pas de bord (iOS la cherche à 4 px du haut) */
+html.app-ecran { --barre-h: max(var(--haut-sur), 8px); }
 .app { display: block; }
 .app > .ecran { height: 100%; padding-bottom: calc(var(--onglets-zone) + 28px); }
 .app > .ecran.plein { padding-bottom: calc(var(--onglets-zone) + 8px); }
@@ -2538,13 +2540,14 @@ html.paysage .app > .ecran { padding-bottom: 0; }
 
 /* La barre d'état : une bande opaque de la couleur du haut de l'écran, sous l'heure et la batterie.
    iOS 27 floute sinon le haut des apps de l'écran d'accueil ; il ne le fait pas s'il trouve là un bandeau fixe et opaque. */
-.barre-etat { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: var(--haut-sur); background: var(--haut-couleur, var(--ciel-a)); }
+.barre-etat { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: var(--barre-h, var(--haut-sur)); background: var(--haut-couleur, var(--ciel-a)); }
 .barre-etat::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
   background: linear-gradient(180deg, var(--haut-couleur, var(--ciel-a)), transparent); opacity: 0; transition: opacity .2s; }
 /* Au repos, la bande prend la couleur du ciel (on ne la voit pas) ; dès qu'on défile, elle devient une matière claire et floutée, comme une barre d'iOS */
 .barre-etat { transition: background-color .25s; }
-html.defile-haut .barre-etat { background: rgba(246, 245, 249, .86); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
-html.defile-haut .barre-etat::after { opacity: 1; background: linear-gradient(180deg, rgba(246, 245, 249, .86), rgba(246, 245, 249, 0)); }
+/* Pas de backdrop-filter : iOS ne prendrait plus la couleur de la bande (il la classe « plusieurs couleurs ») */
+html.defile-haut .barre-etat { background: rgba(246, 245, 249, .96); }
+html.defile-haut .barre-etat::after { opacity: 1; background: linear-gradient(180deg, rgba(246, 245, 249, .96), rgba(246, 245, 249, 0)); }
 @media (prefers-reduced-motion: reduce) { .barre-etat, .barre-etat::after { transition: none; } }
 
 /* App de l'écran d'accueil : la page prend toute la hauteur de l'écran (iOS 27 la raccourcit sinon d'une barre d'état) */
@@ -2562,8 +2565,8 @@ html.ecran-court .onglets .onglet-plus { width: 46px !important; height: 46px !i
 html.ecran-court .app::after { height: 28px; bottom: var(--onglets-h); background: linear-gradient(180deg, rgba(246, 245, 249, 0), rgba(246, 245, 249, .9)); }
 
 /* Sous la bande, le ciel commence à plat : aucune couture entre la bande et l'écran */
-.ecran { background-image: linear-gradient(180deg, var(--ciel-a) var(--haut-sur), var(--ciel-b) calc(var(--haut-sur) + 150px), #f6f5f9 calc(var(--haut-sur) + 330px)); }
-.cal-entete.cal-compact { background: linear-gradient(180deg, var(--ciel-a) var(--haut-sur), var(--ciel-b) 72%, rgba(246, 245, 249, 0)); }
+.ecran { background-image: linear-gradient(180deg, var(--ciel-a) var(--barre-h, var(--haut-sur)), var(--ciel-b) calc(var(--haut-sur) + 150px), #f6f5f9 calc(var(--haut-sur) + 330px)); }
+.cal-entete.cal-compact { background: linear-gradient(180deg, var(--ciel-a) var(--barre-h, var(--haut-sur)), var(--ciel-b) 72%, rgba(246, 245, 249, 0)); }
 
 </style>
 </head>
@@ -2714,7 +2717,7 @@ html.ecran-court .app::after { height: 28px; bottom: var(--onglets-h); backgroun
   'use strict';
   // ASCEND : développement personnel et JOMO. Une seule page, données sur l'appareil (localStorage).
   const VERSION = 1;                       // format des données (export, sauvegarde)
-  const EDITION = 46;                      // édition de l'app, comme le cache du service worker (ascend-21)
+  const EDITION = 47;                      // édition de l'app, comme le cache du service worker (ascend-21)
   const CLE = 'ascend-v1';
 
   // ---------- Réglages fixes ----------
@@ -6831,7 +6834,7 @@ html.ecran-court .app::after { height: 28px; bottom: var(--onglets-h); backgroun
     const fM = x => 45 + 6 * Math.sin(x / 29 + 1.7) + 4 * Math.sin(x / 11) + 1.5 * Math.abs(Math.sin(x / 4.3 + 1));
     const lx = nom === 'nuit' ? 82 : Math.max(8, Math.min(92, (now - 330) / 900 * 84 + 8));
     const etoiles = nom === 'nuit' ? `<svg class="ciel-etoiles" viewBox="0 0 390 200" preserveAspectRatio="xMidYMin slice">${Array.from({ length: 34 }, (_, i) => `<circle class="pano-scintille" cx="${(i * 89 + 13) % 390}" cy="${(i * 47 + 9) % 190}" r="${i % 4 ? .8 : 1.2}" fill="#eef0ff" style="animation-delay:${(i % 9) * .4}s"/>`).join('')}</svg>` : '';
-    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]} var(--haut-sur), ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
+    return `<div class="ciel-fond" aria-hidden="true" style="background:linear-gradient(180deg, ${L.ciel[0]} var(--barre-h, var(--haut-sur)), ${L.ciel[1]} 62%, ${L.ciel[2]})">${etoiles}
       <span class="ciel-lueur" style="left:${lx.toFixed(1)}%;background:radial-gradient(closest-side, ${L.halo}, transparent)"></span>
       <svg class="ciel-monts" viewBox="0 0 390 64" preserveAspectRatio="none"><path d="${chemin(relief(fL, 0, 392))}L392 64L0 64Z" fill="${L.loin}"/><path d="${chemin(relief(fM, 0, 392))}L392 64L0 64Z" fill="${L.milieu}"/></svg></div>`;
   }
@@ -8779,11 +8782,15 @@ html.ecran-court .app::after { height: 28px; bottom: var(--onglets-h); backgroun
     // L'accueil : le ciel du panorama est un dégradé ; la bande prend la couleur qu'il a juste sous elle
     const svg = !paysage() && U.onglet === 'accueil' && $('#ecran .pano-svg');
     if (svg) {
-      const r = svg.getBoundingClientRect(), b = bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
+      const be = document.getElementById('barre-etat'), r = svg.getBoundingClientRect(), b = be ? be.getBoundingClientRect().height : bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
       hc = t < .55 ? melange(L.ciel[0], L.ciel[1], t / .55) : melange(L.ciel[1], L.ciel[2], (t - .55) / .45);
     }
     if (hc) document.documentElement.style.setProperty('--haut-couleur', hc); else document.documentElement.style.removeProperty('--haut-couleur');
     const c = hc || getComputedStyle(document.documentElement).getPropertyValue('--ciel-a').trim() || '#f6f5f9';
+    // Si l'iPhone peint lui-même la barre d'état « de la couleur de la page », c'est celle du haut de l'écran
+    // (sauf quand la page est raccourcie : la bande du bas, peinte dans cette couleur, doit rester celle de la barre d'onglets)
+    if (document.documentElement.classList.contains('ecran-court')) document.documentElement.style.removeProperty('--fond-page');
+    else document.documentElement.style.setProperty('--fond-page', c);
     const m = document.querySelector('meta[name="theme-color"]');
     if (m && m.content !== c) m.content = c;
   }

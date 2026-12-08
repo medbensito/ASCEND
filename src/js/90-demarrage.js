@@ -494,11 +494,15 @@
     // L'accueil : le ciel du panorama est un dégradé ; la bande prend la couleur qu'il a juste sous elle
     const svg = !paysage() && U.onglet === 'accueil' && $('#ecran .pano-svg');
     if (svg) {
-      const r = svg.getBoundingClientRect(), b = bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
+      const be = document.getElementById('barre-etat'), r = svg.getBoundingClientRect(), b = be ? be.getBoundingClientRect().height : bordsReels().haut, t = r.height ? Math.max(0, Math.min(1, (b - r.top) / r.height)) : 0;
       hc = t < .55 ? melange(L.ciel[0], L.ciel[1], t / .55) : melange(L.ciel[1], L.ciel[2], (t - .55) / .45);
     }
     if (hc) document.documentElement.style.setProperty('--haut-couleur', hc); else document.documentElement.style.removeProperty('--haut-couleur');
     const c = hc || getComputedStyle(document.documentElement).getPropertyValue('--ciel-a').trim() || '#f6f5f9';
+    // Si l'iPhone peint lui-même la barre d'état « de la couleur de la page », c'est celle du haut de l'écran
+    // (sauf quand la page est raccourcie : la bande du bas, peinte dans cette couleur, doit rester celle de la barre d'onglets)
+    if (document.documentElement.classList.contains('ecran-court')) document.documentElement.style.removeProperty('--fond-page');
+    else document.documentElement.style.setProperty('--fond-page', c);
     const m = document.querySelector('meta[name="theme-color"]');
     if (m && m.content !== c) m.content = c;
   }

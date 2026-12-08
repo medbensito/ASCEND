@@ -34,7 +34,8 @@ const ecart = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
   await p.locator('#ecran').evaluate(e => e.scrollTop = e.scrollHeight); await p.waitForTimeout(500);
   const der = await p.locator('#ecran > *:not(script)').last().boundingBox();
   verifier(der.y + der.height <= on.y - 8, 'Tout en bas, le dernier bloc reste au-dessus de la barre', [der.y + der.height, on.y]);
-  verifier(await p.evaluate(() => document.documentElement.classList.contains('defile-haut')) && /0\.86/.test(await p.evaluate(() => getComputedStyle(document.querySelector('#barre-etat')).backgroundColor)), 'En défilant, la bande devient une matière claire');
+  verifier(await p.evaluate(() => document.documentElement.classList.contains('defile-haut')) && /0\.96/.test(await p.evaluate(() => getComputedStyle(document.querySelector('#barre-etat')).backgroundColor)), 'En défilant, la bande devient claire (sans flou, qu\'iOS garde sa couleur)');
+  verifier(await p.evaluate(() => getComputedStyle(document.querySelector('#barre-etat')).backdropFilter) === 'none', 'Pas de backdrop-filter sur la bande');
   await p.screenshot({ path: OUT + 'cadrage-progres-bas.png' });
   verifier((await axe(p, '#ecran')).length === 0, 'Accessibilité (Progrès)', await axe(p, '#ecran'));
   verifier(p.errs.length === 0, 'Aucune erreur (Progrès)', p.errs);
@@ -65,7 +66,22 @@ const ecart = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
   const on4 = await boite(p, '#onglets');
   verifier(on4.y + on4.height === 844 && on4.x === 0 && on4.width === 420, 'Barre d\'onglets ancrée en bas, pleine largeur', on4);
   verifier(await p.evaluate(() => getComputedStyle(document.querySelector('#onglets')).backgroundColor) === 'rgb(246, 245, 249)', 'De la couleur du fond (#f6f5f9), comme la bande du bas');
+  verifier(await p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor) === 'rgb(246, 245, 249)', 'Page raccourcie : le fond de la page reste #f6f5f9');
   await p.screenshot({ path: OUT + 'cadrage-court.png' });
+  await p.context().close();
+
+  // 4 bis. Après réinstallation, si l'iPhone pose la page sous sa barre d'état (bord du haut à 0, page de 844 commençant sous l'heure) :
+  //        une bande de 8 px reste là pour iOS, le fond de la page prend la couleur du haut, la barre d'onglets flotte près du bas
+  p = await ouvrir(b, `${J}T16:20:00+01:00`, etat('calendrier'), { vue: { width: 420, height: 844 }, ecran: { width: 420, height: 912 }, bords: { top: 0, bottom: 34 }, app: true });
+  verifier(!(await p.evaluate(() => document.documentElement.classList.contains('ecran-court'))), 'Pas de page raccourcie (elle commence sous l\'heure)');
+  const be4 = await boite(p, '#barre-etat');
+  verifier(be4 && be4.height === 8 && await p.evaluate(() => document.elementFromPoint(210, 4).id === 'barre-etat'), 'Une bande de 8 px qu\'iOS trouve à 4 px du haut', be4);
+  verifier(ecart(await pixel(p, 300, 6), await pixel(p, 300, 10)) <= 3, 'Sans couture');
+  verifier(await p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor) === 'rgb(207, 220, 255)', 'Le fond de la page prend la couleur du haut (barre d\'état assortie)', await p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor));
+  const on4b = await boite(p, '#onglets');
+  verifier(Math.abs(844 - (on4b.y + on4b.height) - 21) <= 1, 'Barre d\'onglets en pilule, 21 px au-dessus du bas', on4b);
+  await p.screenshot({ path: OUT + 'cadrage-reinstalle.png' });
+  verifier(p.errs.length === 0, 'Aucune erreur (réinstallée)', p.errs);
   await p.context().close();
 
   // 5. Dans un navigateur (pas une app) : rien ne change en haut
