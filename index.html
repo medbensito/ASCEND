@@ -190,6 +190,7 @@ html[data-fond="encre"] .o-sos, html.sombre[data-fond="clair"] .o-sos { backgrou
 .toast-annuler { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--voile-fort); color: inherit; font-size: var(--t-15); font-weight: 800; }
 html[data-fond="encre"] .toast-annuler, html.sombre .toast-annuler { background: var(--encre-voile); }
 html.sans-onglets .toast { bottom: calc(var(--bas-sur) + 100px); }
+html.ecran-nuit .toast { bottom: calc(var(--bas-sur) + 170px); }
 html[data-fond="encre"] .toast, html.sombre .toast { background: var(--blanc); color: var(--encre); }
 
 /* Moins d'animations : on garde les changements d'état (fondus courts, mots qui changent), sans déplacement */
@@ -301,6 +302,8 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .bas-de-page .bouton { flex: 1; }
 .nuit { justify-content: center; }
 .nuit .e-titre { margin-top: auto; }
+.nuit-retour { margin: 14px 0 0; text-align: center; }
+.nuit-retour .lien { color: var(--blanc-2); text-decoration-color: var(--souligne); }
 .nuit-fin { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: var(--nuit-noire); color: var(--blanc-2); font-size: var(--t-17); font-weight: 600; border: 0; width: 100%; }
 
 /* ---------- Après un écart ---------- */
@@ -487,7 +490,7 @@ html.ouvert-modal { overflow: hidden; }
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 4;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 5;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const VAGUE = 90;                  // secondes de respiration guidée
@@ -686,6 +689,7 @@ html.ouvert-modal { overflow: hidden; }
   function estNuit(m = minNow()) {
     const j = jour();
     if (j && j.bonneNuit) return true;
+    if (j && j.debout) return false;   // « Pas encore » : la nuit attend le prochain « Bonne nuit »
     const c = S.reglages.coucher;
     return m >= c || m < BASCULE;
   }
@@ -694,7 +698,7 @@ html.ouvert-modal { overflow: hidden; }
   // Ouvre la journée (le matin) : la première chose de demain, choisie la veille, arrive en tête
   function nouveauJour(k = aujourdhui()) {
     if (S.jours[k]) return S.jours[k];
-    const j = { energie: null, choses: [], ouvert: false, bonneNuit: false, telephone: null, reduite: false };
+    const j = { energie: null, choses: [], ouvert: false, bonneNuit: false, debout: false, telephone: null, reduite: false };
     if (S.demain && S.demain.pour === k) j.choses.push({ id: id(), nom: S.demain.nom, pas: S.demain.pas, heure: S.demain.heure ?? null, mini: '', etat: null, reports: 0 });
     // Ce qu'on a gardé pour demain, hier soir
     const hier = S.jours[decaler(k, -1)];
@@ -1180,7 +1184,8 @@ html.ouvert-modal { overflow: hidden; }
     const nom = S.prenom ? `, ${esc(S.prenom)}` : '';
     return `<h1 class="e-titre">Bonne nuit${nom}.</h1>
       <p class="e-sous">Pose le téléphone hors de la chambre. Si une envie arrive, SOS est là.</p>
-      <div class="bas-de-page" style="margin-top:40px"><button type="button" class="bouton citron" data-a="dormir">Bonne nuit</button></div>`;
+      <div class="bas-de-page" style="margin-top:40px"><button type="button" class="bouton citron" data-a="dormir">Bonne nuit</button></div>
+      <p class="nuit-retour"><button type="button" class="lien" data-a="debout">Pas encore couché ? Revenir à ma journée</button></p>`;
   }
   // ---------- Suivi : le PMO sans honte, tes plans, les réglages ----------
   function htmlSuivi() {
@@ -1689,6 +1694,7 @@ html.ouvert-modal { overflow: hidden; }
     fond(E.fond, U.sombre);
     ECRAN.className = `ecran ${E.cls}${E.onglets ? '' : ' sans-onglets'}`;
     document.documentElement.classList.toggle('sans-onglets', !E.onglets || nom === 'soir' || nom === 'nuit');
+    document.documentElement.classList.toggle('ecran-nuit', nom === 'nuit');
     ECRAN.innerHTML = E.html();
     ECRAN.dataset.ecran = nom;
     renderOnglets(nom, E);
@@ -1754,7 +1760,11 @@ html.ouvert-modal { overflow: hidden; }
       case 'laisser': if (c) { const p = photo(); c.etat = 'parti'; sauver(); render(); dire(`« ${c.nom} » est parti. Ce n'est pas grave.`, () => retablir(p)); } break;
       case 'demain': feuilleDemain(); break;
       case 'bonne-nuit': {
-        const j = nouveauJour(); j.bonneNuit = true; sauver(); U.ecran = null; render();
+        effacerToast(); const j = nouveauJour(); j.bonneNuit = true; j.debout = false; sauver(); U.ecran = null; render();
+        break;
+      }
+      case 'debout': {
+        const j = nouveauJour(); j.bonneNuit = false; j.debout = true; sauver(); allerA(null);
         break;
       }
       case 'dormir': {

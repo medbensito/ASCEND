@@ -172,6 +172,7 @@ html[data-fond="encre"] .o-sos, html.sombre[data-fond="clair"] .o-sos { backgrou
 .toast-annuler { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--voile-fort); color: inherit; font-size: var(--t-15); font-weight: 800; }
 html[data-fond="encre"] .toast-annuler, html.sombre .toast-annuler { background: var(--encre-voile); }
 html.sans-onglets .toast { bottom: calc(var(--bas-sur) + 100px); }
+html.ecran-nuit .toast { bottom: calc(var(--bas-sur) + 170px); }
 html[data-fond="encre"] .toast, html.sombre .toast { background: var(--blanc); color: var(--encre); }
 
 /* Moins d'animations : on garde les changements d'état (fondus courts, mots qui changent), sans déplacement */

@@ -57,6 +57,7 @@
   function estNuit(m = minNow()) {
     const j = jour();
     if (j && j.bonneNuit) return true;
+    if (j && j.debout) return false;   // « Pas encore » : la nuit attend le prochain « Bonne nuit »
     const c = S.reglages.coucher;
     return m >= c || m < BASCULE;
   }
@@ -65,7 +66,7 @@
   // Ouvre la journée (le matin) : la première chose de demain, choisie la veille, arrive en tête
   function nouveauJour(k = aujourdhui()) {
     if (S.jours[k]) return S.jours[k];
-    const j = { energie: null, choses: [], ouvert: false, bonneNuit: false, telephone: null, reduite: false };
+    const j = { energie: null, choses: [], ouvert: false, bonneNuit: false, debout: false, telephone: null, reduite: false };
     if (S.demain && S.demain.pour === k) j.choses.push({ id: id(), nom: S.demain.nom, pas: S.demain.pas, heure: S.demain.heure ?? null, mini: '', etat: null, reports: 0 });
     // Ce qu'on a gardé pour demain, hier soir
     const hier = S.jours[decaler(k, -1)];

@@ -25,6 +25,7 @@
     fond(E.fond, U.sombre);
     ECRAN.className = `ecran ${E.cls}${E.onglets ? '' : ' sans-onglets'}`;
     document.documentElement.classList.toggle('sans-onglets', !E.onglets || nom === 'soir' || nom === 'nuit');
+    document.documentElement.classList.toggle('ecran-nuit', nom === 'nuit');
     ECRAN.innerHTML = E.html();
     ECRAN.dataset.ecran = nom;
     renderOnglets(nom, E);
@@ -90,7 +91,11 @@
       case 'laisser': if (c) { const p = photo(); c.etat = 'parti'; sauver(); render(); dire(`« ${c.nom} » est parti. Ce n'est pas grave.`, () => retablir(p)); } break;
       case 'demain': feuilleDemain(); break;
       case 'bonne-nuit': {
-        const j = nouveauJour(); j.bonneNuit = true; sauver(); U.ecran = null; render();
+        effacerToast(); const j = nouveauJour(); j.bonneNuit = true; j.debout = false; sauver(); U.ecran = null; render();
+        break;
+      }
+      case 'debout': {
+        const j = nouveauJour(); j.bonneNuit = false; j.debout = true; sauver(); allerA(null);
         break;
       }
       case 'dormir': {
