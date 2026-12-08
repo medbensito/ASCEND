@@ -1,0 +1,179 @@
+  // ---------- Maintenant : une seule carte, posée sur la pile de la journée ----------
+  function htmlMaintenant() {
+    const j = jour(), liste = ordre(j), a = avancement(j), n = joursSansPMO();
+    const haut = `<header class="m-haut">
+      <span>${a.total ? `<b class="chiffres">${a.faites} sur ${a.total}</b> aujourd'hui` : ''}</span>
+      <button type="button" class="m-compteur" data-a="suivi"><span><span class="chiffres">${n}</span> ${n > 1 ? 'jours' : 'jour'} sans PMO</span>${ICONE.chevron}</button>
+    </header>`;
+    if (!liste.length) {
+      const f = j.choses.filter(faite), minis = f.filter(c => c.etat === 'mini').length;
+      return haut + `<div class="pile"><section class="carte-une" aria-labelledby="m-titre">
+        <h1 id="m-titre">Tout est fait.</h1>
+        <p class="raison">${f.length ? `${cap(pluriel(f.length, 'chose'))} aujourd'hui${minis ? `, dont ${enLettres(minis)} en version mini` : ''}. Ça compte.` : 'Rien d\'autre aujourd\'hui. Repose-toi.'}</p>
+        <button type="button" class="bouton encre" data-a="soir">Le soir, 2 minutes ${ICONE.fleche}</button>
+        <div class="sorties"><button type="button" data-a="ajouter">Ajouter une chose</button></div>
+      </section></div>`;
+    }
+    const c = liste[0], mini = enMini(j, c), long = c.nom.length > 34;
+    const suivantes = j.reduite ? [] : liste.slice(1, 3);
+    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span>${s.heure != null ? `<span class="chiffres">${hhmm(s.heure)}</span>  ` : ''}${esc(s.nom)}</span>${enMini(j, s) ? '<small>mini</small>' : s.mini ? `<small>mini : ${esc(court(s.mini))}</small>` : !s.heure ? '<small>sans heure</small>' : ''}</div>`).join('');
+    const reste = liste.length - 1 - suivantes.length;
+    return haut + `<div class="pile">
+      <section class="carte-une" aria-labelledby="m-titre">
+        <h1 id="m-titre"${long ? ' class="long"' : ''}>${esc(c.nom)}</h1>
+        <p class="raison">${esc(raison(j, c))}</p>
+        <div class="pas"><span class="pas-tag">${mini ? 'Version mini' : 'Premier pas · 2 min'}</span><span class="pas-texte">${esc(mini ? c.mini : c.pas)}</span></div>
+        <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets ${ICONE.fleche}</button>
+        <div class="sorties">
+          <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur</button>
+          <button type="button" data-a="energie" data-id="${c.id}" aria-pressed="${mini}">${mini ? 'Version entière' : 'Pas d\'énergie'}</button>
+          <button type="button" data-a="plus-tard" data-id="${c.id}"${liste.length < 2 ? ' disabled' : ''}>Plus tard</button>
+        </div>
+      </section>
+      ${pile}
+      <div class="m-liens">${j.reduite ? '<button type="button" class="lien" data-a="toute-journee">Revoir toute la journée</button>' : `<button type="button" class="lien" data-a="journee">Voir la journée${reste > 0 ? ` (${liste.length})` : ''}</button>`}</div>
+      ${estSoir() ? `<button type="button" class="m-soir" data-a="soir"><span>Le soir, 2 minutes</span>${ICONE.lune}</button>` : ''}
+    </div>`;
+  }
+  const court = t => t.length > 18 ? t.slice(0, 17).trimEnd() + '…' : t;
+  const trouverChose = idc => { const j = jour(); return j && j.choses.find(c => c.id === idc); };
+
+  // « Trop dur » : rendre le premier pas plus petit (l'app propose, ou tu l'écris)
+  const PETITS_PAS = ['Prépare seulement ce qu\'il faut.', 'Fais-le 2 minutes, puis arrête-toi si tu veux.', 'Écris la toute première action.', 'Ouvre-le, c\'est tout.'];
+  function tropDur(c) {
+    feuille(`${enTeteFeuille('Plus petit, alors.')}
+      <p class="f-note">Le premier pas doit tenir en 2 minutes. Choisis-en un plus petit, ou écris le tien.</p>
+      <div class="idees">${PETITS_PAS.map((p, i) => `<button type="button" data-f="idee" data-i="${i}">${esc(p)}</button>`).join('')}</div>
+      <label class="champ">Ton premier pas<textarea id="f-pas" maxlength="140" autofocus>${esc(c.pas)}</textarea></label>
+      <p class="f-erreur" id="f-erreur" role="alert"></p>
+      <div class="f-actions"><button type="submit" class="bouton majorelle">C'est ce pas-là</button></div>`, {
+      idee: b => { $('#f-pas').value = PETITS_PAS[Number(b.dataset.i)]; $('#f-pas').focus(); },
+      valider: () => {
+        const t = $('#f-pas').value.trim();
+        if (!t) { $('#f-erreur').textContent = 'Écris un premier pas, même minuscule.'; $('#f-pas').focus(); return; }
+        c.pas = t; c.enMini = false; sauver(); FE.close(); render(); dire('Premier pas changé. Juste celui-là.');
+      }
+    }, '#f-pas');
+  }
+  // « Pas d'énergie » : la version mini (écrite sur place s'il n'y en a pas)
+  function pasDEnergie(c) {
+    const j = jour();
+    if (enMini(j, c)) { c.enMini = false; c.versionEntiere = true; sauver(); render(); dire('Version entière. Tu peux.'); return; }
+    if (c.mini) { c.enMini = true; c.versionEntiere = false; sauver(); render(); dire('Version mini. Ça compte pareil.'); return; }
+    feuille(`${enTeteFeuille('La version mini')}
+      <p class="f-note">Quand l'énergie manque, une version plus petite compte pareil. Laquelle pour « ${esc(c.nom)} » ?</p>
+      <label class="champ">Version mini<input id="f-mini" maxlength="80" placeholder="Ex. : 15 min de marche" autofocus></label>
+      <p class="f-erreur" id="f-erreur" role="alert"></p>
+      <div class="f-actions"><button type="submit" class="bouton majorelle">Passer en mini</button>
+        <button type="button" class="bouton clair" data-f="plus-tard">Plutôt plus tard</button></div>`, {
+      valider: () => {
+        const t = $('#f-mini').value.trim();
+        if (!t) { $('#f-erreur').textContent = 'Écris une version mini, ou choisis « Plutôt plus tard ».'; $('#f-mini').focus(); return; }
+        c.mini = t; c.enMini = true; sauver(); FE.close(); render(); dire('Version mini. Ça compte pareil.');
+      },
+      'plus-tard': () => { FE.close(); plusTard(c); }
+    }, '#f-mini');
+  }
+  function plusTard(c) {
+    const j = jour();
+    if (ordre(j).length < 2) return;
+    c.reports = (c.reports || 0) + 1;
+    sauver(); render(); dire('Ce sera pour après. Voici la suite.');
+  }
+  function marquer(c, etat) {
+    c.etat = etat;
+    if (S.enCours && S.enCours.id === c.id) S.enCours = null;
+    sauver();
+  }
+  // Toute la journée, dans une feuille : cocher, remettre, ajouter
+  function feuilleJournee() {
+    const j = jour(), liste = [...ordre(j), ...j.choses.filter(c => !aFaire(c))];
+    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}">
+      <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span></li>`;
+    feuille(`${enTeteFeuille('Ta journée')}
+      <p class="f-note">L'ordre, c'est ARISE qui le choisit. Ici, tu coches ce qui est fait.</p>
+      <ul class="journee">${liste.map(ligne).join('')}</ul>
+      <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
+      cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
+      ajouter: () => feuilleAjout()
+    });
+  }
+  function feuilleAjout() {
+    const j = jour();
+    if (j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES) { dire('Cinq choses au plus. Le reste attendra demain.'); return; }
+    feuille(`${enTeteFeuille('Une chose de plus')}
+      ${champsChose()}
+      <p class="f-erreur" id="f-erreur" role="alert"></p>
+      <div class="f-actions"><button type="submit" class="bouton majorelle">Ajouter</button></div>`, {
+      valider: () => {
+        const c = lireChose(FC);
+        if (!c) return;
+        j.choses.push(c); sauver(); FE.close(); render(); dire('Ajoutée. ARISE la place dans ta journée.');
+      }
+    }, '#c-nom');
+  }
+  // Les champs d'une chose (le matin, ou en cours de journée)
+  function champsChose() {
+    return `<label class="champ">Une chose<input id="c-nom" maxlength="60" placeholder="Ex. : 1 h sur mon projet" autocomplete="off"></label>
+      <label class="champ">Son premier pas, 2 minutes<input id="c-pas" maxlength="140" placeholder="Ex. : ouvrir le document" autocomplete="off"></label>
+      <div class="deux-champs"><label class="champ">Heure<input id="c-heure" type="time"></label>
+        <label class="champ">Version mini<input id="c-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"></label></div>`;
+  }
+  function lireChose(r) {
+    const nom = $('#c-nom', r).value.trim(), pas = $('#c-pas', r).value.trim();
+    const err = $('#f-erreur', r) || $('#m-erreur', r);
+    if (!nom) { err.textContent = 'Donne un nom à cette chose.'; $('#c-nom', r).focus(); return null; }
+    if (!pas) { err.textContent = 'Écris son premier pas : ce que tu fais dans les 2 premières minutes.'; $('#c-pas', r).focus(); return null; }
+    err.textContent = '';
+    return { id: id(), nom, pas, heure: versMin($('#c-heure', r).value), mini: $('#c-mini', r).value.trim(), etat: null, reports: 0 };
+  }
+
+  // ---------- Je m'y mets : le minuteur plein écran ----------
+  const MN = $('#minuteur');
+  function commencer(c) {
+    if (!S.enCours || S.enCours.id !== c.id) S.enCours = { id: c.id, k: aujourdhui(), debut: Date.now() };
+    sauver();
+    ouvrirMinuteur();
+  }
+  function ouvrirMinuteur() {
+    const c = S.enCours && (S.jours[S.enCours.k] || { choses: [] }).choses.find(x => x.id === S.enCours.id);
+    if (!c) { S.enCours = null; ecrire(); return; }
+    const j = S.jours[S.enCours.k], mini = enMini(j, c);
+    MN.innerHTML = `<div class="p-cadre">
+      <div class="p-haut"><button type="button" class="rond" data-m="arreter" aria-label="Arrêter et revenir">${ICONE.croix}</button><span>Concentration</span></div>
+      <h2 class="p-titre" id="m-titre">${esc(c.nom)}</h2>
+      <p class="mn-pas"><b>${mini ? 'Version mini' : 'Premier pas'}</b> · ${esc(mini ? c.mini : c.pas)}</p>
+      <p class="mn-temps" id="mn-temps" role="timer" aria-label="Temps écoulé">0:00</p>
+      <div class="p-bas">
+        <button type="button" class="bouton citron" data-m="fait">C'est fait</button>
+        ${c.mini && !mini ? '<button type="button" class="bouton voile" data-m="mini">Fait en version mini</button>' : ''}
+        <button type="button" class="lien" data-m="arreter">Arrêter pour l'instant</button>
+      </div></div>`;
+    if (!MN.open) MN.showModal();
+    MN.querySelector('[data-m="fait"]').focus();
+    tic();
+    clearInterval(U.tic);
+    U.tic = setInterval(tic, 1000);
+  }
+  function tic() {
+    const t = $('#mn-temps');
+    if (!t || !S.enCours) return;
+    const s = Math.max(0, Math.floor((Date.now() - S.enCours.debut) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    t.textContent = h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`;
+  }
+  MN.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    const c = S.enCours && (S.jours[S.enCours.k] || { choses: [] }).choses.find(x => x.id === S.enCours.id);
+    const a = b.dataset.m;
+    if (a === 'arreter') { S.enCours = null; sauver(); MN.close(); return; }
+    if (!c) { MN.close(); return; }
+    const j = S.jours[S.enCours.k];
+    marquer(c, a === 'mini' || enMini(j, c) ? 'mini' : 'fait');
+    MN.close();
+    const reste = ordre(jour()).length;
+    dire(a === 'mini' || c.etat === 'mini' ? `Fait en mini. Ça compte.${reste ? ' Voici la suite.' : ''}` : `C'est fait.${reste ? ' Voici la suite.' : ''}`);
+  });
+  MN.addEventListener('close', () => { clearInterval(U.tic); render(); });
+  MN.addEventListener('cancel', e => { e.preventDefault(); });

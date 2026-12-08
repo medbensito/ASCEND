@@ -1,0 +1,48 @@
+  // ---------- Le matin : 3 à 5 choses, l'énergie en un toucher ----------
+  const ENERGIES = [['basse', 'Basse'], ['moyenne', 'Moyenne'], ['haute', 'Haute']];
+  function htmlMatin() {
+    const j = nouveauJour(), n = j.choses.length, plein = n >= MAX_CHOSES;
+    const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
+    const items = j.choses.map((c, i) => `<li class="chose">
+        <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
+        <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
+        ${i ? `<button type="button" class="rond" data-a="monter" data-id="${c.id}" aria-label="Plus important : monter ${esc(c.nom)}">${ICONE.monter}</button>` : ''}
+        <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
+      </li>`).join('');
+    return `<div class="e-haut"><span class="note">${esc(cap(jourLong(aujourdhui())))}</span></div>
+      <h1 class="e-titre">${salut}<br>Qu'est-ce qui compte aujourd'hui&nbsp;?</h1>
+      <p class="e-sous">Trois à cinq choses, la plus importante en premier. ARISE choisit l'ordre.</p>
+      <fieldset class="groupe bloc"><legend>Ton énergie ce matin</legend>
+        <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${j.energie === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
+      </fieldset>
+      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses">${items}</ol></div>` : ''}
+      ${plein ? '<p class="note bloc">Cinq au plus. Le reste attendra demain.</p>' : `<form class="ajout bloc" id="m-ajout" novalidate aria-label="Ajouter une chose">
+        ${champsChose()}
+        <p class="f-erreur" id="m-erreur" role="alert"></p>
+        <button type="submit" class="bouton majorelle petit">Ajouter</button></form>`}
+      <div class="matin-bas">
+        ${n && n < 3 ? '<p class="note" style="margin-bottom:10px">Une ou deux choses, c\'est bien aussi.</p>' : ''}
+        <button type="button" class="bouton majorelle" data-a="partir"${n ? '' : ' disabled'}>C'est parti ${ICONE.fleche}</button>
+      </div>`;
+  }
+  function matinAjouter(form) {
+    const j = nouveauJour();
+    if (j.choses.length >= MAX_CHOSES) return;
+    const c = lireChose(form);
+    if (!c) return;
+    j.choses.push(c);
+    sauver(); render();
+    const champ = $('#c-nom'); if (champ) champ.focus();
+    dire(j.choses.length >= MAX_CHOSES ? 'Cinq choses. C\'est complet.' : 'Ajoutée.');
+  }
+  function matinPartir() {
+    const j = nouveauJour();
+    if (!j.choses.length) return;
+    if (!j.energie) j.energie = 'moyenne';
+    j.ouvert = true;
+    if (S.demain && S.demain.pour <= aujourdhui()) S.demain = null;
+    sauver();
+    render();
+    window.scrollTo(0, 0);
+    ECRAN.focus({ preventScroll: true });
+  }

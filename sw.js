@@ -1,7 +1,7 @@
-// ASCEND : service worker. Garde l'app disponible hors ligne et affiche les rappels.
+// ARISE : service worker. Garde l'app disponible hors ligne et affiche les rappels.
 // Réseau d'abord : en ligne, on reçoit toujours la dernière version ; hors ligne, la copie en cache prend le relais.
 // À chaque nouvelle version de l'app, changer le nom du cache ci-dessous.
-const CACHE = 'ascend-47';
+const CACHE = 'arise-1';
 const FICHIERS = [
   './',
   './index.html',
@@ -11,10 +11,10 @@ const FICHIERS = [
   './icones/icone-maskable-512.png',
   './icones/apple-touch-icon.png',
   './icones/favicon-32.png',
-  './polices/instrument-serif.woff2',
-  './polices/instrument-serif-italique.woff2',
-  './polices/inter.woff2',
-  './polices/bricolage-titre.woff2'
+  './polices/schibsted-500.woff2',
+  './polices/schibsted-600.woff2',
+  './polices/schibsted-700.woff2',
+  './polices/schibsted-800.woff2'
 ];
 
 self.addEventListener('install', e => {
@@ -23,10 +23,10 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  // Ne touche qu'aux caches d'ASCEND (Guts vit sur la même origine)
+  // Ne touche qu'aux caches d'ARISE et de l'ancien ASCEND (Guts vit sur la même origine)
   e.waitUntil(
     caches.keys()
-      .then(cles => Promise.all(cles.filter(k => k.startsWith('ascend-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(cles => Promise.all(cles.filter(k => (k.startsWith('arise-') || k.startsWith('ascend-')) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { corps: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.titre || 'ASCEND', {
+  e.waitUntil(self.registration.showNotification(d.titre || 'ARISE', {
     body: d.corps || '',
     tag: d.tag || undefined,
     icon: 'icones/icone-192.png',
