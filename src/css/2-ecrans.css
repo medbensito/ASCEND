@@ -148,3 +148,6 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 @media (prefers-reduced-motion: reduce) {
   .bascule::after { transition: none; }
 }
+
+/* La durée sur « Je m'y mets » */
+.b-duree { margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: var(--voile-fort); font-size: var(--t-15); font-weight: 700; }

@@ -350,6 +350,9 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 @media (prefers-reduced-motion: reduce) {
   .bascule::after { transition: none; }
 }
+
+/* La durée sur « Je m'y mets » */
+.b-duree { margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: var(--voile-fort); font-size: var(--t-15); font-weight: 700; }
 /* ===== Feuilles, SOS, minuteur, verrou ===== */
 dialog { padding: 0; border: 0; max-width: none; max-height: none; color: inherit; }
 dialog::backdrop { background: var(--voile-modal); }
@@ -428,6 +431,8 @@ html.ouvert-modal { overflow: hidden; }
 .mn-temps { position: relative; margin-top: auto; font-size: 96px; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
 .mn-pas { margin-top: 14px; font-size: var(--t-18); line-height: 1.39; font-weight: 600; color: var(--blanc-2); }
 .mn-pas b { color: var(--citron); font-weight: 800; }
+.mn-duree { position: relative; margin: 10px 0 0; font-size: var(--t-17); font-weight: 600; color: var(--blanc-2); }
+.mn-duree.fini { color: var(--citron); font-weight: 700; }
 
 /* Verrou */
 .verrou { background: var(--majorelle); }
@@ -515,9 +520,11 @@ html.ouvert-modal { overflow: hidden; }
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 7;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 8;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
+  const DUREES = [10, 15, 20, 30, 45, 60, 90, 120, 180];   // la durée d'une chose, en minutes, si on veut un minuteur
+  const dureeTexte = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + deux(m % 60) : ''}`;
   const VAGUE = 90;                  // secondes de respiration guidée
 
   // ---------- Petits outils ----------
@@ -740,7 +747,7 @@ html.ouvert-modal { overflow: hidden; }
     // Ce qu'on a gardé pour demain, hier soir
     const hier = S.jours[decaler(k, -1)];
     if (hier) hier.choses.filter(c => c.etat === 'demain').forEach(c => {
-      if (j.choses.length < MAX_CHOSES) j.choses.push({ id: id(), nom: c.nom, pas: c.pas, heure: null, mini: c.mini || '', etat: null, reports: 0 });
+      if (j.choses.length < MAX_CHOSES) j.choses.push({ id: id(), nom: c.nom, pas: c.pas, heure: null, duree: c.duree || null, mini: c.mini || '', etat: null, reports: 0 });
     });
     S.jours[k] = j;
     return j;
@@ -951,14 +958,14 @@ html.ouvert-modal { overflow: hidden; }
     }
     const c = liste[0], mini = enMini(j, c), long = c.nom.length > 34;
     const suivantes = j.reduite ? [] : liste.slice(1, 3);
-    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span class="quoi">${esc(s.nom)}</span>${s.heure != null ? `<small>${hhmm(s.heure)}</small>` : enMini(j, s) ? '<small>mini</small>' : ''}</div>`).join('');
+    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span class="quoi">${esc(s.nom)}</span>${s.heure != null ? `<small>${hhmm(s.heure)}</small>` : enMini(j, s) ? '<small>mini</small>' : s.duree ? `<small>${dureeTexte(s.duree)}</small>` : ''}</div>`).join('');
     const reste = liste.length - 1 - suivantes.length;
     return haut + `<div class="pile">
       <section class="carte-une" aria-labelledby="m-titre">
         <h1 id="m-titre"${long ? ' class="long"' : ''}>${esc(c.nom)}</h1>
         <p class="raison">${esc(raison(j, c))}</p>
         <div class="pas"><span class="pas-tag">${mini ? 'Version mini' : 'Premier pas · 2 min'}</span><span class="pas-texte">${esc(mini ? c.mini : c.pas)}</span></div>
-        <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets ${ICONE.fleche}</button>
+        <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets${c.duree && !mini ? `<span class="b-duree">${dureeTexte(c.duree)}</span>` : ''} ${ICONE.fleche}</button>
         <div class="sorties">
           <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur<small>plus petit</small></button>
           <button type="button" data-a="energie" data-id="${c.id}">${mini ? 'Version entière<small>tu peux</small>' : 'Pas d\'énergie<small>version mini</small>'}</button>
@@ -1033,7 +1040,7 @@ html.ouvert-modal { overflow: hidden; }
     const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
     const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}"><div class="b-contenu">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.duree && aFaire(c) ? dureeTexte(c.duree) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
       <p class="f-note">${glisse ? 'Tiens les points pour changer l\'ordre, balaie vers la gauche pour supprimer. Les choses avec une heure restent à leur heure.' : 'Coche ce qui est fait. Balaie une chose vers la gauche pour la supprimer.'}</p>
       <ul class="journee" data-glisser="journee" data-balayer="journee">${liste.map(ligne).join('')}</ul>
@@ -1061,7 +1068,8 @@ html.ouvert-modal { overflow: hidden; }
     return `<label class="champ">Une chose<input id="c-nom" maxlength="60" placeholder="Ex. : 1 h sur mon projet" autocomplete="off"></label>
       <label class="champ">Son premier pas, 2 minutes<input id="c-pas" maxlength="140" placeholder="Ex. : ouvrir le document" autocomplete="off"></label>
       <div class="deux-champs"><label class="champ">Heure<input id="c-heure" type="time"></label>
-        <label class="champ">Version mini<input id="c-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"></label></div>`;
+        <label class="champ">Durée<select id="c-duree"><option value="">Aucune</option>${DUREES.map(m => `<option value="${m}">${dureeTexte(m)}</option>`).join('')}</select></label></div>
+      <label class="champ">Version mini<input id="c-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"></label>`;
   }
   function lireChose(r) {
     const nom = $('#c-nom', r).value.trim(), pas = $('#c-pas', r).value.trim();
@@ -1069,12 +1077,14 @@ html.ouvert-modal { overflow: hidden; }
     if (!nom) { err.textContent = 'Donne un nom à cette chose.'; $('#c-nom', r).focus(); return null; }
     if (!pas) { err.textContent = 'Écris son premier pas : ce que tu fais dans les 2 premières minutes.'; $('#c-pas', r).focus(); return null; }
     err.textContent = '';
-    return { id: id(), nom, pas, heure: versMin($('#c-heure', r).value), mini: $('#c-mini', r).value.trim(), etat: null, reports: 0 };
+    return { id: id(), nom, pas, heure: versMin($('#c-heure', r).value), duree: Number($('#c-duree', r).value) || null, mini: $('#c-mini', r).value.trim(), etat: null, reports: 0 };
   }
 
   // ---------- Je m'y mets : le minuteur plein écran ----------
   const MN = $('#minuteur');
   function commencer(c) {
+    // Le toucher « Je m'y mets » autorise le son de fin (iOS ne joue de son qu'après un geste)
+    if (c.duree) { try { U.audio = U.audio || new (window.AudioContext || window.webkitAudioContext)(); U.audio.resume(); } catch (e) { /* pas de son */ } }
     if (!S.enCours || S.enCours.id !== c.id) S.enCours = { id: c.id, k: aujourdhui(), debut: Date.now() };
     sauver();
     ouvrirMinuteur();
@@ -1083,11 +1093,14 @@ html.ouvert-modal { overflow: hidden; }
     const c = S.enCours && (S.jours[S.enCours.k] || { choses: [] }).choses.find(x => x.id === S.enCours.id);
     if (!c) { S.enCours = null; ecrire(); return; }
     const j = S.jours[S.enCours.k], mini = enMini(j, c);
+    // Avec une durée (et pas en version mini), le minuteur compte à rebours ; sans, il compte le temps passé
+    U.mnDuree = c.duree && !mini ? c.duree * 60 : 0;
     MN.innerHTML = `<div class="p-cadre">
       <div class="p-haut"><button type="button" class="rond" data-m="arreter" aria-label="Arrêter et revenir">${ICONE.croix}</button><span>Concentration</span></div>
       <h2 class="p-titre" id="mn-titre">${esc(c.nom)}</h2>
       <p class="mn-pas"><b>${mini ? 'Version mini' : 'Premier pas'}</b> · ${esc(mini ? c.mini : c.pas)}</p>
-      <p class="mn-temps" id="mn-temps" role="timer" aria-label="Temps écoulé">0:00</p>
+      <p class="mn-temps" id="mn-temps" role="timer" aria-label="${U.mnDuree ? 'Temps restant' : 'Temps écoulé'}">0:00</p>
+      ${U.mnDuree ? `<p class="mn-duree" id="mn-duree">sur ${dureeTexte(c.duree)}</p>` : ''}
       <div class="p-bas">
         <button type="button" class="bouton citron" data-m="fait">C'est fait</button>
         ${c.mini && !mini ? '<button type="button" class="bouton voile" data-m="mini">Fait en version mini</button>' : ''}
@@ -1099,11 +1112,35 @@ html.ouvert-modal { overflow: hidden; }
     clearInterval(U.tic);
     U.tic = setInterval(tic, 1000);
   }
+  const chrono = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`; };
   function tic() {
     const t = $('#mn-temps');
     if (!t || !S.enCours) return;
-    const s = Math.max(0, Math.floor((Date.now() - S.enCours.debut) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
-    t.textContent = h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`;
+    const s = Math.max(0, Math.floor((Date.now() - S.enCours.debut) / 1000));
+    if (!U.mnDuree) { t.textContent = chrono(s); return; }
+    const reste = U.mnDuree - s;
+    if (reste > 0) { t.textContent = chrono(reste); return; }
+    // La durée est passée : on le dit une fois (son doux si l'app est ouverte), le temps en plus continue de compter
+    t.textContent = '+' + chrono(-reste);
+    t.setAttribute('aria-label', 'Temps en plus');
+    const d = $('#mn-duree');
+    if (d && !d.classList.contains('fini')) {
+      d.classList.add('fini'); d.setAttribute('role', 'status');
+      d.textContent = 'Le temps prévu est passé. Tu peux t\'arrêter, ou continuer.';
+      if (Date.now() - S.enCours.debut - U.mnDuree * 1000 < 5000) carillon();
+    }
+  }
+  // Un petit carillon, joué seulement si ARISE est ouverte à ce moment-là
+  function carillon() {
+    try {
+      const a = U.audio; if (!a) return;
+      [0, .22].forEach((d, i) => {
+        const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + d;
+        o.frequency.value = i ? 1046.5 : 784; o.type = 'sine';
+        g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.25, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .9);
+        o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 1);
+      });
+    } catch (e) { /* pas de son */ }
   }
   MN.addEventListener('click', e => {
     const b = e.target.closest('[data-m]');
@@ -1148,7 +1185,7 @@ html.ouvert-modal { overflow: hidden; }
     const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
     const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}"><div class="b-contenu">
         <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
-        <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
+        <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.duree ? dureeTexte(c.duree) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
         ${n > 1 ? poignee(c, `numéro ${i + 1} sur ${n}`) : ''}
         <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
       </div>${boutonSuppr(c)}</li>`).join('');
@@ -1181,6 +1218,7 @@ html.ouvert-modal { overflow: hidden; }
   function matinPartir() {
     const j = nouveauJour();
     if (!j.choses.length) return;
+    effacerToast();
     if (!j.energie) j.energie = 'moyenne';
     j.ouvert = true;
     if (S.demain && S.demain.pour <= aujourdhui()) S.demain = null;
