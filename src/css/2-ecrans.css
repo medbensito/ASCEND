@@ -102,6 +102,8 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .bas-de-page .bouton { flex: 1; }
 .nuit { justify-content: center; }
 .nuit .e-titre { margin-top: auto; }
+.nuit-retour { margin: 14px 0 0; text-align: center; }
+.nuit-retour .lien { color: var(--blanc-2); text-decoration-color: var(--souligne); }
 .nuit-fin { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: var(--nuit-noire); color: var(--blanc-2); font-size: var(--t-17); font-weight: 600; border: 0; width: 100%; }
 
 /* ---------- Après un écart ---------- */

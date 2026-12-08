@@ -47,5 +47,6 @@
     const nom = S.prenom ? `, ${esc(S.prenom)}` : '';
     return `<h1 class="e-titre">Bonne nuit${nom}.</h1>
       <p class="e-sous">Pose le téléphone hors de la chambre. Si une envie arrive, SOS est là.</p>
-      <div class="bas-de-page" style="margin-top:40px"><button type="button" class="bouton citron" data-a="dormir">Bonne nuit</button></div>`;
+      <div class="bas-de-page" style="margin-top:40px"><button type="button" class="bouton citron" data-a="dormir">Bonne nuit</button></div>
+      <p class="nuit-retour"><button type="button" class="lien" data-a="debout">Pas encore couché ? Revenir à ma journée</button></p>`;
   }

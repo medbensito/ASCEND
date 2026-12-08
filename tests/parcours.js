@@ -150,6 +150,14 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(await p.locator('#ecran .o-sos').count() === 1 && await p.locator('#onglets').isHidden(), `${t} la nuit : SOS et Bonne nuit seulement`);
     await capture('13-nuit');
     await verifierEcran('nuit');
+    // « Pas encore couché » : retour à la journée, la nuit revient au prochain « Bonne nuit »
+    await toucher(p, '[data-a="debout"]');
+    verifier(await p.locator('#ecran[data-ecran="nuit"]').count() === 0, `${t} Pas encore : on quitte la nuit`);
+    await p.reload(); await p.waitForTimeout(300);
+    verifier(await p.locator('#ecran[data-ecran="nuit"]').count() === 0, `${t} Pas encore : tient après rechargement`);
+    await toucher(p, '[data-a="soir"]');
+    await toucher(p, '[data-a="bonne-nuit"]');
+    verifier(await p.locator('#ecran[data-ecran="nuit"]').count() === 1, `${t} Bonne nuit, de nouveau la nuit`);
 
     // Le lendemain : la première chose de demain arrive en tête, avec ce qu'on a gardé
     await p.clock.setSystemTime(new Date('2026-12-10T07:10:00'));
