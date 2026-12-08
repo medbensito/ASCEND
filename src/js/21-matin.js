@@ -3,19 +3,19 @@
   function htmlMatin() {
     const j = nouveauJour(), n = j.choses.length, plein = n >= MAX_CHOSES;
     const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
-    const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}">
+    const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}"><div class="b-contenu">
         <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
         <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
         ${n > 1 ? poignee(c, `numéro ${i + 1} sur ${n}`) : ''}
         <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
-      </li>`).join('');
+      </div>${boutonSuppr(c)}</li>`).join('');
     return `<div class="e-haut"><span class="note">${esc(cap(jourLong(aujourdhui())))}</span></div>
       <h1 class="e-titre">${salut}<br>Qu'est-ce qui compte aujourd'hui&nbsp;?</h1>
       <p class="e-sous">Trois à cinq choses. Mets la plus importante en premier : ARISE s'occupe du reste.</p>
       <fieldset class="groupe bloc"><legend>Ton énergie ce matin</legend>
         <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${(j.energie || 'moyenne') === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
       </fieldset>
-      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses" data-glisser="matin">${items}</ol></div>` : ''}
+      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses" data-glisser="matin" data-balayer="matin">${items}</ol></div>` : ''}
       ${plein ? '<p class="note bloc">Cinq au plus. Le reste attendra demain.</p>' : `<form class="ajout bloc" id="m-ajout" novalidate aria-label="Ajouter une chose">
         ${champsChose()}
         <p class="f-erreur" id="m-erreur" role="alert"></p>
@@ -51,4 +51,12 @@
     const j = nouveauJour();
     j.choses = ids.map(x => j.choses.find(c => c.id === x)).filter(Boolean).concat(j.choses.filter(c => !ids.includes(c.id)));
     sauver(); render();
+  };
+  // Balayer au matin : comme la croix
+  BALAYER.matin = idc => {
+    const j = nouveauJour(), p = photo(), c = j.choses.find(x => x.id === idc);
+    if (!c) return;
+    j.choses = j.choses.filter(x => x !== c);
+    sauver(); render();
+    dire(`« ${c.nom} » supprimée.`, () => retablir(p, 'Remise dans la liste.'));
   };

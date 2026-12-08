@@ -42,6 +42,15 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await cdp.detach(); await p.waitForTimeout(250);
     };
+    // un balayage au doigt vers la gauche, de dx pixels
+    const balayer = async (sel, dx) => {
+      const a = await p.locator(sel).boundingBox();
+      const cdp = await p.context().newCDPSession(p), x0 = a.x + a.width * .6, y = a.y + a.height / 2, n = 10;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+      for (let i = 1; i <= n; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - dx * i / n, y }] }); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach(); await p.waitForTimeout(400);
+    };
     const nomsMatin = () => p.locator('.chose-quoi b').allTextContents();
     await glisser('.chose:nth-child(4) .poignee', '.chose:nth-child(1)');
     verifier((await nomsMatin())[0] === 'Lire 20 minutes', `${t} glisser une chose en haut`, await nomsMatin());
@@ -97,6 +106,19 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(await p.locator('.journee .poignee').count() === 2, `${t} journée : seules les choses sans heure se glissent`, await nomsJ());
     await glisser('.journee li:nth-child(2) .poignee', '.journee li:nth-child(1)');
     verifier((await nomsJ())[0] === 'Une heure sur mon projet', `${t} journée : glisser change l'ordre`, await nomsJ());
+    // Balayer à gauche : « Supprimer » apparaît, on supprime, puis Annuler
+    await balayer('.journee li:nth-child(2)', 120);
+    verifier(await p.locator('.journee li:nth-child(2).b-ouvert').count() === 1, `${t} petit balayage : Supprimer apparaît`);
+    await capture('6b-journee-supprimer');
+    { const sb = p.locator('.journee li:nth-child(2) .b-suppr'), bb = await sb.boundingBox(); await sb.tap({ position: { x: bb.width - 46, y: bb.height / 2 } }); await p.waitForTimeout(250); }
+    verifier(!(await nomsJ()).includes('Lire 20 minutes') && (await nomsJ()).length === 3, `${t} Supprimer retire la chose`, await nomsJ());
+    verifier(await p.locator('#toast:popover-open .toast-annuler').isVisible(), `${t} Annuler visible au-dessus de la feuille`);
+    await toucher(p, '.toast-annuler');
+    verifier((await nomsJ()).includes('Lire 20 minutes'), `${t} Annuler remet la chose`, await nomsJ());
+    await balayer('.journee li:nth-child(2)', 330);
+    verifier(!(await nomsJ()).includes('Lire 20 minutes'), `${t} grand balayage : supprimée tout de suite`, await nomsJ());
+    await toucher(p, '.toast-annuler');
+    verifier((await nomsJ()).length === 4, `${t} et Annuler la remet encore`, await nomsJ());
     await toucher(p, '[data-f="fermer"]');
     verifier((await p.textContent('#m-titre')) === 'Une heure sur mon projet', `${t} la carte suit l'ordre glissé`, await p.textContent('#m-titre'));
 
@@ -189,6 +211,18 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(noms[0] === 'Sport' && noms.length >= 2, `${t} Sport en tête, et ce qu'on a gardé`, noms);
     verifier((await p.textContent('.e-titre')).includes('Mehdi'), `${t} bonjour Mehdi`);
     await capture('14-lendemain');
+
+    // Réinitialiser, puis Annuler
+    await toucher(p, '[data-a="onglet"][data-v="suivi"]');
+    await toucher(p, '[data-a="r-reinit"]');
+    await capture('15-reinitialiser');
+    await toucher(p, '[data-q="0"]');
+    let r = await etatApp(p);
+    verifier(!r.prenom && Object.keys(r.jours).length <= 1 && r.sos.length === 0 && r.pmo.victoires === 0, `${t} réinitialiser efface tout`, { prenom: r.prenom, jours: Object.keys(r.jours), sos: r.sos.length });
+    verifier(await p.locator('#ecran[data-ecran="matin"]').count() === 1, `${t} après réinitialiser, un matin tout neuf`);
+    await toucher(p, '.toast-annuler');
+    r = await etatApp(p);
+    verifier(r.prenom === 'Mehdi' && r.sos.length > 0, `${t} Annuler remet tout`);
 
     verifier(p.errs.length === 0, `${t} aucune erreur`, p.errs);
     await p.context().close();

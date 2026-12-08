@@ -25,6 +25,7 @@
         <button type="button" data-a="r-coffre"><span>Sauvegarde chiffrée</span><span class="val">${S.coffre.actif ? 'Active' : 'Coupée'} ${ICONE.chevron}</span></button>
         <button type="button" data-a="r-verrou"><span>${IOS ? 'Verrou Face ID' : 'Verrou'}</span><span class="val">${V.conf.actif ? 'Actif' : 'Coupé'} ${ICONE.chevron}</span></button>
       </div>
+      <div class="lignes"><button type="button" class="ligne-danger" data-a="r-reinit"><span>Réinitialiser ARISE</span></button></div>
       <p class="note pied">ARISE · édition ${EDITION}. Tes données restent sur ce téléphone.</p>`;
   }
   const dateCourteTexte = t => { const d = new Date(t); return `${d.getDate()} ${MOIS[d.getMonth()].slice(0, 4)}${MOIS[d.getMonth()].length > 4 ? '.' : ''} ${d.getFullYear()}`; };
@@ -64,8 +65,22 @@
       <p class="note">Les noms peuvent changer un peu selon la version d'iOS.</p>
       <div class="f-actions"><button type="button" class="bouton majorelle" data-f="fermer">C'est fait</button></div>`),
     'r-rappels': () => ouvrirRappels(),
+    'r-reinit': () => reinitialiser(),
     'r-coffre': () => ouvrirCoffreReglage(),
     'r-verrou': () => ouvrirVerrouReglage()
   };
   // Les idées remplissent le champ
   FC.addEventListener('click', e => { const b = e.target.closest('[data-f="idee"]'); if (b && !b.dataset.i && $('#r-v')) { $('#r-v').value = b.textContent; $('#r-v').focus(); } });
+  // Réinitialiser : tout repart de zéro sur ce téléphone ; le verrou, les rappels et la sauvegarde chiffrée restent comme ils sont
+  async function reinitialiser() {
+    const choix = await demander('Réinitialiser ARISE ?',
+      'Tes journées, tes SOS, tes victoires, tes écarts, tes plans, ton prénom et tes heures seront effacés de ce téléphone. Le verrou, les rappels et la sauvegarde chiffrée restent comme ils sont.',
+      [{ texte: 'Tout effacer', valeur: 'oui', classe: 'danger' }, { texte: 'Annuler', valeur: null, classe: 'clair' }]);
+    if (choix !== 'oui') return;
+    const p = photo(), garde = { rappels: S.rappels, coffre: S.coffre };
+    S = completer(Object.assign(vide(), garde));
+    U.ecran = null; U.sos = null;
+    sauver(); render();
+    window.scrollTo(0, 0);
+    dire('ARISE est remise à zéro.', () => retablir(p, 'Tout est revenu.'));
+  }
