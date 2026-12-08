@@ -20,7 +20,8 @@ html.ouvert-modal { overflow: hidden; }
 .idees { display: flex; flex-wrap: wrap; gap: 8px; }
 .idees button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--s-champ); color: var(--s-texte); font-size: var(--t-15); font-weight: 600; text-align: left; }
 .journee { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.journee li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: .5px solid var(--s-trait); }
+.journee li { position: relative; overflow: hidden; border-bottom: .5px solid var(--s-trait); }
+.journee li > .b-contenu { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; background: var(--s-feuille); }
 .journee li:last-child { border-bottom: 0; }
 .journee .quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .journee .quoi b { font-size: var(--t-17); font-weight: 700; overflow-wrap: anywhere; }
@@ -103,3 +104,14 @@ html.ouvert-modal { overflow: hidden; }
 .journee > li.glisse { background: var(--s-feuille); border-radius: 16px; }
 .en-glisse { -webkit-user-select: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { [data-glisser] > li { transition: none; } }
+
+/* Balayer pour supprimer */
+.b-contenu { position: relative; z-index: 1; touch-action: pan-y; transition: transform .25s var(--sortie); }
+/* le bouton remplit la ligne derrière le contenu (pour le grand balayage) ; son texte se tient dans les 92 px de droite */
+.b-suppr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0;
+  border: 0; background: var(--rouge); color: var(--blanc); font-size: var(--t-13); font-weight: 700; opacity: 0; }
+.b-suppr-in { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.b-ouvert .b-suppr, .b-suppr:focus-visible { opacity: 1; }
+.b-suppr:focus-visible { outline: 3px solid var(--blanc); outline-offset: -6px; }
+.bouton.danger { background: var(--rouge); color: var(--blanc); }
+@media (prefers-reduced-motion: reduce) { .b-contenu { transition: none; } }

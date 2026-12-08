@@ -96,12 +96,12 @@
   function feuilleJournee() {
     const j = jour(), liste = [...ordre(j), ...j.choses.filter(c => !aFaire(c))];
     const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
-    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}">
+    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}"><div class="b-contenu">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</li>`;
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">${glisse ? 'Tiens les points à droite et glisse pour changer l\'ordre. Les choses avec une heure restent à leur heure.' : 'L\'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.'}</p>
-      <ul class="journee" data-glisser="journee">${liste.map(ligne).join('')}</ul>
+      <p class="f-note">${glisse ? 'Tiens les points pour changer l\'ordre, balaie vers la gauche pour supprimer. Les choses avec une heure restent à leur heure.' : 'Coche ce qui est fait. Balaie une chose vers la gauche pour la supprimer.'}</p>
+      <ul class="journee" data-glisser="journee" data-balayer="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
       ajouter: () => feuilleAjout()
@@ -196,4 +196,13 @@
     j.choses = choses; j.ordreMain = true;
     sauver(); render(); feuilleJournee();
     dire('Ordre changé. ARISE suit le tien.');
+  };
+  // Balayer dans la journée : supprimer une chose (avec Annuler)
+  BALAYER.journee = idc => {
+    const j = jour(), p = photo(), c = j && j.choses.find(x => x.id === idc);
+    if (!c) return;
+    j.choses = j.choses.filter(x => x !== c);
+    if (S.enCours && S.enCours.id === idc) S.enCours = null;
+    sauver(); render(); if (FE.open) feuilleJournee();
+    dire(`« ${c.nom} » supprimée.`, () => { retablir(p, 'Remise dans ta journée.'); if (FE.open) feuilleJournee(); });
   };

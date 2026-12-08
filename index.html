@@ -71,6 +71,7 @@
   --s-bascule-off: #d9d8ec;
   --s-bascule-on: var(--majorelle);
   --s-erreur: #a1121f;
+  --rouge: #c8202c;
   --s-focus: var(--majorelle);
   --o-fond: var(--blanc);
   --o-actif: #e9e8fc;
@@ -185,6 +186,7 @@ html[data-fond="encre"] .o-sos, html.sombre[data-fond="clair"] .o-sos { backgrou
 .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--onglets-zone) + 12px); max-width: min(380px, calc(100% - 32px)); transform: translate(-50%, 12px);
   padding: 12px 18px; border-radius: 22px; background: var(--encre); color: var(--blanc); font-size: var(--t-15); font-weight: 600; line-height: 1.35; text-align: center;
   box-shadow: 0 12px 30px -12px var(--ombre-forte); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--sortie); }
+.toast[popover] { top: auto; right: auto; margin: 0; border: 0; overflow: visible; }
 .toast.vu { opacity: 1; transform: translate(-50%, 0); }
 .toast.actif { pointer-events: auto; display: flex; align-items: center; gap: 14px; text-align: left; padding: 6px 6px 6px 18px; }
 .toast-annuler { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--voile-fort); color: inherit; font-size: var(--t-15); font-weight: 800; }
@@ -248,7 +250,8 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .segments label:has(input:checked) { background: var(--s-actif-fond); color: var(--s-actif-texte); font-weight: 800; box-shadow: 0 2px 6px var(--ombre-douce); }
 .segments label:has(input:focus-visible), .puces label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .liste-choses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.chose { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; border-radius: 22px; background: var(--s-carte); }
+.chose { position: relative; border-radius: 22px; overflow: hidden; }
+.chose > .b-contenu { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; border-radius: 22px; background: var(--s-carte); }
 .chose-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--majorelle); color: var(--blanc); font-size: 13px; font-weight: 800; }
 .chose-quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .chose-quoi b { font-size: var(--t-17); font-weight: 700; overflow-wrap: anywhere; }
@@ -335,6 +338,7 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .lignes > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px 10px 0; border-bottom: .5px solid var(--s-trait); font-size: var(--t-17); }
 .lignes > *:last-child { border-bottom: 0; }
 .lignes .val { font-weight: 700; text-align: right; }
+.lignes .ligne-danger { width: 100%; border: 0; background: none; color: var(--s-erreur); font-weight: 700; text-align: left; }
 .lignes small { display: block; font-size: var(--t-14); color: var(--s-texte-2); }
 .lignes button { width: 100%; border: 0; background: none; color: var(--s-texte); text-align: left; }
 .lignes button .val { font-weight: 600; color: var(--s-texte-2); display: inline-flex; align-items: center; gap: 8px; }
@@ -368,7 +372,8 @@ html.ouvert-modal { overflow: hidden; }
 .idees { display: flex; flex-wrap: wrap; gap: 8px; }
 .idees button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--s-champ); color: var(--s-texte); font-size: var(--t-15); font-weight: 600; text-align: left; }
 .journee { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.journee li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: .5px solid var(--s-trait); }
+.journee li { position: relative; overflow: hidden; border-bottom: .5px solid var(--s-trait); }
+.journee li > .b-contenu { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; background: var(--s-feuille); }
 .journee li:last-child { border-bottom: 0; }
 .journee .quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .journee .quoi b { font-size: var(--t-17); font-weight: 700; overflow-wrap: anywhere; }
@@ -452,6 +457,17 @@ html.ouvert-modal { overflow: hidden; }
 .en-glisse { -webkit-user-select: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { [data-glisser] > li { transition: none; } }
 
+/* Balayer pour supprimer */
+.b-contenu { position: relative; z-index: 1; touch-action: pan-y; transition: transform .25s var(--sortie); }
+/* le bouton remplit la ligne derrière le contenu (pour le grand balayage) ; son texte se tient dans les 92 px de droite */
+.b-suppr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0;
+  border: 0; background: var(--rouge); color: var(--blanc); font-size: var(--t-13); font-weight: 700; opacity: 0; }
+.b-suppr-in { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.b-ouvert .b-suppr, .b-suppr:focus-visible { opacity: 1; }
+.b-suppr:focus-visible { outline: 3px solid var(--blanc); outline-offset: -6px; }
+.bouton.danger { background: var(--rouge); color: var(--blanc); }
+@media (prefers-reduced-motion: reduce) { .b-contenu { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -460,7 +476,7 @@ html.ouvert-modal { overflow: hidden; }
   <main class="ecran" id="ecran" tabindex="-1"></main>
   <nav class="onglets" id="onglets" aria-label="Sections"></nav>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <dialog class="feuille" id="feuille" aria-labelledby="f-titre">
   <form method="dialog" class="f-cadre" id="f-cadre" novalidate></form>
@@ -499,7 +515,7 @@ html.ouvert-modal { overflow: hidden; }
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 6;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 7;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const VAGUE = 90;                  // secondes de respiration guidée
@@ -607,10 +623,19 @@ html.ouvert-modal { overflow: hidden; }
       el.append(' ', b);
     }
     el.classList.toggle('actif', !!annuler);
+    montrerToast(el);
     el.classList.add('vu');
     clearTimeout(U.toastMin);
     U.toastMin = setTimeout(effacerToast, annuler ? 5000 : 3200);
   }
+  // Au premier plan, même au-dessus d'une feuille ouverte : le toast se place dans la feuille (sinon elle le rendrait inerte)
+  function montrerToast(el) {
+    const hote = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return true; } }).pop() || document.body;
+    if (el.parentElement !== hote) hote.append(el);
+    if (el.showPopover) { try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) { /* ancien Safari */ } }
+  }
+  // Une feuille se ferme avec le toast dedans : il revient dans la page, toujours visible
+  document.addEventListener('close', e => { const el = $('#toast'); if (el && e.target.contains(el)) montrerToast(el); }, true);
   function effacerToast() { clearTimeout(U.toastMin); $('#toast').classList.remove('vu', 'actif'); }
   // Une photo des données, pour annuler un geste qui efface
   const photo = () => JSON.stringify(S);
@@ -620,6 +645,7 @@ html.ouvert-modal { overflow: hidden; }
     chevron: '<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>',
     croix: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     retour: '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>',
+    poubelle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
     poignee: '<svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg>',
     monter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     coche: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
@@ -845,6 +871,68 @@ html.ouvert-modal { overflow: hidden; }
     reprendrePoignee(li.dataset.id);
   });
   const poignee = (c, ou) => `<button type="button" class="poignee" data-id="${c.id}" aria-label="Déplacer ${esc(c.nom)}${ou ? ` (${ou})` : ''}">${ICONE.poignee}</button>`;
+  // ---------- Balayer vers la gauche pour supprimer ----------
+  // Une liste porte data-balayer="nom" ; chaque ligne (data-id) a un .b-contenu qui glisse et un bouton .b-suppr derrière.
+  // Un petit balayage ouvre « Supprimer » ; un grand balayage supprime tout de suite. BALAYER[nom](id) supprime.
+  const BALAYER = {};
+  const OUVERT = 92;   // largeur du bouton « Supprimer »
+  let B = null, ligneOuverte = null, balayeA = 0;
+  const posLigne = (li, x, anime) => {
+    const c = li.querySelector('.b-contenu');
+    c.style.transition = anime ? '' : 'none';
+    c.style.transform = x ? `translateX(${x}px)` : '';
+    li.classList.toggle('b-ouvert', x < 0);
+  };
+  function fermerLigne() { if (ligneOuverte && ligneOuverte.isConnected) posLigne(ligneOuverte, 0, true); ligneOuverte = null; }
+  function supprimerLigne(li) {
+    const ul = li.closest('[data-balayer]'), fn = ul && BALAYER[ul.dataset.balayer];
+    ligneOuverte = null;
+    if (fn) fn(li.dataset.id);
+  }
+  document.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.b-contenu');
+    if (ligneOuverte && (!c || c.parentElement !== ligneOuverte) && !e.target.closest('.b-suppr')) fermerLigne();
+    if (!c || e.target.closest('.poignee') || G || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const li = c.parentElement;
+    B = { li, id: e.pointerId, x0: e.clientX, y0: e.clientY, base: li === ligneOuverte ? -OUVERT : 0, x: 0, sens: null, large: li.getBoundingClientRect().width };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!B || e.pointerId !== B.id) return;
+    const dx = e.clientX - B.x0, dy = e.clientY - B.y0;
+    if (!B.sens) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { B.sens = 'x'; try { B.li.querySelector('.b-contenu').setPointerCapture(e.pointerId); } catch (_) {} }
+      else if (Math.abs(dy) > 8) { B = null; return; }
+      else return;
+    }
+    e.preventDefault();
+    let x = Math.min(0, B.base + dx);
+    if (x < -OUVERT) x = -OUVERT + (x + OUVERT) * .85;   // un peu de résistance au-delà du bouton
+    B.x = x;
+    posLigne(B.li, x, false);
+  }, { passive: false });
+  function finBalayage() {
+    if (!B) return;
+    const { li, x, sens, large } = B;
+    B = null;
+    if (sens !== 'x') return;
+    balayeA = Date.now();   // le relâché ne doit pas cocher la ligne
+    if (x < -large * .55) { posLigne(li, -large, true); setTimeout(() => supprimerLigne(li), 160); return; }
+    if (x < -OUVERT / 2) { posLigne(li, -OUVERT, true); ligneOuverte = li; } else { posLigne(li, 0, true); if (ligneOuverte === li) ligneOuverte = null; }
+  }
+  document.addEventListener('pointerup', finBalayage);
+  document.addEventListener('pointercancel', () => { if (B) { posLigne(B.li, B.base, true); B = null; } });
+  document.addEventListener('click', e => {
+    if (Date.now() - balayeA < 400 && e.target.closest('[data-balayer]')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const s = e.target.closest('.b-suppr');
+    if (s) { e.preventDefault(); e.stopImmediatePropagation(); supprimerLigne(s.closest('li')); }
+  }, true);
+  // Au clavier (ou VoiceOver), le bouton « Supprimer » se montre quand il reçoit le focus
+  document.addEventListener('focusin', e => {
+    const s = e.target.closest && e.target.closest('.b-suppr');
+    if (s) { const li = s.closest('li'); if (ligneOuverte !== li) fermerLigne(); posLigne(li, -OUVERT, true); ligneOuverte = li; }
+    else if (ligneOuverte && !ligneOuverte.contains(e.target)) fermerLigne();
+  });
+  const boutonSuppr = c => `<button type="button" class="b-suppr" aria-label="Supprimer ${esc(c.nom)}"><span class="b-suppr-in">${ICONE.poubelle}<span>Supprimer</span></span></button>`;
   // ---------- Maintenant : une seule carte, posée sur la pile de la journée ----------
   function htmlMaintenant() {
     const j = jour(), liste = ordre(j), a = avancement(j), n = joursSansPMO();
@@ -943,12 +1031,12 @@ html.ouvert-modal { overflow: hidden; }
   function feuilleJournee() {
     const j = jour(), liste = [...ordre(j), ...j.choses.filter(c => !aFaire(c))];
     const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
-    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}">
+    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}"><div class="b-contenu">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</li>`;
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">${glisse ? 'Tiens les points à droite et glisse pour changer l\'ordre. Les choses avec une heure restent à leur heure.' : 'L\'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.'}</p>
-      <ul class="journee" data-glisser="journee">${liste.map(ligne).join('')}</ul>
+      <p class="f-note">${glisse ? 'Tiens les points pour changer l\'ordre, balaie vers la gauche pour supprimer. Les choses avec une heure restent à leur heure.' : 'Coche ce qui est fait. Balaie une chose vers la gauche pour la supprimer.'}</p>
+      <ul class="journee" data-glisser="journee" data-balayer="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
       ajouter: () => feuilleAjout()
@@ -1044,24 +1132,33 @@ html.ouvert-modal { overflow: hidden; }
     sauver(); render(); feuilleJournee();
     dire('Ordre changé. ARISE suit le tien.');
   };
+  // Balayer dans la journée : supprimer une chose (avec Annuler)
+  BALAYER.journee = idc => {
+    const j = jour(), p = photo(), c = j && j.choses.find(x => x.id === idc);
+    if (!c) return;
+    j.choses = j.choses.filter(x => x !== c);
+    if (S.enCours && S.enCours.id === idc) S.enCours = null;
+    sauver(); render(); if (FE.open) feuilleJournee();
+    dire(`« ${c.nom} » supprimée.`, () => { retablir(p, 'Remise dans ta journée.'); if (FE.open) feuilleJournee(); });
+  };
   // ---------- Le matin : 3 à 5 choses, l'énergie en un toucher ----------
   const ENERGIES = [['basse', 'Basse'], ['moyenne', 'Moyenne'], ['haute', 'Haute']];
   function htmlMatin() {
     const j = nouveauJour(), n = j.choses.length, plein = n >= MAX_CHOSES;
     const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
-    const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}">
+    const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}"><div class="b-contenu">
         <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
         <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
         ${n > 1 ? poignee(c, `numéro ${i + 1} sur ${n}`) : ''}
         <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
-      </li>`).join('');
+      </div>${boutonSuppr(c)}</li>`).join('');
     return `<div class="e-haut"><span class="note">${esc(cap(jourLong(aujourdhui())))}</span></div>
       <h1 class="e-titre">${salut}<br>Qu'est-ce qui compte aujourd'hui&nbsp;?</h1>
       <p class="e-sous">Trois à cinq choses. Mets la plus importante en premier : ARISE s'occupe du reste.</p>
       <fieldset class="groupe bloc"><legend>Ton énergie ce matin</legend>
         <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${(j.energie || 'moyenne') === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
       </fieldset>
-      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses" data-glisser="matin">${items}</ol></div>` : ''}
+      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses" data-glisser="matin" data-balayer="matin">${items}</ol></div>` : ''}
       ${plein ? '<p class="note bloc">Cinq au plus. Le reste attendra demain.</p>' : `<form class="ajout bloc" id="m-ajout" novalidate aria-label="Ajouter une chose">
         ${champsChose()}
         <p class="f-erreur" id="m-erreur" role="alert"></p>
@@ -1097,6 +1194,14 @@ html.ouvert-modal { overflow: hidden; }
     const j = nouveauJour();
     j.choses = ids.map(x => j.choses.find(c => c.id === x)).filter(Boolean).concat(j.choses.filter(c => !ids.includes(c.id)));
     sauver(); render();
+  };
+  // Balayer au matin : comme la croix
+  BALAYER.matin = idc => {
+    const j = nouveauJour(), p = photo(), c = j.choses.find(x => x.id === idc);
+    if (!c) return;
+    j.choses = j.choses.filter(x => x !== c);
+    sauver(); render();
+    dire(`« ${c.nom} » supprimée.`, () => retablir(p, 'Remise dans la liste.'));
   };
   // ---------- SOS : laisser passer la vague ----------
   // Un toucher pour dire ce qui se passe, et la vague démarre. Pas de note à donner : rien à décider en pleine envie.
@@ -1315,6 +1420,7 @@ html.ouvert-modal { overflow: hidden; }
         <button type="button" data-a="r-coffre"><span>Sauvegarde chiffrée</span><span class="val">${S.coffre.actif ? 'Active' : 'Coupée'} ${ICONE.chevron}</span></button>
         <button type="button" data-a="r-verrou"><span>${IOS ? 'Verrou Face ID' : 'Verrou'}</span><span class="val">${V.conf.actif ? 'Actif' : 'Coupé'} ${ICONE.chevron}</span></button>
       </div>
+      <div class="lignes"><button type="button" class="ligne-danger" data-a="r-reinit"><span>Réinitialiser ARISE</span></button></div>
       <p class="note pied">ARISE · édition ${EDITION}. Tes données restent sur ce téléphone.</p>`;
   }
   const dateCourteTexte = t => { const d = new Date(t); return `${d.getDate()} ${MOIS[d.getMonth()].slice(0, 4)}${MOIS[d.getMonth()].length > 4 ? '.' : ''} ${d.getFullYear()}`; };
@@ -1354,11 +1460,25 @@ html.ouvert-modal { overflow: hidden; }
       <p class="note">Les noms peuvent changer un peu selon la version d'iOS.</p>
       <div class="f-actions"><button type="button" class="bouton majorelle" data-f="fermer">C'est fait</button></div>`),
     'r-rappels': () => ouvrirRappels(),
+    'r-reinit': () => reinitialiser(),
     'r-coffre': () => ouvrirCoffreReglage(),
     'r-verrou': () => ouvrirVerrouReglage()
   };
   // Les idées remplissent le champ
   FC.addEventListener('click', e => { const b = e.target.closest('[data-f="idee"]'); if (b && !b.dataset.i && $('#r-v')) { $('#r-v').value = b.textContent; $('#r-v').focus(); } });
+  // Réinitialiser : tout repart de zéro sur ce téléphone ; le verrou, les rappels et la sauvegarde chiffrée restent comme ils sont
+  async function reinitialiser() {
+    const choix = await demander('Réinitialiser ARISE ?',
+      'Tes journées, tes SOS, tes victoires, tes écarts, tes plans, ton prénom et tes heures seront effacés de ce téléphone. Le verrou, les rappels et la sauvegarde chiffrée restent comme ils sont.',
+      [{ texte: 'Tout effacer', valeur: 'oui', classe: 'danger' }, { texte: 'Annuler', valeur: null, classe: 'clair' }]);
+    if (choix !== 'oui') return;
+    const p = photo(), garde = { rappels: S.rappels, coffre: S.coffre };
+    S = completer(Object.assign(vide(), garde));
+    U.ecran = null; U.sos = null;
+    sauver(); render();
+    window.scrollTo(0, 0);
+    dire('ARISE est remise à zéro.', () => retablir(p, 'Tout est revenu.'));
+  }
   // ---------- Rappels (notifications) ----------
   // ARISE calcule ses rappels des 14 prochains jours et les confie au service (le Worker Cloudflare de Guts, partagé),
   // qui les envoie à l'heure par Web Push. L'adresse du service est dans rappels.json.

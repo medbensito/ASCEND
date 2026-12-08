@@ -53,6 +53,7 @@
   --s-bascule-off: #d9d8ec;
   --s-bascule-on: var(--majorelle);
   --s-erreur: #a1121f;
+  --rouge: #c8202c;
   --s-focus: var(--majorelle);
   --o-fond: var(--blanc);
   --o-actif: #e9e8fc;
@@ -167,6 +168,7 @@ html[data-fond="encre"] .o-sos, html.sombre[data-fond="clair"] .o-sos { backgrou
 .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--onglets-zone) + 12px); max-width: min(380px, calc(100% - 32px)); transform: translate(-50%, 12px);
   padding: 12px 18px; border-radius: 22px; background: var(--encre); color: var(--blanc); font-size: var(--t-15); font-weight: 600; line-height: 1.35; text-align: center;
   box-shadow: 0 12px 30px -12px var(--ombre-forte); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--sortie); }
+.toast[popover] { top: auto; right: auto; margin: 0; border: 0; overflow: visible; }
 .toast.vu { opacity: 1; transform: translate(-50%, 0); }
 .toast.actif { pointer-events: auto; display: flex; align-items: center; gap: 14px; text-align: left; padding: 6px 6px 6px 18px; }
 .toast-annuler { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--voile-fort); color: inherit; font-size: var(--t-15); font-weight: 800; }
