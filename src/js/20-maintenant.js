@@ -3,7 +3,7 @@
     const j = jour(), liste = ordre(j), a = avancement(j), n = joursSansPMO();
     const haut = `<header class="m-haut">
       <span>${a.total ? `<b class="chiffres">${a.faites} sur ${a.total}</b> aujourd'hui` : ''}</span>
-      <button type="button" class="m-compteur" data-a="suivi"><span><span class="chiffres">${n}</span> ${n > 1 ? 'jours' : 'jour'} sans PMO</span>${ICONE.chevron}</button>
+      <button type="button" class="m-compteur" data-a="suivi"><span>${texteCompteur(n)}</span>${ICONE.chevron}</button>
     </header>`;
     if (!liste.length) {
       const f = j.choses.filter(faite), minis = f.filter(c => c.etat === 'mini').length;
@@ -16,7 +16,7 @@
     }
     const c = liste[0], mini = enMini(j, c), long = c.nom.length > 34;
     const suivantes = j.reduite ? [] : liste.slice(1, 3);
-    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span>${s.heure != null ? `<span class="chiffres">${hhmm(s.heure)}</span>  ` : ''}${esc(s.nom)}</span>${enMini(j, s) ? '<small>mini</small>' : s.mini ? `<small>mini : ${esc(court(s.mini))}</small>` : !s.heure ? '<small>sans heure</small>' : ''}</div>`).join('');
+    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span class="quoi">${esc(s.nom)}</span><small>${s.heure != null ? hhmm(s.heure) : enMini(j, s) ? 'mini' : 'sans heure'}</small></div>`).join('');
     const reste = liste.length - 1 - suivantes.length;
     return haut + `<div class="pile">
       <section class="carte-une" aria-labelledby="m-titre">
@@ -26,7 +26,7 @@
         <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets ${ICONE.fleche}</button>
         <div class="sorties">
           <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur</button>
-          <button type="button" data-a="energie" data-id="${c.id}" aria-pressed="${mini}">${mini ? 'Version entière' : 'Pas d\'énergie'}</button>
+          <button type="button" data-a="energie" data-id="${c.id}">${mini ? 'Version entière' : 'Pas d\'énergie'}</button>
           <button type="button" data-a="plus-tard" data-id="${c.id}"${liste.length < 2 ? ' disabled' : ''}>Plus tard</button>
         </div>
       </section>
@@ -35,7 +35,12 @@
       ${estSoir() ? `<button type="button" class="m-soir" data-a="soir"><span>Le soir, 2 minutes</span>${ICONE.lune}</button>` : ''}
     </div>`;
   }
-  const court = t => t.length > 18 ? t.slice(0, 17).trimEnd() + '…' : t;
+  // En haut de Maintenant : les jours sans PMO ; à zéro, après un écart, ce qui reste (les victoires), jamais un zéro qui fait mal
+  function texteCompteur(n) {
+    if (n > 0) return `<span class="chiffres">${n}</span> ${n > 1 ? 'jours' : 'jour'} sans PMO`;
+    const v = S.pmo.victoires;
+    return v ? `<span class="chiffres">${v}</span> ${v > 1 ? 'victoires' : 'victoire'}` : 'Premier jour';
+  }
   const trouverChose = idc => { const j = jour(); return j && j.choses.find(c => c.id === idc); };
 
   // « Trop dur » : rendre le premier pas plus petit (l'app propose, ou tu l'écris)
@@ -142,7 +147,7 @@
     const j = S.jours[S.enCours.k], mini = enMini(j, c);
     MN.innerHTML = `<div class="p-cadre">
       <div class="p-haut"><button type="button" class="rond" data-m="arreter" aria-label="Arrêter et revenir">${ICONE.croix}</button><span>Concentration</span></div>
-      <h2 class="p-titre" id="m-titre">${esc(c.nom)}</h2>
+      <h2 class="p-titre" id="mn-titre">${esc(c.nom)}</h2>
       <p class="mn-pas"><b>${mini ? 'Version mini' : 'Premier pas'}</b> · ${esc(mini ? c.mini : c.pas)}</p>
       <p class="mn-temps" id="mn-temps" role="timer" aria-label="Temps écoulé">0:00</p>
       <div class="p-bas">

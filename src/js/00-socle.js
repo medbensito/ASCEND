@@ -3,7 +3,7 @@
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 2;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 3;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const VAGUE = 90;                  // secondes de respiration guidée
@@ -115,14 +115,19 @@
     monter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     coche: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     maintenant: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="12" rx="3.5"/><path d="M6.5 18.5h11M9 21.5h6"/></svg>',
-    suivi: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+    suivi: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+    faite: '<svg class="coche-faite" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="M6.5 11.5l3 3 6-7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reste: '<svg class="coche-reste" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" stroke-width="1.6"/></svg>',
     lune: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
   };
 
-  // Couleur de fond de l'écran : la page, la bande de la barre d'état et la couleur du thème la suivent
-  const FONDS = { majorelle: '#4b44d6', encre: '#15143a', clair: '#f3f2fd' };
-  function fond(nom) {
-    document.documentElement.dataset.fond = nom;
+  // Couleur de fond de l'écran : la page, la bande de la barre d'état et la couleur du thème la suivent.
+  // Le soir (et sur les écrans du soir), les écrans clairs et les feuilles passent en encre.
+  function fond(nom, sombre) {
+    const R = document.documentElement;
+    R.dataset.fond = nom;
+    R.classList.toggle('sombre', !!sombre);
+    const c = getComputedStyle(R).getPropertyValue('--fond').trim();
     const m = $('meta[name="theme-color"]');
-    if (m && m.content !== FONDS[nom]) m.content = FONDS[nom];
+    if (m && c && m.content !== c) m.content = c;
   }
