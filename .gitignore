@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 tests/node_modules/
 tests/captures/
+
+# Impeccable : réglages propres à chaque machine
+.claude/settings.local.json
+.impeccable/config.local.json
+# La fiche produit parle de sujets personnels : elle reste hors du dépôt public
+PRODUCT.md
