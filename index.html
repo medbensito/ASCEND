@@ -443,6 +443,15 @@ html.ouvert-modal { overflow: hidden; }
   .vague .eau { animation: none; transform: scaleY(.46); }
 }
 
+/* Glisser pour changer l'ordre */
+.poignee { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -6px -4px 0; border: 0; border-radius: 14px; background: none; color: var(--s-texte-2); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.poignee:active { cursor: grabbing; }
+[data-glisser] > li { transition: transform .18s var(--sortie, ease-out); }
+[data-glisser] > li.glisse { transition: none; position: relative; z-index: 2; box-shadow: 0 10px 28px rgba(21, 20, 58, .22); }
+.journee > li.glisse { background: var(--s-feuille); border-radius: 16px; }
+.en-glisse { -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { [data-glisser] > li { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -490,7 +499,7 @@ html.ouvert-modal { overflow: hidden; }
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 5;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 6;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const VAGUE = 90;                  // secondes de respiration guidée
@@ -611,6 +620,7 @@ html.ouvert-modal { overflow: hidden; }
     chevron: '<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>',
     croix: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     retour: '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>',
+    poignee: '<svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg>',
     monter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     coche: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     maintenant: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="12" rx="3.5"/><path d="M6.5 18.5h11M9 21.5h6"/></svg>',
@@ -647,6 +657,7 @@ html.ouvert-modal { overflow: hidden; }
     const poids = ({ c, i }) => {
       if (c.heure != null && m >= c.heure - AVANT_HEURE) return [0, c.heure, 0, i];          // c'est l'heure
       if (c.heure != null) return [2, c.heure, 0, i];                                        // plus tard dans la journée
+      if (j.ordreMain) return [1, 0, 0, i];                                                  // l'ordre que tu as glissé
       return [1, c.reports || 0, basse && c.mini ? 0 : 1, i];                                // l'importance (l'ordre du matin)
     };
     const cmp = (a, b) => { const pa = poids(a), pb = poids(b); for (let n = 0; n < 4; n++) if (pa[n] !== pb[n]) return pa[n] - pb[n]; return 0; };
@@ -765,6 +776,75 @@ html.ouvert-modal { overflow: hidden; }
       QD.onclose = () => { if (QD._resoudre) QD._resoudre(null); };
     });
   }
+  // ---------- Glisser pour changer l'ordre ----------
+  // Une liste porte data-glisser="nom" ; chaque ligne déplaçable a data-id et une poignée (.poignee).
+  // On tient la poignée et on glisse ; au clavier, flèches haut et bas. GLISSER[nom](ids) reçoit le nouvel ordre.
+  const GLISSER = {};
+  const lignesMobiles = ul => [...ul.children].filter(li => li.querySelector('.poignee'));
+  function deplacerA(ul, li, cible) {
+    const ids = lignesMobiles(ul).map(x => x.dataset.id).filter(x => x !== li.dataset.id);
+    ids.splice(cible, 0, li.dataset.id);
+    const fn = GLISSER[ul.dataset.glisser];
+    if (fn) fn(ids, li.dataset.id);
+  }
+  const reprendrePoignee = idc => {
+    const p = document.querySelector(`[data-glisser] .poignee[data-id="${idc}"]`);
+    if (p) p.focus({ preventScroll: true });
+  };
+  let G = null;   // le glissement en cours
+  document.addEventListener('pointerdown', e => {
+    const p = e.target.closest('.poignee');
+    if (!p || G || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const ul = p.closest('[data-glisser]'), li = p.closest('li');
+    if (!ul || !li) return;
+    e.preventDefault();
+    const lignes = lignesMobiles(ul), depart = lignes.indexOf(li);
+    const boites = lignes.map(x => x.getBoundingClientRect());
+    // de combien glissent les autres : l'écart réel entre deux lignes voisines
+    const saut = lignes.length < 2 ? 0 : depart < lignes.length - 1 ? boites[depart + 1].top - boites[depart].top : boites[depart].top - boites[depart - 1].top;
+    G = { ul, li, lignes, depart, cible: depart, boites, saut, y0: e.clientY };
+    try { p.setPointerCapture(e.pointerId); } catch (_) {}
+    li.classList.add('glisse');
+    ul.classList.add('en-glisse');
+  });
+  document.addEventListener('pointermove', e => {
+    if (!G) return;
+    e.preventDefault();
+    const { li, lignes, depart, boites } = G;
+    const dy = e.clientY - G.y0;
+    li.style.transform = `translateY(${dy}px)`;
+    const centre = boites[depart].top + boites[depart].height / 2 + dy;
+    let cible = 0;
+    lignes.forEach((x, i) => { if (i !== depart && boites[i].top + boites[i].height / 2 < centre) cible++; });
+    G.cible = cible;
+    lignes.forEach((x, i) => {
+      if (i === depart) return;
+      const d = i > depart && i <= cible ? -G.saut : i < depart && i >= cible ? G.saut : 0;
+      x.style.transform = d ? `translateY(${d}px)` : '';
+    });
+  }, { passive: false });
+  function finGlisse() {
+    if (!G) return;
+    const { li, ul, lignes, depart, cible } = G;
+    G = null;
+    lignes.forEach(x => { x.style.transform = ''; x.classList.remove('glisse'); });
+    ul.classList.remove('en-glisse');
+    if (cible !== depart) deplacerA(ul, li, cible);
+  }
+  document.addEventListener('pointerup', finGlisse);
+  document.addEventListener('pointercancel', finGlisse);
+  document.addEventListener('keydown', e => {
+    const p = e.target.closest && e.target.closest('.poignee');
+    if (!p || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const ul = p.closest('[data-glisser]'), li = p.closest('li');
+    if (!ul || !li) return;
+    e.preventDefault();
+    const lignes = lignesMobiles(ul), i = lignes.indexOf(li), cible = i + (e.key === 'ArrowUp' ? -1 : 1);
+    if (cible < 0 || cible >= lignes.length) return;
+    deplacerA(ul, li, cible);
+    reprendrePoignee(li.dataset.id);
+  });
+  const poignee = (c, ou) => `<button type="button" class="poignee" data-id="${c.id}" aria-label="Déplacer ${esc(c.nom)}${ou ? ` (${ou})` : ''}">${ICONE.poignee}</button>`;
   // ---------- Maintenant : une seule carte, posée sur la pile de la journée ----------
   function htmlMaintenant() {
     const j = jour(), liste = ordre(j), a = avancement(j), n = joursSansPMO();
@@ -850,6 +930,8 @@ html.ouvert-modal { overflow: hidden; }
     const j = jour();
     if (ordre(j).length < 2) return;
     c.reports = (c.reports || 0) + 1;
+    // Avec un ordre glissé à la main, « Plus tard » la range après les autres choses sans heure
+    if (j.ordreMain && c.heure == null) { j.choses = j.choses.filter(x => x !== c); j.choses.push(c); }
     sauver(); render(); dire('Ce sera pour après. Voici la suite.');
   }
   function marquer(c, etat) {
@@ -860,12 +942,13 @@ html.ouvert-modal { overflow: hidden; }
   // Toute la journée, dans une feuille : cocher, remettre, ajouter
   function feuilleJournee() {
     const j = jour(), liste = [...ordre(j), ...j.choses.filter(c => !aFaire(c))];
-    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}">
+    const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
+    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span></li>`;
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">L'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.</p>
-      <ul class="journee">${liste.map(ligne).join('')}</ul>
+      <p class="f-note">${glisse ? 'Tiens les points à droite et glisse pour changer l\'ordre. Les choses avec une heure restent à leur heure.' : 'L\'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.'}</p>
+      <ul class="journee" data-glisser="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
       ajouter: () => feuilleAjout()
@@ -949,15 +1032,27 @@ html.ouvert-modal { overflow: hidden; }
   });
   MN.addEventListener('close', () => { clearInterval(U.tic); render(); });
   MN.addEventListener('cancel', e => { e.preventDefault(); });
+  // Glisser dans la journée : les choses sans heure prennent l'ordre choisi ; celles qui ont une heure gardent leur place
+  GLISSER.journee = ids => {
+    const j = jour();
+    if (!j) return;
+    const rangs = j.choses.map((c, i) => ids.includes(c.id) ? i : -1).filter(i => i >= 0);
+    const neuves = ids.map(x => j.choses.find(c => c.id === x));
+    const choses = [...j.choses];
+    rangs.forEach((r, n) => { choses[r] = neuves[n]; });
+    j.choses = choses; j.ordreMain = true;
+    sauver(); render(); feuilleJournee();
+    dire('Ordre changé. ARISE suit le tien.');
+  };
   // ---------- Le matin : 3 à 5 choses, l'énergie en un toucher ----------
   const ENERGIES = [['basse', 'Basse'], ['moyenne', 'Moyenne'], ['haute', 'Haute']];
   function htmlMatin() {
     const j = nouveauJour(), n = j.choses.length, plein = n >= MAX_CHOSES;
     const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
-    const items = j.choses.map((c, i) => `<li class="chose">
+    const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}">
         <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
         <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
-        ${i ? `<button type="button" class="rond" data-a="monter" data-id="${c.id}" aria-label="Plus important : monter ${esc(c.nom)}">${ICONE.monter}</button>` : ''}
+        ${n > 1 ? poignee(c, `numéro ${i + 1} sur ${n}`) : ''}
         <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
       </li>`).join('');
     return `<div class="e-haut"><span class="note">${esc(cap(jourLong(aujourdhui())))}</span></div>
@@ -966,7 +1061,7 @@ html.ouvert-modal { overflow: hidden; }
       <fieldset class="groupe bloc"><legend>Ton énergie ce matin</legend>
         <div class="segments">${ENERGIES.map(([v, t]) => `<label><input type="radio" name="energie" value="${v}" data-a="energie-matin"${(j.energie || 'moyenne') === v ? ' checked' : ''}>${t}</label>`).join('')}</div>
       </fieldset>
-      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses">${items}</ol></div>` : ''}
+      ${n ? `<div class="bloc"><h2 class="etiquette">Aujourd'hui <span class="chiffres">(${n} sur ${MAX_CHOSES})</span></h2><ol class="liste-choses" data-glisser="matin">${items}</ol></div>` : ''}
       ${plein ? '<p class="note bloc">Cinq au plus. Le reste attendra demain.</p>' : `<form class="ajout bloc" id="m-ajout" novalidate aria-label="Ajouter une chose">
         ${champsChose()}
         <p class="f-erreur" id="m-erreur" role="alert"></p>
@@ -997,6 +1092,12 @@ html.ouvert-modal { overflow: hidden; }
     window.scrollTo(0, 0);
     ECRAN.focus({ preventScroll: true });
   }
+  // Glisser au matin : l'ordre de la liste, c'est l'importance
+  GLISSER.matin = ids => {
+    const j = nouveauJour();
+    j.choses = ids.map(x => j.choses.find(c => c.id === x)).filter(Boolean).concat(j.choses.filter(c => !ids.includes(c.id)));
+    sauver(); render();
+  };
   // ---------- SOS : laisser passer la vague ----------
   // Un toucher pour dire ce qui se passe, et la vague démarre. Pas de note à donner : rien à décider en pleine envie.
   const SD = $('#sos');
@@ -1743,11 +1844,6 @@ html.ouvert-modal { overflow: hidden; }
       case 'journee': feuilleJournee(); break;
       case 'toute-journee': { const j = jour(); if (j) { j.reduite = false; sauver(); render(); } break; }
       case 'ajouter': feuilleAjout(); break;
-      case 'monter': {
-        const j = nouveauJour(), i = j.choses.findIndex(x => x.id === b.dataset.id);
-        if (i > 0) { [j.choses[i - 1], j.choses[i]] = [j.choses[i], j.choses[i - 1]]; sauver(); render(); const r = ECRAN.querySelector(`[data-a="monter"][data-id="${b.dataset.id}"]`) || ECRAN.querySelector(`[data-a="retirer"][data-id="${b.dataset.id}"]`); if (r) r.focus(); }
-        break;
-      }
       case 'retirer': {
         const j = nouveauJour(), p = photo(), retiree = j.choses.find(x => x.id === b.dataset.id);
         j.choses = j.choses.filter(x => x.id !== b.dataset.id);

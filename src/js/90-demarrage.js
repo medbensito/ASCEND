@@ -74,11 +74,6 @@
       case 'journee': feuilleJournee(); break;
       case 'toute-journee': { const j = jour(); if (j) { j.reduite = false; sauver(); render(); } break; }
       case 'ajouter': feuilleAjout(); break;
-      case 'monter': {
-        const j = nouveauJour(), i = j.choses.findIndex(x => x.id === b.dataset.id);
-        if (i > 0) { [j.choses[i - 1], j.choses[i]] = [j.choses[i], j.choses[i - 1]]; sauver(); render(); const r = ECRAN.querySelector(`[data-a="monter"][data-id="${b.dataset.id}"]`) || ECRAN.querySelector(`[data-a="retirer"][data-id="${b.dataset.id}"]`); if (r) r.focus(); }
-        break;
-      }
       case 'retirer': {
         const j = nouveauJour(), p = photo(), retiree = j.choses.find(x => x.id === b.dataset.id);
         j.choses = j.choses.filter(x => x.id !== b.dataset.id);
