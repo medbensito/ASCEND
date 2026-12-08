@@ -76,6 +76,8 @@ html.ouvert-modal { overflow: hidden; }
 .mn-temps { position: relative; margin-top: auto; font-size: 96px; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
 .mn-pas { margin-top: 14px; font-size: var(--t-18); line-height: 1.39; font-weight: 600; color: var(--blanc-2); }
 .mn-pas b { color: var(--citron); font-weight: 800; }
+.mn-duree { position: relative; margin: 10px 0 0; font-size: var(--t-17); font-weight: 600; color: var(--blanc-2); }
+.mn-duree.fini { color: var(--citron); font-weight: 700; }
 
 /* Verrou */
 .verrou { background: var(--majorelle); }

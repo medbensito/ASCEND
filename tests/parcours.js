@@ -17,15 +17,17 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(await p.locator('[data-a="partir"]').isDisabled(), `${t} « C'est parti » attend une chose`);
     await capture('1-matin-vide');
     await verifierEcran('matin vide');
-    const ajouter = async (nom, pas, heure, mini) => {
+    const ajouter = async (nom, pas, heure, mini, duree) => {
       await p.fill('#c-nom', nom); await p.fill('#c-pas', pas);
+      if (duree) await p.selectOption('#c-duree', String(duree));
       if (heure) await p.fill('#c-heure', heure);
       if (mini) await p.fill('#c-mini', mini);
       await toucher(p, '#m-ajout button[type="submit"]');
     };
     await toucher(p, '#m-ajout button[type="submit"]');
     verifier((await p.textContent('#m-erreur')).includes('nom'), `${t} une chose sans nom est refusée`);
-    await ajouter('Une heure sur mon projet', 'Ouvrir le document et écrire trois lignes');
+    await ajouter('Une heure sur mon projet', 'Ouvrir le document et écrire trois lignes', null, null, 60);
+    verifier((await p.textContent('.chose:nth-child(1) small')).startsWith('1 h'), `${t} la durée s'affiche au matin`, await p.textContent('.chose:nth-child(1) small'));
     await ajouter('Séance de sport', 'Mettre ma tenue', '18:30', '15 min de marche');
     await ajouter('Courses', 'Écrire la liste');
     await ajouter('Lire 20 minutes', 'Prendre le livre');
@@ -69,6 +71,17 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(!(await chevauche(p, '.m-liens', '#onglets')), `${t} la pile ne passe pas sous la barre d'onglets`);
     await capture('3-maintenant');
     await verifierEcran('Maintenant');
+    // Une durée : le minuteur compte à rebours, puis dit que le temps prévu est passé
+    verifier((await p.textContent('[data-a="commencer"]')).includes('1 h'), `${t} la durée sur Je m'y mets`);
+    await toucher(p, '[data-a="commencer"]');
+    verifier((await p.textContent('#mn-temps')) === '1:00:00' && (await p.textContent('#mn-duree')) === 'sur 1 h', `${t} minuteur : 1 h à rebours`, await p.textContent('#mn-temps'));
+    await p.clock.runFor(10 * 60 * 1000);
+    verifier((await p.textContent('#mn-temps')) === '50:00', `${t} minuteur : il reste 50 min`, await p.textContent('#mn-temps'));
+    await capture('5b-minuteur-duree');
+    await p.clock.runFor(51 * 60 * 1000);
+    verifier((await p.textContent('#mn-temps')) === '+1:00' && (await p.textContent('#mn-duree')).includes('passé'), `${t} minuteur : temps prévu passé`, await p.textContent('#mn-temps'));
+    await toucher(p, '#minuteur [data-m="arreter"]');
+    verifier((await p.textContent('#m-titre')) === 'Une heure sur mon projet', `${t} arrêter ne coche pas`);
 
     // Trop dur : un plus petit pas
     await toucher(p, '[data-a="trop-dur"]');

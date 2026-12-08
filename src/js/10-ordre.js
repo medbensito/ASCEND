@@ -72,7 +72,7 @@
     // Ce qu'on a gardé pour demain, hier soir
     const hier = S.jours[decaler(k, -1)];
     if (hier) hier.choses.filter(c => c.etat === 'demain').forEach(c => {
-      if (j.choses.length < MAX_CHOSES) j.choses.push({ id: id(), nom: c.nom, pas: c.pas, heure: null, mini: c.mini || '', etat: null, reports: 0 });
+      if (j.choses.length < MAX_CHOSES) j.choses.push({ id: id(), nom: c.nom, pas: c.pas, heure: null, duree: c.duree || null, mini: c.mini || '', etat: null, reports: 0 });
     });
     S.jours[k] = j;
     return j;
