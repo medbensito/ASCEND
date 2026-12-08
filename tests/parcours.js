@@ -31,6 +31,23 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     await ajouter('Lire 20 minutes', 'Prendre le livre');
     await p.check('input[name="energie"][value="haute"]');
     verifier(await p.locator('.chose').count() === 4, `${t} quatre choses dans la liste`);
+    // Glisser : « Lire 20 minutes » tout en haut, puis retour en bas au clavier
+    const glisser = async (sel, versSel) => {
+      // un vrai glissement au doigt, comme sur l'iPhone
+      await p.locator(sel).evaluate(e => e.closest('[data-glisser]').scrollIntoView({ block: 'center' }));
+      const a = await p.locator(sel).boundingBox(), b = await p.locator(versSel).boundingBox();
+      const cdp = await p.context().newCDPSession(p), x = a.x + a.width / 2, y0 = a.y + a.height / 2, y1 = b.y + b.height / 2 - 6, n = 10;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+      for (let i = 1; i <= n; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (y1 - y0) * i / n }] }); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach(); await p.waitForTimeout(250);
+    };
+    const nomsMatin = () => p.locator('.chose-quoi b').allTextContents();
+    await glisser('.chose:nth-child(4) .poignee', '.chose:nth-child(1)');
+    verifier((await nomsMatin())[0] === 'Lire 20 minutes', `${t} glisser une chose en haut`, await nomsMatin());
+    await p.locator('.chose:nth-child(1) .poignee').focus();
+    for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowDown');
+    verifier((await nomsMatin())[3] === 'Lire 20 minutes', `${t} les flèches la redescendent`, await nomsMatin());
     await capture('2-matin-liste');
     await verifierEcran('matin rempli');
     await toucher(p, '[data-a="partir"]');
@@ -76,7 +93,12 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     await toucher(p, '[data-a="journee"]');
     await capture('6-journee');
     await verifierEcran('journée', '#feuille');
+    const nomsJ = () => p.locator('.journee .quoi b').allTextContents();
+    verifier(await p.locator('.journee .poignee').count() === 2, `${t} journée : seules les choses sans heure se glissent`, await nomsJ());
+    await glisser('.journee li:nth-child(2) .poignee', '.journee li:nth-child(1)');
+    verifier((await nomsJ())[0] === 'Une heure sur mon projet', `${t} journée : glisser change l'ordre`, await nomsJ());
     await toucher(p, '[data-f="fermer"]');
+    verifier((await p.textContent('#m-titre')) === 'Une heure sur mon projet', `${t} la carte suit l'ordre glissé`, await p.textContent('#m-titre'));
 
     // SOS : une envie, la vague, j'ai tenu
     await toucher(p, '.o-sos');

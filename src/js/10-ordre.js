@@ -15,6 +15,7 @@
     const poids = ({ c, i }) => {
       if (c.heure != null && m >= c.heure - AVANT_HEURE) return [0, c.heure, 0, i];          // c'est l'heure
       if (c.heure != null) return [2, c.heure, 0, i];                                        // plus tard dans la journée
+      if (j.ordreMain) return [1, 0, 0, i];                                                  // l'ordre que tu as glissé
       return [1, c.reports || 0, basse && c.mini ? 0 : 1, i];                                // l'importance (l'ordre du matin)
     };
     const cmp = (a, b) => { const pa = poids(a), pb = poids(b); for (let n = 0; n < 4; n++) if (pa[n] !== pb[n]) return pa[n] - pb[n]; return 0; };

@@ -83,6 +83,8 @@
     const j = jour();
     if (ordre(j).length < 2) return;
     c.reports = (c.reports || 0) + 1;
+    // Avec un ordre glissé à la main, « Plus tard » la range après les autres choses sans heure
+    if (j.ordreMain && c.heure == null) { j.choses = j.choses.filter(x => x !== c); j.choses.push(c); }
     sauver(); render(); dire('Ce sera pour après. Voici la suite.');
   }
   function marquer(c, etat) {
@@ -93,12 +95,13 @@
   // Toute la journée, dans une feuille : cocher, remettre, ajouter
   function feuilleJournee() {
     const j = jour(), liste = [...ordre(j), ...j.choses.filter(c => !aFaire(c))];
-    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}">
+    const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
+    const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span></li>`;
+      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">L'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.</p>
-      <ul class="journee">${liste.map(ligne).join('')}</ul>
+      <p class="f-note">${glisse ? 'Tiens les points à droite et glisse pour changer l\'ordre. Les choses avec une heure restent à leur heure.' : 'L\'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.'}</p>
+      <ul class="journee" data-glisser="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
       ajouter: () => feuilleAjout()
@@ -182,3 +185,15 @@
   });
   MN.addEventListener('close', () => { clearInterval(U.tic); render(); });
   MN.addEventListener('cancel', e => { e.preventDefault(); });
+  // Glisser dans la journée : les choses sans heure prennent l'ordre choisi ; celles qui ont une heure gardent leur place
+  GLISSER.journee = ids => {
+    const j = jour();
+    if (!j) return;
+    const rangs = j.choses.map((c, i) => ids.includes(c.id) ? i : -1).filter(i => i >= 0);
+    const neuves = ids.map(x => j.choses.find(c => c.id === x));
+    const choses = [...j.choses];
+    rangs.forEach((r, n) => { choses[r] = neuves[n]; });
+    j.choses = choses; j.ordreMain = true;
+    sauver(); render(); feuilleJournee();
+    dire('Ordre changé. ARISE suit le tien.');
+  };
