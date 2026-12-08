@@ -2,7 +2,7 @@
   function htmlSuivi() {
     const n = joursSansPMO(), m = ceMois(), best = meilleureSerie(), v = S.pmo.victoires;
     return `<h1 class="e-titre"><span class="gros chiffres">${n}</span>${n > 1 ? 'jours' : 'jour'} sans PMO.</h1>
-      <p class="e-sous">Tu te compares à toi, et à personne d'autre.</p>
+      <p class="e-sous">${n === 0 && v ? `Le compteur repart. ${v > 1 ? `Tes ${v} victoires restent` : 'Ta victoire reste'}.` : 'Tu te compares à toi, et à personne d\'autre.'}</p>
       <div class="lignes">
         <div><span>Victoires<small>Envies surmontées. Elles restent, toujours.</small></span><span class="val chiffres">${v}</span></div>
         <div><span>Meilleure série</span><span class="val chiffres">${pluriel(best, 'jour')}</span></div>
@@ -25,7 +25,7 @@
         <button type="button" data-a="r-coffre"><span>Sauvegarde chiffrée</span><span class="val">${S.coffre.actif ? 'Active' : 'Coupée'} ${ICONE.chevron}</span></button>
         <button type="button" data-a="r-verrou"><span>${IOS ? 'Verrou Face ID' : 'Verrou'}</span><span class="val">${V.conf.actif ? 'Actif' : 'Coupé'} ${ICONE.chevron}</span></button>
       </div>
-      <p class="note" style="margin-top:18px;padding-left:18px">ARISE · édition ${EDITION}. Tes données restent sur ce téléphone.</p>`;
+      <p class="note pied">ARISE · édition ${EDITION}. Tes données restent sur ce téléphone.</p>`;
   }
   const dateCourteTexte = t => { const d = new Date(t); return `${d.getDate()} ${MOIS[d.getMonth()].slice(0, 4)}${MOIS[d.getMonth()].length > 4 ? '.' : ''} ${d.getFullYear()}`; };
 

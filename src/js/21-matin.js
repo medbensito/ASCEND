@@ -21,7 +21,7 @@
         <p class="f-erreur" id="m-erreur" role="alert"></p>
         <button type="submit" class="bouton majorelle petit">Ajouter</button></form>`}
       <div class="matin-bas">
-        ${n && n < 3 ? '<p class="note" style="margin-bottom:10px">Une ou deux choses, c\'est bien aussi.</p>' : ''}
+        ${n && n < 3 ? '<p class="note">Une ou deux choses, c\'est bien aussi.</p>' : ''}
         <button type="button" class="bouton majorelle" data-a="partir"${n ? '' : ' disabled'}>C'est parti ${ICONE.fleche}</button>
       </div>`;
   }

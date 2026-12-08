@@ -6,9 +6,9 @@
       : !f.length ? 'Rien de coché aujourd\'hui. Ce n\'est pas un verdict : demain, une seule chose.'
       : `${cap(enLettres(f.length))} ${f.length > 1 ? 'choses faites' : 'chose faite'}${minis ? `, dont ${enLettres(minis)} en version mini. Ça compte pareil` : ''}.`;
     const ligne = c => faite(c)
-      ? `<li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffd23a"/><path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#15143a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ? `<li>${ICONE.faite}
           <span class="quoi">${esc(c.nom)}<span class="masque"> : faite</span></span>${c.etat === 'mini' ? '<small>mini</small>' : ''}</li>`
-      : `<li class="reste"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/></svg>
+      : `<li class="reste">${ICONE.reste}
           <span class="quoi">${esc(c.nom)}<span class="s-actions">
           <button type="button" class="petit-blanc" data-a="garder" data-id="${c.id}" aria-pressed="${c.etat === 'demain'}" aria-label="${esc(c.nom)} : pour demain">${c.etat === 'demain' ? 'Pour demain' : 'Demain'}</button>
           <button type="button" class="petit-lien" data-a="laisser" data-id="${c.id}" aria-label="${esc(c.nom)} : laisser partir">Laisser partir</button></span></span></li>`;

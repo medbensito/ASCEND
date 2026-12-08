@@ -21,12 +21,14 @@
   function render() {
     const nom = ecranCourant(), E = ECRANS[nom];
     if (nom === 'maintenant' || nom === 'soir') nouveauJour();
-    fond(E.fond);
+    U.sombre = estSoir() || E.fond === 'encre';
+    fond(E.fond, U.sombre);
     ECRAN.className = `ecran ${E.cls}${E.onglets ? '' : ' sans-onglets'}`;
     ECRAN.innerHTML = E.html();
     ECRAN.dataset.ecran = nom;
     renderOnglets(nom, E);
     U.affiche = nom;
+    U.soirAffiche = estSoir();
   }
   function renderOnglets(nom, E) {
     const O = $('#onglets');
@@ -144,7 +146,7 @@
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     const k = aujourdhui();
     if (k !== U.jourAffiche) { U.jourAffiche = k; U.ecran = null; nettoyer(); }
-    if (ecranCourant() !== U.affiche || U.affiche === 'maintenant') render();
+    if (ecranCourant() !== U.affiche || U.affiche === 'maintenant' || estSoir() !== !!U.soirAffiche) render();
   }
   setInterval(rafraichir, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { rafraichir(); synchroniser(); } });
