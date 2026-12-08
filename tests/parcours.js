@@ -83,27 +83,24 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(await p.locator('#sos[open]').count() === 1, `${t} SOS s'ouvre`);
     await capture('7-sos-quoi');
     await toucher(p, '[data-s="quoi"][data-v="pmo"]');
-    await toucher(p, '[data-s="note"][data-v="8"]');
-    await toucher(p, '[data-s="vague"]');
+    verifier(await p.locator('#sos.vague').count() === 1, `${t} la vague démarre dès le choix`);
+    verifier((await p.textContent('.plan')).includes('marcher'), `${t} le plan est visible pendant la vague`);
+    verifier(await p.locator('[data-s="tenu"]').count() === 0, `${t} pas de bouton J'ai tenu pendant la vague`);
     await p.clock.runFor(30000);
     verifier((await p.textContent('#s-reste')) === '1:00', `${t} la vague compte à rebours`, await p.textContent('#s-reste'));
     await capture('8-sos-vague');
     await verifierEcran('SOS vague', '#sos');
     await p.clock.runFor(61000);
-    verifier((await p.textContent('#s-fin')).includes('passée'), `${t} la vague passe`);
-    await toucher(p, '[data-s="apres"]');
-    await toucher(p, '[data-s="note"][data-v="3"]');
+    verifier((await p.textContent('#s-reste')).includes('Passée'), `${t} la vague passe`);
     await capture('9-sos-apres');
     await toucher(p, '[data-s="tenu"]');
     e = await etatApp(p);
-    verifier(e.pmo.victoires === 1 && e.sos.length === 1 && e.sos[0].avant === 8 && e.sos[0].apres === 3, `${t} une victoire notée`, e.pmo);
+    verifier(e.pmo.victoires === 1 && e.sos.length === 1 && e.sos[0].issue === 'tenu', `${t} une victoire notée`, e.pmo);
 
     // SOS : j'ai craqué, puis repartir
     await toucher(p, '.o-sos');
     await toucher(p, '[data-s="quoi"][data-v="pmo"]');
-    await toucher(p, '[data-s="note"][data-v="9"]');
-    await toucher(p, '[data-s="vague"]');
-    await toucher(p, '[data-s="apres"]');
+    await toucher(p, '[data-s="fin"]');
     await toucher(p, '[data-s="craque"]');
     verifier(await p.locator('#ecran[data-ecran="ecart"]').count() === 1, `${t} après J'ai craqué, l'écart`);
     await capture('10-ecart');
@@ -112,6 +109,18 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     await toucher(p, '#ecart button[type="submit"]');
     e = await etatApp(p);
     verifier(e.pmo.ecarts.length === 1 && e.pmo.ecarts[0].avant === 'ennui' && e.pmo.victoires === 1, `${t} l'écart noté, les victoires restent`, e.pmo);
+    // Annuler l'écart, puis le refaire
+    verifier(await p.locator('.toast-annuler').count() === 1, `${t} l'écart s'annule`);
+    await toucher(p, '.toast-annuler');
+    e = await etatApp(p);
+    verifier(e.pmo.ecarts.length === 0, `${t} écart annulé`, e.pmo.ecarts.length);
+    await toucher(p, '.o-sos'); await toucher(p, '[data-s="quoi"][data-v="pmo"]'); await toucher(p, '[data-s="fin"]'); await toucher(p, '[data-s="craque"]');
+    await toucher(p, '.puces label:has(input[value="ennui"])');
+    await toucher(p, '#ecart button[type="submit"]');
+    // Je gère, merci : une victoire sans la vague
+    await toucher(p, '.o-sos'); await toucher(p, '[data-s="gere"]');
+    e = await etatApp(p);
+    verifier(e.pmo.victoires === 2, `${t} « Je gère » note une victoire`, e.pmo.victoires);
 
     // Le suivi
     await toucher(p, '[data-a="onglet"][data-v="suivi"]');

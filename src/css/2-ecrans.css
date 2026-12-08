@@ -10,20 +10,21 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .m-haut b { color: var(--blanc); font-weight: 600; }
 .m-compteur { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--blanc); font-size: var(--t-15); font-weight: 600; text-align: right; }
 .pile { display: flex; flex-direction: column; margin-top: 10px; }
-.carte-une { --focus: var(--encre); position: relative; z-index: 3; border-radius: 36px; background: var(--citron); color: var(--encre); padding: 26px 22px 22px;
+.carte-une { --focus: var(--encre); position: relative; z-index: 3; border-radius: 36px; background: var(--citron); color: var(--encre); padding: 22px 20px 18px;
   display: flex; flex-direction: column; box-shadow: 0 22px 40px -20px var(--ombre); }
 .carte-une h1 { font-size: min(48px, 11.4vw); line-height: .96; font-weight: 800; letter-spacing: -.04em; overflow-wrap: anywhere; hyphens: auto; }
 .carte-une h1.long { font-size: min(38px, 9.4vw); line-height: 1; }
 .carte-une .raison { margin-top: 12px; font-size: var(--t-16); line-height: 1.32; font-weight: 500; color: var(--citron-texte); }
-.pas { margin-top: 20px; border-radius: 22px; background: var(--citron-pale); padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.pas { margin-top: 16px; border-radius: 22px; background: var(--citron-pale); padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
 .pas-tag { font-size: var(--t-14); line-height: 1.3; font-weight: 800; color: var(--majorelle-fonce); }
 .pas-texte { font-size: var(--t-19); line-height: 1.37; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.carte-une .bouton.encre { margin-top: 18px; }
+.carte-une .bouton.encre { margin-top: 14px; }
 .carte-une .bouton.encre svg { color: var(--citron); }
-.sorties { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 5px; }
-.sorties button { flex: 1 1 auto; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 22px; background: var(--encre-voile); color: var(--encre);
+.sorties { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.sorties button { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; min-height: 50px; padding: 5px 4px; border: 0; border-radius: 22px; background: var(--encre-voile); color: var(--encre);
   font-size: var(--t-15); font-weight: 600; white-space: nowrap; transition: background .2s; }
 .sorties button:active { background: var(--encre-voile-fort); }
+.sorties small { font-size: var(--t-13); font-weight: 500; color: var(--citron-texte); }
 .pile-1, .pile-2 { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--encre); font-weight: 700; }
 .pile-1 { z-index: 2; margin: -36px 14px 0; padding: 48px 22px 13px; border-radius: 0 0 30px 30px; background: var(--clair); font-size: var(--t-15); }
 .pile-2 { z-index: 1; margin: -36px 30px 0; padding: 46px 20px 12px; border-radius: 0 0 26px 26px; background: var(--lavande-2); font-size: var(--t-14); }
@@ -63,8 +64,8 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .deux-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 /* « C'est parti » reste visible au-dessus de la barre d'onglets */
 .matin-bas { margin-top: auto; padding-top: 24px; }
-.matin .matin-bas { position: sticky; z-index: 5; bottom: var(--onglets-zone); margin: 0 calc(-1 * var(--d)) 0 calc(-1 * var(--g)); padding: 16px var(--d) 12px var(--g); background: var(--s-page); }
-.matin .matin-bas .note { margin-bottom: 10px; padding: 8px 14px; border-radius: 14px; background: var(--s-carte); }
+.matin .matin-bas.colle { position: sticky; z-index: 5; bottom: var(--onglets-zone); margin: 0 calc(-1 * var(--d)) 0 calc(-1 * var(--g)); padding: 16px var(--d) 12px var(--g); background: var(--s-page); }
+.matin .matin-bas .note { margin-bottom: 10px; }
 
 /* ---------- Le soir et la nuit ---------- */
 .s-liste { list-style: none; margin: 22px 0 0; padding: 0; }
@@ -80,6 +81,7 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .s-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .s-liste .petit-blanc { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--blanc); color: var(--encre); font-size: var(--t-14); font-weight: 700; }
 .s-liste .petit-lien { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--blanc); font-size: var(--t-14); font-weight: 600; }
+.s-liste .petit-blanc { display: inline-flex; align-items: center; gap: 6px; }
 .s-liste .petit-blanc[aria-pressed="true"] { background: var(--citron); }
 .demain { margin-top: 26px; display: flex; flex-direction: column; }
 .demain-carte { position: relative; z-index: 2; border-radius: 30px; background: var(--majorelle); padding: 20px; color: var(--blanc); border: 0; text-align: left; width: 100%; }
@@ -109,6 +111,8 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 .q-carte { margin: 0; padding: 18px; border: 0; border-radius: 26px; background: var(--s-carte); min-width: 0; }
 .q-carte > legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-size: var(--t-17); font-weight: 700; }
 .q-carte > legend + * { clear: both; }
+.quand-autre { display: none; margin-top: 12px; }
+.quand:has(input[value="autre"]:checked) .quand-autre { display: flex; }
 .q-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; font-size: var(--t-17); font-weight: 700; }
 .q-ligne input { flex: 1 1 190px; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--s-champ); font-size: var(--t-16); font-weight: 600; color: var(--s-texte); }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }

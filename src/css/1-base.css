@@ -34,6 +34,7 @@
   --ombre: rgba(0, 0, 0, .28);
   --ombre-forte: rgba(0, 0, 0, .35);
   --voile-modal: rgba(11, 10, 34, .45);
+  --encre-voile-sombre: rgba(21, 20, 58, .34);
   /* Surfaces des écrans clairs : le jour en lavande et blanc, le soir en encre (html.sombre) */
   --s-page: var(--clair);
   --s-carte: var(--blanc);
@@ -113,6 +114,7 @@ html.app-ecran, html.app-ecran body { min-height: 100lvh; }
 body { margin: 0; min-height: 100dvh; overscroll-behavior-y: none; font-family: var(--police); font-size: var(--t-16); line-height: 1.4; }
 h1, h2, h3, p { margin: 0; }
 h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-user-select: none; user-select: none; }
 button:disabled { cursor: default; }
@@ -158,13 +160,18 @@ html[data-fond="clair"] .rond, .feuille .rond { background: var(--s-bouton-doux)
 .onglet[aria-current="page"] { background: var(--o-actif); color: var(--o-actif-texte); font-weight: 700; }
 .o-sos { width: var(--onglets-h); height: var(--onglets-h); flex: none; border: 0; border-radius: 50%; background: var(--encre); color: var(--blanc); font-size: 15px; font-weight: 800;
   letter-spacing: .04em; box-shadow: 0 10px 24px -10px var(--ombre-forte); }
+.onglets::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(var(--onglets-zone) + 10px); background: var(--fond); }
 html[data-fond="encre"] .o-sos, html.sombre[data-fond="clair"] .o-sos { background: transparent; border: 1.5px solid var(--bord-nuit); box-shadow: none; color: var(--blanc); }
 
 /* ---------- Toast ---------- */
-.toast { position: fixed; z-index: 60; left: 50%; top: calc(var(--haut-sur) + 10px); max-width: min(360px, calc(100% - 40px)); transform: translate(-50%, -12px);
+.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--onglets-zone) + 12px); max-width: min(380px, calc(100% - 32px)); transform: translate(-50%, 12px);
   padding: 12px 18px; border-radius: 22px; background: var(--encre); color: var(--blanc); font-size: var(--t-15); font-weight: 600; line-height: 1.35; text-align: center;
   box-shadow: 0 12px 30px -12px var(--ombre-forte); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--sortie); }
 .toast.vu { opacity: 1; transform: translate(-50%, 0); }
+.toast.actif { pointer-events: auto; display: flex; align-items: center; gap: 14px; text-align: left; padding: 6px 6px 6px 18px; }
+.toast-annuler { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--voile-fort); color: inherit; font-size: var(--t-15); font-weight: 800; }
+html[data-fond="encre"] .toast-annuler, html.sombre .toast-annuler { background: var(--encre-voile); }
+html.sans-onglets .toast { bottom: calc(var(--bas-sur) + 100px); }
 html[data-fond="encre"] .toast, html.sombre .toast { background: var(--blanc); color: var(--encre); }
 
 /* Moins d'animations : on garde les changements d'état (fondus courts, mots qui changent), sans déplacement */

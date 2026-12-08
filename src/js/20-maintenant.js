@@ -16,7 +16,7 @@
     }
     const c = liste[0], mini = enMini(j, c), long = c.nom.length > 34;
     const suivantes = j.reduite ? [] : liste.slice(1, 3);
-    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span class="quoi">${esc(s.nom)}</span><small>${s.heure != null ? hhmm(s.heure) : enMini(j, s) ? 'mini' : 'sans heure'}</small></div>`).join('');
+    const pile = suivantes.map((s, i) => `<div class="pile-${i + 1}"><span class="quoi">${esc(s.nom)}</span>${s.heure != null ? `<small>${hhmm(s.heure)}</small>` : enMini(j, s) ? '<small>mini</small>' : ''}</div>`).join('');
     const reste = liste.length - 1 - suivantes.length;
     return haut + `<div class="pile">
       <section class="carte-une" aria-labelledby="m-titre">
@@ -25,9 +25,9 @@
         <div class="pas"><span class="pas-tag">${mini ? 'Version mini' : 'Premier pas · 2 min'}</span><span class="pas-texte">${esc(mini ? c.mini : c.pas)}</span></div>
         <button type="button" class="bouton encre" data-a="commencer" data-id="${c.id}">Je m'y mets ${ICONE.fleche}</button>
         <div class="sorties">
-          <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur</button>
-          <button type="button" data-a="energie" data-id="${c.id}">${mini ? 'Version entière' : 'Pas d\'énergie'}</button>
-          <button type="button" data-a="plus-tard" data-id="${c.id}"${liste.length < 2 ? ' disabled' : ''}>Plus tard</button>
+          <button type="button" data-a="trop-dur" data-id="${c.id}">Trop dur<small>plus petit</small></button>
+          <button type="button" data-a="energie" data-id="${c.id}">${mini ? 'Version entière<small>tu peux</small>' : 'Pas d\'énergie<small>version mini</small>'}</button>
+          <button type="button" data-a="plus-tard" data-id="${c.id}"${liste.length < 2 ? ' disabled' : ''}>Plus tard<small>la suite</small></button>
         </div>
       </section>
       ${pile}
@@ -97,7 +97,7 @@
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
       <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span></li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">L'ordre, c'est ARISE qui le choisit. Ici, tu coches ce qui est fait.</p>
+      <p class="f-note">L'ordre suit ton matin et les heures prévues. Ici, tu coches ce qui est fait.</p>
       <ul class="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },

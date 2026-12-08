@@ -3,7 +3,7 @@
   // ARISE : « J'ouvre l'app, elle me dit quoi faire. Une seule chose. »
   // Une seule page ; les données restent sur le téléphone (localStorage).
   const VERSION = 1;                 // format des données (sauvegarde)
-  const EDITION = 3;                 // édition de l'app, comme le cache du service worker (arise-1)
+  const EDITION = 4;                 // édition de l'app, comme le cache du service worker (arise-1)
   const CLE = 'arise-v1';
   const MAX_CHOSES = 5;
   const VAGUE = 90;                  // secondes de respiration guidée
@@ -29,7 +29,7 @@
   const aujourdhui = () => { const d = maintenant(); if (d.getHours() * 60 + d.getMinutes() < BASCULE) d.setDate(d.getDate() - 1); return dk(d); };
   const decaler = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return dk(d); };
   const ecartJours = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-  const hhmm = m => `${Math.floor(m / 60) % 24}:${deux(m % 60)}`;
+  const hhmm = m => `${Math.floor(m / 60) % 24} h${m % 60 ? ' ' + deux(m % 60) : ''}`;
   const versMin = t => { const r = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return r ? Number(r[1]) * 60 + Number(r[2]) : null; };
   const versHeure = m => m == null ? '' : `${deux(Math.floor(m / 60) % 24)}:${deux(m % 60)}`;
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -100,13 +100,25 @@
   // ---------- L'interface ----------
   const U = { ecran: null, sos: null, matin: null, toastMin: null };
   const ECRAN = $('#ecran');
-  function dire(t) {
+  // Un message bref en bas de l'écran ; avec « Annuler » pendant 5 s quand le geste efface quelque chose
+  function dire(t, annuler) {
     const el = $('#toast');
     el.textContent = t;
+    if (annuler) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-annuler'; b.textContent = 'Annuler';
+      b.addEventListener('click', () => { effacerToast(); annuler(); });
+      el.append(' ', b);
+    }
+    el.classList.toggle('actif', !!annuler);
     el.classList.add('vu');
     clearTimeout(U.toastMin);
-    U.toastMin = setTimeout(() => el.classList.remove('vu'), 3200);
+    U.toastMin = setTimeout(effacerToast, annuler ? 5000 : 3200);
   }
+  function effacerToast() { clearTimeout(U.toastMin); $('#toast').classList.remove('vu', 'actif'); }
+  // Une photo des données, pour annuler un geste qui efface
+  const photo = () => JSON.stringify(S);
+  function retablir(p, msg) { S = completer(JSON.parse(p)); sauver(); render(); if (msg) dire(msg); }
   const ICONE = {
     fleche: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     chevron: '<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>',

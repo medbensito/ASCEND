@@ -49,10 +49,6 @@ html.ouvert-modal { overflow: hidden; }
 .choix-sos button { min-height: 64px; padding: 10px 22px; border: 0; border-radius: 24px; background: var(--voile); color: var(--blanc); font-size: var(--t-19); font-weight: 700; text-align: left;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .choix-sos button:active { background: var(--voile-fort); }
-.echelle { position: relative; z-index: 2; margin-top: 28px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.echelle button { aspect-ratio: 1; min-height: 52px; border: 0; border-radius: 18px; background: var(--voile); color: var(--blanc); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.echelle button[aria-pressed="true"] { background: var(--citron); color: var(--encre); }
-.echelle-bornes { position: relative; z-index: 2; margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-14); color: var(--blanc-2); }
 
 /* La vague : le bleu monte quand on inspire, redescend quand on expire (4 s, puis 6 s). Animée en transform, sans recalcul de mise en page. */
 .eau { position: absolute; inset: 0; z-index: 1; background: var(--majorelle); transform-origin: 50% 100%; transform: scaleY(.32); }
@@ -67,9 +63,11 @@ html.ouvert-modal { overflow: hidden; }
 @keyframes mot-a { 0% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes mot-b { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
 .reste { font-size: var(--t-22); font-weight: 700; color: var(--citron); }
-.vague .p-bas { min-height: 180px; justify-content: flex-end; }
-.plan { font-size: var(--t-19); line-height: 1.32; font-weight: 600; }
-.plan span { color: var(--blanc-2); font-weight: 500; }
+.vague .p-bas { min-height: 200px; justify-content: flex-end; gap: 12px; }
+.plan-sos { border-radius: 24px; background: var(--encre-voile-sombre); padding: 16px 18px; }
+.plan-tag { font-size: var(--t-14); font-weight: 700; color: var(--citron); }
+.plan { margin-top: 4px; font-size: var(--t-19); line-height: 1.32; font-weight: 700; }
+.vague .p-bas .lien { align-self: center; }
 
 /* Minuteur de concentration : le bleu, la chose, le temps qui passe */
 #minuteur { background: var(--majorelle); }
