@@ -74,6 +74,11 @@
       case 'journee': feuilleJournee(); break;
       case 'toute-journee': { const j = jour(); if (j) { j.reduite = false; sauver(); render(); } break; }
       case 'ajouter': feuilleAjout(); break;
+      case 'modifier': {
+        const c = nouveauJour().choses.find(x => x.id === b.dataset.id);
+        if (c) feuilleModifier(c, false);
+        break;
+      }
       case 'retirer': {
         const j = nouveauJour(), p = photo(), retiree = j.choses.find(x => x.id === b.dataset.id);
         j.choses = j.choses.filter(x => x.id !== b.dataset.id);

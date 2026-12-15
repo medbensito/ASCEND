@@ -49,7 +49,8 @@
   document.addEventListener('pointerup', finBalayage);
   document.addEventListener('pointercancel', () => { if (B) { posLigne(B.li, B.base, true); B = null; } });
   document.addEventListener('click', e => {
-    if (Date.now() - balayeA < 400 && e.target.closest('[data-balayer]')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    // Le clic qui suit un balayage (sur la ligne, ou sur celle qui prend sa place) ne compte pas
+    if (balayeA && Date.now() - balayeA < 350 && !e.target.closest('.toast')) { balayeA = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
     const s = e.target.closest('.b-suppr');
     if (s) { e.preventDefault(); e.stopImmediatePropagation(); supprimerLigne(s.closest('li')); }
   }, true);

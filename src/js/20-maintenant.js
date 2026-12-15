@@ -98,13 +98,14 @@
     const mobiles = liste.filter(c => aFaire(c) && c.heure == null), glisse = mobiles.length > 1;
     const ligne = c => `<li class="${faite(c) ? 'fait' : ''}" data-id="${c.id}"><div class="b-contenu">
       <button type="button" class="coche${faite(c) ? ' ok' : ''}" data-f="cocher" data-id="${c.id}" aria-label="${esc(c.nom)} : ${faite(c) ? 'faite, décocher' : 'cocher comme faite'}" aria-pressed="${faite(c)}">${faite(c) ? ICONE.coche : ''}</button>
-      <span class="quoi"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.duree && aFaire(c) ? dureeTexte(c.duree) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></span>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
+      <button type="button" class="quoi" data-f="modifier" data-id="${c.id}" aria-label="Modifier ${esc(c.nom)}"><b>${esc(c.nom)}</b><small>${[c.heure != null ? hhmm(c.heure) : '', c.duree && aFaire(c) ? dureeTexte(c.duree) : '', c.etat === 'mini' ? 'faite en mini' : c.etat === 'demain' ? 'pour demain' : c.etat === 'parti' ? 'laissée partir' : esc(c.pas)].filter(Boolean).join(' · ')}</small></button>${glisse && mobiles.includes(c) ? poignee(c) : ''}</div>${boutonSuppr(c)}</li>`;
     feuille(`${enTeteFeuille('Ta journée')}
-      <p class="f-note">${glisse ? 'Tiens les points pour changer l\'ordre, balaie vers la gauche pour supprimer. Les choses avec une heure restent à leur heure.' : 'Coche ce qui est fait. Balaie une chose vers la gauche pour la supprimer.'}</p>
+      <p class="f-note">${glisse ? 'Touche une chose pour la modifier. Tiens les points pour changer l\'ordre, balaie vers la gauche pour supprimer.' : 'Touche une chose pour la modifier. Balaie-la vers la gauche pour la supprimer.'}</p>
       <ul class="journee" data-glisser="journee" data-balayer="journee">${liste.map(ligne).join('')}</ul>
       <div class="f-actions"><button type="button" class="bouton clair" data-f="ajouter"${j.choses.filter(c => c.etat !== 'parti').length >= MAX_CHOSES ? ' disabled' : ''}>Ajouter une chose</button></div>`, {
       cocher: b => { const c = trouverChose(b.dataset.id); if (!c) return; c.etat = faite(c) ? null : 'fait'; sauver(); render(); feuilleJournee(); },
-      ajouter: () => feuilleAjout()
+      ajouter: () => feuilleAjout(),
+      modifier: b => { const c = trouverChose(b.dataset.id); if (c) feuilleModifier(c, true); }
     });
   }
   function feuilleAjout() {
@@ -122,19 +123,43 @@
     }, '#c-nom');
   }
   // Les champs d'une chose (le matin, ou en cours de journée)
-  function champsChose() {
-    return `<label class="champ">Une chose<input id="c-nom" maxlength="60" placeholder="Ex. : 1 h sur mon projet" autocomplete="off"></label>
-      <label class="champ">Son premier pas, si tu veux<input id="c-pas" maxlength="140" placeholder="Ex. : ouvrir le document (2 minutes)" autocomplete="off"></label>
-      <div class="deux-champs"><label class="champ">Heure<input id="c-heure" type="time"></label>
-        <label class="champ">Durée<select id="c-duree"><option value="">Aucune</option>${DUREES.map(m => `<option value="${m}">${dureeTexte(m)}</option>`).join('')}</select></label></div>
-      <label class="champ">Version mini<input id="c-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"></label>`;
+  // Les champs d'une chose. c : la chose à modifier (sinon vides) ; p : le préfixe des id (c au matin et pour ajouter, e pour modifier)
+  function champsChose(c = {}, p = 'c') {
+    const v = x => x ? ` value="${esc(x)}"` : '';
+    const duree = c.duree && !DUREES.includes(c.duree) ? [...DUREES, c.duree].sort((x, y) => x - y) : DUREES;
+    return `<label class="champ">Une chose<input id="${p}-nom" maxlength="60" placeholder="Ex. : 1 h sur mon projet" autocomplete="off"${v(c.nom)}></label>
+      <label class="champ">Son premier pas, si tu veux<input id="${p}-pas" maxlength="140" placeholder="Ex. : ouvrir le document (2 minutes)" autocomplete="off"${v(c.pas)}></label>
+      <div class="deux-champs"><label class="champ">Heure<input id="${p}-heure" type="time"${c.heure != null ? ` value="${deux(Math.floor(c.heure / 60) % 24)}:${deux(c.heure % 60)}"` : ''}></label>
+        <label class="champ">Durée<select id="${p}-duree"><option value="">Aucune</option>${duree.map(m => `<option value="${m}"${c.duree === m ? ' selected' : ''}>${dureeTexte(m)}</option>`).join('')}</select></label></div>
+      <label class="champ">Version mini<input id="${p}-mini" maxlength="80" placeholder="Si pas d'énergie" autocomplete="off"${v(c.mini)}></label>`;
   }
-  function lireChose(r) {
-    const nom = $('#c-nom', r).value.trim(), pas = $('#c-pas', r).value.trim();
+  function lireChose(r, p = 'c') {
+    const nom = $(`#${p}-nom`, r).value.trim(), pas = $(`#${p}-pas`, r).value.trim();
     const err = $('#f-erreur', r) || $('#m-erreur', r);
-    if (!nom) { err.textContent = 'Donne un nom à cette chose.'; $('#c-nom', r).focus(); return null; }
+    if (!nom) { err.textContent = 'Donne un nom à cette chose.'; $(`#${p}-nom`, r).focus(); return null; }
     err.textContent = '';
-    return { id: id(), nom, pas, heure: versMin($('#c-heure', r).value), duree: Number($('#c-duree', r).value) || null, mini: $('#c-mini', r).value.trim(), etat: null, reports: 0 };
+    return { id: id(), nom, pas, heure: versMin($(`#${p}-heure`, r).value), duree: Number($(`#${p}-duree`, r).value) || null, mini: $(`#${p}-mini`, r).value.trim(), etat: null, reports: 0 };
+  }
+  // Modifier une chose : son nom, son premier pas, son heure, sa durée, sa version mini. retour : rouvrir « Ta journée » après
+  function feuilleModifier(c, retour) {
+    const revenir = () => { if (retour) feuilleJournee(); else FE.close(); };
+    feuille(`${enTeteFeuille('Modifier')}
+      ${champsChose(c, 'e')}
+      <p class="f-erreur" id="f-erreur" role="alert"></p>
+      <div class="f-actions"><button type="submit" class="bouton majorelle">Enregistrer</button>
+        ${retour ? '<button type="button" class="lien" data-f="retour">Revenir à la journée</button>' : ''}</div>`, {
+      valider: () => {
+        const n = lireChose(FC, 'e');
+        if (!n) return;
+        const avant = photo();
+        // Sans version mini, plus de mode mini pour cette chose
+        Object.assign(c, { nom: n.nom, pas: n.pas, heure: n.heure, duree: n.duree, mini: n.mini });
+        if (!c.mini) c.enMini = false;
+        sauver(); render(); revenir();
+        dire('Modifiée.', () => { retablir(avant, 'Comme avant.'); if (FE.open && retour) feuilleJournee(); });
+      },
+      retour: () => feuilleJournee()
+    }, '#e-nom');
   }
 
   // ---------- Je m'y mets : le minuteur plein écran ----------

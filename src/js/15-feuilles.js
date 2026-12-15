@@ -2,6 +2,7 @@
   const FE = $('#feuille'), FC = $('#f-cadre');
   // Ouvre une feuille : son contenu, et ses actions (data-f="nom" sur les boutons → actions.nom(form))
   function feuille(html, actions = {}, focus) {
+    effacerToast();   // un nouveau contenu : l'ancien message ne doit pas cacher ses boutons
     FE._actions = actions;
     FC.innerHTML = html;
     if (!FE.open) FE.showModal();
