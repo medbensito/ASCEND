@@ -5,7 +5,7 @@
     const salut = S.prenom ? `Bonjour, ${esc(S.prenom)}.` : 'Bonjour.';
     const items = j.choses.map((c, i) => `<li class="chose" data-id="${c.id}"><div class="b-contenu">
         <span class="chose-num chiffres" aria-hidden="true">${i + 1}</span>
-        <span class="chose-quoi"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.duree ? dureeTexte(c.duree) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></span>
+        <button type="button" class="chose-quoi" data-a="modifier" data-id="${c.id}" aria-label="Modifier ${esc(c.nom)}"><b>${esc(c.nom)}</b><small>${esc([c.heure != null ? hhmm(c.heure) : '', c.duree ? dureeTexte(c.duree) : '', c.pas, c.mini ? 'mini : ' + c.mini : ''].filter(Boolean).join(' · '))}</small></button>
         ${n > 1 ? poignee(c, `numéro ${i + 1} sur ${n}`) : ''}
         <button type="button" class="rond" data-a="retirer" data-id="${c.id}" aria-label="Retirer ${esc(c.nom)}">${ICONE.croix}</button>
       </div>${boutonSuppr(c)}</li>`).join('');

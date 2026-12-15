@@ -60,6 +60,15 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     await p.locator('.chose:nth-child(1) .poignee').focus();
     for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowDown');
     verifier((await nomsMatin())[3] === 'Lire 20 minutes', `${t} les flèches la redescendent`, await nomsMatin());
+    // Modifier au matin : toucher le nom ouvre la fiche remplie
+    await toucher(p, '.chose:nth-child(4) .chose-quoi');
+    verifier((await p.inputValue('#e-nom')) === 'Lire 20 minutes' && (await p.locator('#c-nom').count()) === 1, `${t} modifier : fiche remplie, sans doublon d'id`);
+    await p.fill('#e-pas', 'Ouvrir le livre au marque-page');
+    await p.selectOption('#e-duree', '20');
+    await toucher(p, '#feuille button[type="submit"]');
+    verifier((await p.textContent('.chose:nth-child(4) small')) === '20 min · Ouvrir le livre au marque-page', `${t} modifier : enregistré`, await p.textContent('.chose:nth-child(4) small'));
+    await toucher(p, '.toast-annuler');
+    verifier((await p.textContent('.chose:nth-child(4) small')) === '', `${t} modifier : Annuler remet comme avant`, await p.textContent('.chose:nth-child(4) small'));
     await capture('2-matin-liste');
     await verifierEcran('matin rempli');
     await toucher(p, '[data-a="partir"]');
@@ -120,6 +129,15 @@ const { chromium, OUT, verifier, bilan, ouvrir, etatApp, toucher, axe, deborde, 
     verifier(await p.locator('.journee .poignee').count() === 2, `${t} journée : seules les choses sans heure se glissent`, await nomsJ());
     await glisser('.journee li:nth-child(2) .poignee', '.journee li:nth-child(1)');
     verifier((await nomsJ())[0] === 'Une heure sur mon projet', `${t} journée : glisser change l'ordre`, await nomsJ());
+    // Modifier depuis la journée, puis revenir à la journée
+    await toucher(p, '.journee li:nth-child(2) .quoi');
+    await capture('6c-modifier');
+    await verifierEcran('modifier', '#feuille');
+    await p.fill('#e-nom', 'Lire 30 minutes'); await p.fill('#e-heure', '21:00');
+    await toucher(p, '#feuille button[type="submit"]');
+    verifier((await nomsJ()).includes('Lire 30 minutes') && (await p.textContent('.journee')).includes('21 h'), `${t} journée : modifiée, de retour dans la journée`, await nomsJ());
+    await toucher(p, '.toast-annuler');
+    verifier((await nomsJ())[1] === 'Lire 20 minutes', `${t} journée : Annuler la remet`, await nomsJ());
     // Balayer à gauche : « Supprimer » apparaît, on supprime, puis Annuler
     await balayer('.journee li:nth-child(2)', 120);
     verifier(await p.locator('.journee li:nth-child(2).b-ouvert').count() === 1, `${t} petit balayage : Supprimer apparaît`);

@@ -151,3 +151,7 @@ html[data-fond="clair"] .e-sous { color: var(--s-texte-2); }
 
 /* La durée sur « Je m'y mets » */
 .b-duree { margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: var(--voile-fort); font-size: var(--t-15); font-weight: 700; }
+
+/* Le nom d'une chose se touche pour la modifier */
+button.chose-quoi, .journee button.quoi { padding: 4px 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; border-radius: 10px; }
+button.chose-quoi:active, .journee button.quoi:active { opacity: .6; }
